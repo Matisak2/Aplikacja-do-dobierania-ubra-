@@ -19,7 +19,7 @@ AI korzysta z planu Claude osoby, która używa aplikacji. Nie jest potrzebny os
 ## Pliki
 
 - `app/szafa.html`: cała aplikacja (artefakt claude.ai: baza `db`, zdjęcia `assets`, AI `sample`).
-- `scripts/pogoda.py`: pobiera prognozę i tworzy dokument `weather/szczecin`. Codzienne zadanie zaplanowane w Claude Code uruchamia go rano i zapisuje wynik do bazy aplikacji.
+- `scripts/pogoda.py`: pobiera prognozę i tworzy dokument `weather/szczecin`. Codzienne zadanie zaplanowane w Claude Code może go uruchamiać rano i zapisywać wynik do bazy aplikacji (jeszcze nie jest ustawione).
 
 ## Dane w bazie
 
