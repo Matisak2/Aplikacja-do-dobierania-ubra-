@@ -1,1 +1,30 @@
-# Aplikacja-do-dobierania-ubra-
+# Szafa we dwoje
+
+Aplikacja do dobierania ubrań dla dwóch osób. Działa w telefonie, w przeglądarce albo w aplikacji Claude.
+
+**Aplikacja:** https://claude.ai/artifact/8zRe2MZNgDGThE5nSYFtxg
+
+## Co robi
+
+- **Szafa:** wgrywasz zdjęcia ubrań (kilkadziesiąt naraz). Claude rozpoznaje na nich rodzaj, kolory, ciepłotę (1–5), elegancję i styl. Wszystko można poprawić ręcznie.
+- **Dziś:** codzienny strój dla jednej osoby albo dla obu naraz (tryb „Razem” dobiera pasujące do siebie zestawy), według wybranego stylu (na co dzień, praca, elegancko, sportowo, randka, impreza, spacer).
+- **Pogoda:** prognoza dla Szczecina na 7 dni z MET Norway (api.met.no). Brana jest pod uwagę temperatura odczuwalna rano, w dzień i wieczorem, a także deszcz, śnieg i wiatr.
+- **Ankieta:** osobne preferencje każdej osoby, np. zmarzluch albo ktoś, komu wiecznie gorąco, co komu marznie, warstwy, kolory, odwaga w kolorach, jak często mogą się powtarzać te same rzeczy.
+- **„Zakładam to”** zapisuje strój. Noszone rzeczy przez kilka dni nie są proponowane ponownie.
+- **„Zapytaj stylistę AI”:** Claude układa strój z całej szafy i wyjaśnia, dlaczego taki.
+
+AI korzysta z planu Claude osoby, która używa aplikacji. Nie jest potrzebny osobny klucz API.
+
+## Pliki
+
+- `app/szafa.html`: cała aplikacja (artefakt claude.ai: baza `db`, zdjęcia `assets`, AI `sample`).
+- `scripts/pogoda.py`: pobiera prognozę i tworzy dokument `weather/szczecin`. Codzienne zadanie zaplanowane w Claude Code uruchamia go rano i zapisuje wynik do bazy aplikacji.
+
+## Dane w bazie
+
+| Kolekcja | Zawartość |
+|---|---|
+| `items` | ubrania: `owner` (`a`/`b`), `name`, `slot` (top, mid, bottom, dress, outer, shoes, acc), `colors`, `warmth`, `formality`, `styles`, `rain`, `assetId`, `lastWorn` |
+| `people` | ankieta osób `a` i `b` |
+| `weather/szczecin` | prognoza na 7 dni |
+| `worn` | historia: `{pid}_{data}` → lista założonych rzeczy |
