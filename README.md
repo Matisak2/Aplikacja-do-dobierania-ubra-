@@ -11,6 +11,7 @@ Aplikacja do dobierania ubrań dla dwóch osób. Działa w telefonie, w przeglą
 - **Pogoda:** prognoza dla Szczecina na 7 dni z MET Norway (api.met.no). Brana jest pod uwagę temperatura odczuwalna rano, w dzień i wieczorem, a także deszcz, śnieg i wiatr.
 - **Ankieta:** osobne preferencje każdej osoby, np. zmarzluch albo ktoś, komu wiecznie gorąco, co komu marznie, warstwy, kolory, odwaga w kolorach, jak często mogą się powtarzać te same rzeczy.
 - **„Zakładam to”** zapisuje strój. Noszone rzeczy przez kilka dni nie są proponowane ponownie.
+- **Zakupy:** podpowiada, co warto dokupić. Aplikacja sprawdza setki zestawów na pogodę w Szczecinie (najbliższe 3 miesiące albo cały rok) i Twoje style, a potem wylicza, która nowa rzecz w jakim kolorze da najwięcej lepszych strojów z tym, co już masz. Pokazuje też, do których Twoich ubrań będzie pasować. Przycisk „Zapytaj AI o zakupy” daje dodatkowe, mniej oczywiste propozycje.
 - **„Zapytaj stylistę AI”:** Claude układa strój z całej szafy i wyjaśnia, dlaczego taki.
 
 AI korzysta z planu Claude osoby, która używa aplikacji. Nie jest potrzebny osobny klucz API.

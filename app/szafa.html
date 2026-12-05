@@ -99,6 +99,18 @@ h3{font-size:18px}
 .tabs button{flex:1;max-width:180px;border:0;background:transparent;border-radius:12px;padding:8px 4px;display:grid;justify-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--mute)}
 .tabs svg{width:24px;height:24px}
 .tabs button[aria-current=page]{color:var(--ink);background:var(--card)}
+.recs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));padding-block:14px}
+.rec{background:var(--card);border-radius:16px;padding:14px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:start}
+.rec.ai{box-shadow:inset 4px 0 0 var(--tag)}
+.sil{width:84px;height:96px;border-radius:12px;background:var(--bg);display:grid;place-items:center}
+.sil svg{width:70px;height:70px}
+.rec h3{font-size:17px;font-stretch:105%}
+.rec .col{font-size:14px;color:var(--mute);margin-top:2px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--tag);border-radius:3px}
+.rec ul{margin:8px 0 0;padding-left:18px;font-size:14px;display:grid;gap:2px}
+.pairs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
+.pairs img{width:40px;height:52px;object-fit:cover;border-radius:8px;background:var(--bg)}
 .empty-state{display:grid;gap:12px;justify-items:start;padding:22px;border:2px dashed var(--line);border-radius:18px;margin-block:12px}
 .status{font-size:13px;color:var(--mute);padding-block:4px 0}
 @media(max-width:600px){.board{gap:8px}.tile figcaption{padding:6px 8px 8px}.tile figcaption b{font-size:13px}.tile figcaption span{font-size:12px}.swap{width:34px;height:34px;top:5px;right:5px;font-size:16px}.wx{grid-template-columns:1fr}}
@@ -152,6 +164,18 @@ h3{font-size:18px}
     </div>
   </section>
 
+  <section id="v-zakupy" hidden>
+    <div class="wrap">
+      <div class="wardhead"><h2 id="shopTitle">Co warto dokupić</h2><div class="chips" id="shopMode" role="group" aria-label="Okres"></div></div>
+      <p class="muted" style="margin:0">Sprawdzam setki zestawów na pogodę w Szczecinie i Twoje ulubione style: z którą nową rzeczą Twoja szafa da najwięcej lepszych strojów.</p>
+      <div class="status" id="shopStatus"></div>
+      <div class="recs" id="recs"></div>
+      <div class="acts"><button class="btn ink" id="shopAi">Zapytaj AI o zakupy</button></div>
+      <div class="status" id="shopAiStatus"></div>
+      <div class="recs" id="aiRecs"></div>
+    </div>
+  </section>
+
   <section id="v-ankieta" hidden>
     <div class="wrap">
       <div class="wardhead"><h2 id="qTitle">Ankieta</h2></div>
@@ -164,6 +188,7 @@ h3{font-size:18px}
 <nav class="tabs" aria-label="Widoki">
   <button data-view="dzis" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/></svg>Dziś</button>
   <button data-view="szafa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a2 2 0 1 1 2 2c-1 0-2 .8-2 2v1L3 16a1.5 1.5 0 0 0 1 3h16a1.5 1.5 0 0 0 1-3l-9-7"/></svg>Szafa</button>
+  <button data-view="zakupy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Zakupy</button>
   <button data-view="ankieta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Ankieta</button>
 </nav>
 
@@ -305,6 +330,7 @@ function itemScore(it, slot, ctx) {
     if ((p.avoid || []).includes(c)) s -= 2.2;
     if ((p.fav || []).includes(c)) s += 0.5;
   }
+  if (ctx.analysis) return s;
   if (it.lastWorn) {
     const dd = daysBetween(it.lastWorn, ctx.date);
     if (dd >= 0 && dd < (p.repeat || 3)) s -= ((p.repeat || 3) - dd) * 0.9;
@@ -334,37 +360,59 @@ function colorInfo(items, p) {
   return {s, note, fams:f};
 }
 
+function rankAll(items, ctx, rnd, K) {
+  const ranked = {};
+  for (const sl of ORDER) ranked[sl] = items.filter(i => i.slot === sl)
+    .map(it => ({it, s: itemScore(it, sl, ctx) + (rnd ? rnd()*1.1 : 0)}))
+    .sort((a, b) => b.s - a.s).slice(0, K);
+  return ranked;
+}
+
+/* Wszystkie zestawy z najlepszych kandydatów; `fixed` wymusza jedną rzecz (analiza zakupów). */
+function enumerate(ranked, ctx, fixed, limit) {
+  const {tg, p} = ctx, N = [null];
+  const L = sl => fixed && fixed.slot === sl ? [fixed.e] : ranked[sl];
+  const opt = (sl, need, allowed, pen) => {
+    const l = L(sl);
+    if (fixed && fixed.slot === sl) return l.map(x => ({...x, s: x.s - (need ? 0 : pen)}));
+    return need ? (l.length ? l : N) : allowed ? [null, ...l.map(x => ({...x, s: x.s - pen}))] : N;
+  };
+  const dressy = ['randka','elegancki','impreza'].includes(ctx.style) ? 0.8 : 0;
+  const tops = L('top').length ? L('top') : N, bots = L('bottom').length ? L('bottom') : N;
+  const bases = [];
+  if (!fixed || fixed.slot !== 'dress') for (const t of tops) for (const b of bots) bases.push({top:t, bottom:b});
+  if (!fixed || !['top','bottom'].includes(fixed.slot)) for (const d of L('dress')) bases.push({dress:{...d, s: d.s + dressy}});
+  const mids = opt('mid', tg.midNeed, tg.midOpt, p.layers ? 0.4 : 1.5);
+  const outs = opt('outer', tg.outerNeed, tg.outerOpt, ctx.rain ? -0.5 : 1.5);
+  const shoes = L('shoes').length ? L('shoes') : N;
+  const combos = [];
+  let best = null;
+  for (const b of bases) for (const m of mids) for (const o of outs) for (const sh of shoes) {
+    const parts = {...b, mid:m, outer:o, shoes:sh};
+    let sc = 0; const its = [], missing = [];
+    for (const k of ORDER) if (parts[k]) { sc += parts[k].s; its.push(parts[k].it); }
+    if (!parts.dress && !parts.top) { sc -= 6; missing.push('top'); }
+    if (!parts.dress && !parts.bottom) { sc -= 6; missing.push('bottom'); }
+    if (!parts.shoes) { sc -= 4; missing.push('shoes'); }
+    if (tg.outerNeed && !parts.outer) { sc -= 6; missing.push('outer'); }
+    if (tg.midNeed && !parts.mid) { sc -= 3; missing.push('mid'); }
+    const ci = colorInfo(its, p);
+    const c = {s: sc + ci.s, ci, missing, pick: Object.fromEntries(ORDER.map(k => [k, parts[k]?.it || null]))};
+    if (limit === 1) { if (!best || c.s > best.s) best = c; } else combos.push(c);
+  }
+  if (limit === 1) return best;
+  combos.sort((a, b) => b.s - a.s);
+  return combos.slice(0, limit);
+}
+
 function suggest(pid, date, style, reroll) {
   const w = dayWeather(date);
   if (!w) return null;
   const ctx = makeCtx(pid, w, date, style);
-  const rnd = rng(hash(pid + date + style + reroll));
   const mine = S.items.filter(i => i.owner === pid);
-  const ranked = {};
-  for (const s of ORDER) {
-    ranked[s] = mine.filter(i => i.slot === s)
-      .map(it => ({it, s: itemScore(it, s, ctx) + rnd()*1.1}))
-      .sort((a, b) => b.s - a.s).slice(0, 6);
-  }
-  const N = [null];
-  const opt = (list, need, allowed, pen) => need ? (list.length ? list : N) : allowed ? [null, ...list.map(x => ({...x, s: x.s - pen}))] : N;
-  const tops = ranked.top.length ? ranked.top : N, bots = ranked.bottom.length ? ranked.bottom : N;
-  const bases = [];
-  for (const t of tops) for (const b of bots) bases.push({top:t, bottom:b});
-  for (const d of ranked.dress) bases.push({dress:{...d, s: d.s + (ctx.style === 'randka' || ctx.style === 'elegancki' || ctx.style === 'impreza' ? 0.8 : 0)}});
-  const mids = opt(ranked.mid, ctx.tg.midNeed, ctx.tg.midOpt, ctx.p.layers ? 0.4 : 1.5);
-  const outs = opt(ranked.outer, ctx.tg.outerNeed, ctx.tg.outerOpt, ctx.rain ? -0.5 : 1.5);
-  const shoes = ranked.shoes.length ? ranked.shoes : N;
-  const combos = [];
-  for (const b of bases) for (const m of mids) for (const o of outs) for (const sh of shoes) {
-    const parts = {...b, mid:m, outer:o, shoes:sh};
-    let s = 0; const its = [];
-    for (const k of ORDER) if (parts[k]) { s += parts[k].s; its.push(parts[k].it); }
-    const ci = colorInfo(its, ctx.p);
-    combos.push({s: s + ci.s, ci, pick: Object.fromEntries(ORDER.map(k => [k, parts[k]?.it || null]))});
-  }
-  combos.sort((a, b) => b.s - a.s);
-  return {ctx, ranked, combos: combos.slice(0, 40), best: combos[0], mineCount: mine.length};
+  const ranked = rankAll(mine, ctx, rng(hash(pid + date + style + reroll)), 6);
+  const combos = enumerate(ranked, ctx, null, 40);
+  return {ctx, ranked, combos, best: combos[0], mineCount: mine.length};
 }
 
 function accessories(ctx) {
@@ -696,10 +744,203 @@ function renderSurvey() {
   S.draft = {...p, cold:[...(p.cold || [])], styles:[...(p.styles || [])], fav:[...(p.fav || [])], avoid:[...(p.avoid || [])]};
 }
 
+/* ---------- zakupy ---------- */
+const CLIMATE = [0, 0.8, 3.9, 8.6, 13.5, 16.8, 19, 18.6, 14.6, 9.6, 4.8, 1.3]; // Szczecin, średnia dobowa °C
+// [slot, nazwa, ciepło, elegancja, style, na deszcz, kolory, tylko gdy ktoś nosi sukienki/spódnice]
+const CATALOG = [
+  ['top','Koszulka basic',1,1.5,['casual','sportowy'],0,['biały','czarny','szary','granatowy']],
+  ['top','Koszula oxford',2,3.5,['biuro','randka','casual'],0,['biały','błękitny']],
+  ['top','Longsleeve',2,2,['casual'],0,['kremowy','granatowy','bordowy']],
+  ['top','Bluzka satynowa',2,4,['elegancki','randka','impreza'],0,['kremowy','czarny','bordowy'],1],
+  ['mid','Sweter z golfem',4,3.5,['casual','biuro','randka','elegancki'],0,['czarny','granatowy','kremowy','camel']],
+  ['mid','Sweter wełniany',3,3,['casual','biuro','randka'],0,['szary','butelkowa zieleń','bordowy']],
+  ['mid','Kardigan',3,3,['casual','biuro'],0,['beżowy','granatowy']],
+  ['mid','Bluza',3,1.5,['casual','sportowy','aktywnie'],0,['szary','granatowy']],
+  ['mid','Marynarka',2,4.5,['biuro','elegancki','randka','impreza'],0,['granatowy','czarny','beżowy']],
+  ['bottom','Jeansy',3,2.5,['casual','randka'],0,['denim','czarny']],
+  ['bottom','Chinosy',3,3,['casual','biuro','randka'],0,['beżowy','granatowy','oliwkowy']],
+  ['bottom','Spodnie materiałowe',3,4.5,['biuro','elegancki'],0,['czarny','grafitowy']],
+  ['bottom','Spódnica midi',2,3.5,['biuro','randka','elegancki'],0,['czarny','camel'],1],
+  ['bottom','Szorty',1,1.5,['casual'],0,['beżowy','denim']],
+  ['bottom','Spodnie dresowe',3,1,['sportowy','aktywnie'],0,['szary','czarny']],
+  ['dress','Sukienka',2,4,['randka','elegancki','impreza'],0,['czarny','granatowy','butelkowa zieleń'],1],
+  ['outer','Kurtka przeciwdeszczowa z kapturem',2,2,['casual','aktywnie','sportowy'],1,['granatowy','oliwkowy','czarny']],
+  ['outer','Trencz',2,4,['biuro','elegancki','randka','casual'],1,['beżowy','granatowy']],
+  ['outer','Płaszcz wełniany',4,4,['biuro','elegancki','randka','casual'],0,['camel','czarny','grafitowy']],
+  ['outer','Puchowa kurtka zimowa',5,2,['casual','sportowy','aktywnie'],0,['czarny','granatowy','oliwkowy']],
+  ['outer','Kurtka przejściowa',2,2,['casual','randka'],0,['denim','oliwkowy']],
+  ['shoes','Skórzane sneakersy',2,2.5,['casual','randka','biuro'],0,['biały']],
+  ['shoes','Skórzane botki',4,3.5,['casual','biuro','randka','elegancki'],1,['czarny','brązowy']],
+  ['shoes','Ocieplane buty zimowe',5,2,['casual','aktywnie','sportowy'],1,['czarny','brązowy']],
+  ['shoes','Eleganckie buty',2,4.5,['elegancki','biuro','impreza'],0,['czarny','brązowy']],
+  ['shoes','Buty sportowe',2,1,['sportowy','aktywnie'],0,['szary','czarny']]
+];
+const SIL = {
+  top:'M13 6l-8 5 3 6 4-2v19h16V15l4 2 3-6-8-5c-1 3-4 4-7 4s-6-1-7-4z',
+  mid:'M14 6l-7 4-3 22h5l3-14v18h16V18l3 14h5l-3-22-7-4c-1 2-3 3-6 3s-5-1-6-3z',
+  outer:'M14 4l-7 4-3 26h5l3-16v20h7V10l1-2 1 2v26h7V18l3 16h5L33 8l-7-4-6 4z',
+  bottom:'M11 4h18l3 32h-7l-5-22-5 22H8z',
+  dress:'M15 4h10l-1 8 8 24H8l8-24z',
+  shoes:'M3 24c0-4 2-9 5-9l3 4 6 2 13 4c4 1 7 3 7 6v3H3z',
+  acc:'M10 18a10 10 0 0 1 20 0v4H10z'
+};
+const silhouette = (slot, color) => {
+  const fill = (COLORS[color] || ['#bbb'])[0];
+  const grad = fill.startsWith('conic') ? '#999' : fill;
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${SIL[slot] || SIL.top}" fill="${grad}" stroke="var(--line)" stroke-width="1"/></svg>`;
+};
+
+function shopScenarios(p, mode) {
+  const now = new Date().getMonth();
+  const months = mode === 'rok' ? [...Array(12).keys()] : [0, 1, 2].map(k => (now + k) % 12);
+  const bins = new Map();
+  for (const m of months) {
+    const M = CLIMATE[m], feel = M - (M < 10 ? 2 : 1);
+    for (const [d, w] of [[-5, .25], [0, .5], [5, .25]]) { const t = Math.round((feel + d) / 4) * 4; bins.set(t, (bins.get(t) || 0) + w); }
+  }
+  const styles = (p.styles?.length ? p.styles : ['casual']).slice(0, 3);
+  const out = [];
+  for (const [T, wt] of bins) for (const rain of [false, true]) for (const st of styles)
+    out.push({T, rain, style: st, w: wt * (rain ? .3 : .7) / styles.length});
+  return out;
+}
+const fakeWeather = (T, rain) => ({tmin:T-2, tmax:T+2, feelMin:T, feelMax:T, slots:{rano:{feel:T}, dzien:{feel:T}, wieczor:{feel:T}}, rainProb:rain?80:0, rainMm:rain?4:0, windMax:3, kind:rain ? (T <= 0 ? 'snieg' : 'deszcz') : 'chmury', text:''});
+
+async function analyzeShop(pid, mode, onProgress) {
+  const p = person(pid);
+  const mine = S.items.filter(i => i.owner === pid);
+  const wearsDress = mine.some(i => i.slot === 'dress' || /spódn|spodnic|sukien/i.test((i.type || '') + ' ' + (i.name || '')));
+  const sc = shopScenarios(p, mode).map(x => {
+    const ctx = {...makeCtx(pid, fakeWeather(x.T, x.rain), '2000-01-01', x.style), analysis:true};
+    const ranked = rankAll(mine, ctx, null, 4);
+    return {...x, ctx, ranked, base: enumerate(ranked, ctx, null, 1)};
+  });
+  const totalW = sc.reduce((a, x) => a + x.w, 0);
+  const cands = [];
+  for (const [slot, name, warmth, formality, styles, rain, colors, dressOnly] of CATALOG) {
+    if (dressOnly && !wearsDress) continue;
+    for (const c of colors) {
+      if ((p.avoid || []).includes(c)) continue;
+      const dup = mine.some(i => i.slot === slot && (i.colors || [])[0] === c && Math.abs((Number(i.warmth) || 3) - warmth) <= 1 && Math.abs((Number(i.formality) || 3) - formality) <= 1);
+      if (dup) continue;
+      cands.push({id:'cand', owner:pid, slot, name, type:name, colors:[c], warmth, formality, styles, rain:!!rain});
+    }
+  }
+  const results = [];
+  for (let k = 0; k < cands.length; k++) {
+    const cand = cands[k];
+    let gain = 0; const byT = new Map(), bySt = new Map(), pairs = new Map(); let rainG = 0, fixes = 0;
+    for (const x of sc) {
+      const e = {it:cand, s:itemScore(cand, cand.slot, x.ctx)};
+      const withC = enumerate(x.ranked, x.ctx, {slot:cand.slot, e}, 1);
+      if (!withC) continue;
+      const g = withC.s - x.base.s;
+      if (g <= 0.05) continue;
+      const wg = g * x.w;
+      gain += wg;
+      byT.set(x.T, (byT.get(x.T) || 0) + wg);
+      bySt.set(x.style, (bySt.get(x.style) || 0) + wg);
+      if (x.rain) rainG += wg;
+      if (x.base.missing.includes(cand.slot) || (cand.slot === 'dress' && x.base.missing.some(m => m === 'top' || m === 'bottom'))) fixes += x.w;
+      for (const it of Object.values(withC.pick)) if (it && it !== cand) pairs.set(it.id, (pairs.get(it.id) || 0) + wg);
+    }
+    const similar = mine.some(i => i.slot === cand.slot && Math.abs((Number(i.warmth) || 3) - cand.warmth) <= 1 && Math.abs((Number(i.formality) || 3) - cand.formality) <= 1);
+    if (gain > 0) results.push({cand, gain: gain * (similar ? 0.45 : 1) / totalW, byT, bySt, rainShare: rainG / gain, fixes: fixes / totalW, pairs});
+    if (k % 6 === 5) { onProgress?.(k + 1, cands.length); await new Promise(r => setTimeout(r)); }
+  }
+  results.sort((a, b) => b.gain - a.gain);
+  const perSlot = {}, top = [];
+  for (const r of results) {
+    if ((perSlot[r.cand.slot] || 0) >= 2 || top.some(t => t.cand.name === r.cand.name)) continue;
+    perSlot[r.cand.slot] = (perSlot[r.cand.slot] || 0) + 1;
+    top.push(r);
+    if (top.length >= 6) break;
+  }
+  return {top, mineCount: mine.length};
+}
+
+function recReasons(r) {
+  const out = [];
+  if (r.fixes > 0.15) out.push(`Uzupełnia brak: w szafie nie ma ${r.cand.slot === 'outer' ? (r.cand.rain ? 'okrycia na deszcz' : 'okrycia na takie temperatury') : r.cand.slot === 'shoes' ? 'butów na taką pogodę' : r.cand.slot === 'mid' ? 'ciepłej warstwy' : 'rzeczy tego rodzaju'}.`);
+  const tBest = [...r.byT.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (tBest) out.push(`Najbardziej przyda się przy około ${fmtT(tBest[0])}° odczuwalnej${r.rainShare > 0.5 ? ' i w deszczowe dni' : ''}.`);
+  const tot = [...r.bySt.values()].reduce((a, b) => a + b, 0);
+  const sts = [...r.bySt.entries()].filter(([, v]) => v / tot > 0.25).map(([k]) => (STYLES.find(s => s[0] === k) || [0, k])[1]);
+  if (sts.length) out.push(`Lepsze zestawy w stylu: ${sts.join(', ')}.`);
+  return out;
+}
+
+function pairsHTML(ids) {
+  const its = ids.map(id => S.items.find(i => i.id === id)).filter(i => i && i.assetId).slice(0, 5);
+  if (!its.length) return '';
+  return `<div class="pairs">Pasuje do: ${its.map(i => `<img src="/_blob/${esc(i.assetId)}" alt="${esc(i.name)}" title="${esc(i.name)}">`).join('')}</div>`;
+}
+
+let shopRun = 0;
+async function renderShop() {
+  const pid = S.pid === 'razem' ? 'a' : S.pid;
+  S.shopMode = S.shopMode || 'sezon';
+  $('#shopTitle').textContent = `Co dokupić: ${pname(pid)}`;
+  $('#shopMode').innerHTML = [['sezon','Najbliższe 3 miesiące'],['rok','Cały rok']].map(([k, n]) => `<button class="chip" data-shop="${k}" aria-pressed="${S.shopMode === k}">${n}</button>`).join('');
+  $('#shopAi').hidden = !S.sample;
+  if (!S.loaded) { $('#recs').innerHTML = '<div class="note">Wczytuję szafę…</div>'; return; }
+  const mine = S.items.filter(i => i.owner === pid);
+  const key = pid + S.shopMode + JSON.stringify(person(pid)) + mine.map(i => [i.id, i.slot, i.warmth, i.formality, (i.colors || []).join(), (i.styles || []).join(), i.rain].join(':')).join();
+  if (S.shopCache?.key === key) return drawShop(S.shopCache.res);
+  const run = ++shopRun;
+  $('#recs').innerHTML = '';
+  $('#shopStatus').textContent = 'Liczę zestawy…';
+  const res = await analyzeShop(pid, S.shopMode, (k, n) => { if (run === shopRun) $('#shopStatus').textContent = `Sprawdzam kandydatów: ${k} z ${n}…`; });
+  if (run !== shopRun) return;
+  S.shopCache = {key, res};
+  drawShop(res);
+}
+function drawShop(res) {
+  $('#shopStatus').textContent = res.mineCount < 6 ? 'W szafie jest mało rzeczy, więc na razie podpowiadam podstawy. Im więcej ubrań wgrasz, tym trafniejsze sugestie.' : '';
+  if (!res.top.length) { $('#recs').innerHTML = '<div class="note" style="grid-column:1/-1">Twoja szafa jest świetnie skompletowana: żadna typowa rzecz nie poprawiłaby zestawów. Spróbuj zapytać AI o coś mniej oczywistego.</div>'; return; }
+  const max = res.top[0].gain;
+  $('#recs').innerHTML = res.top.map(r => {
+    const pid = [...r.pairs.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    const lvl = r.gain / max;
+    return `<article class="rec"><div class="sil">${silhouette(r.cand.slot, r.cand.colors[0])}</div><div>
+      <h3>${esc(r.cand.name)}</h3><div class="col"><i class="sw" style="background:${esc(COLORS[r.cand.colors[0]][0])}"></i>kolor: ${esc(r.cand.colors[0])}</div>
+      <div class="bar" title="Przydatność"><i style="width:${Math.round(20 + 80*lvl)}%"></i></div>
+      <ul>${recReasons(r).map(t => `<li>${esc(t)}</li>`).join('')}</ul>${pairsHTML(pid)}</div></article>`;
+  }).join('');
+}
+
+async function shopAI() {
+  const pid = S.pid === 'razem' ? 'a' : S.pid, p = person(pid);
+  const mine = S.items.filter(i => i.owner === pid);
+  const lines = mine.slice(0, 150).map(i => `${i.id} | ${SLOTS[i.slot]} | ${i.name} | kolory: ${(i.colors || []).join(', ')} | ciepło ${i.warmth}/5 | elegancja ${i.formality}/5 | style: ${(i.styles || []).join(', ')}${i.wearCount ? ' | założone ' + i.wearCount + ' razy' : ''}`).join('\n') || '(szafa pusta)';
+  const local = (S.shopCache?.res.top || []).map(r => `${r.cand.name} (${r.cand.colors[0]})`).join('; ');
+  const prompt = `Jesteś doświadczonym stylistą i doradcą zakupowym. Mieszkam w Szczecinie (chłodne, wilgotne zimy, łagodne lata). Na podstawie mojej szafy zaproponuj 4 rzeczy do kupienia, które najbardziej ją uzupełnią: dadzą najwięcej nowych, dobrych zestawów z tym, co już mam, i wypełnią luki (pogoda, okazje, kolory).
+Preferencje: ${p.thermal < 0 ? 'zmarzluch' : p.thermal > 0 ? 'szybko mi ciepło' : 'normalnie odczuwam temperaturę'}; ulubione style: ${(p.styles || []).join(', ')}; ulubione kolory: ${(p.fav || []).join(', ') || 'brak'}; nie lubię: ${(p.avoid || []).join(', ') || 'brak'}; odwaga w kolorach ${p.bold}/2.
+Prosty algorytm aplikacji podpowiedział już: ${local || 'brak'}. Możesz się z nim zgodzić albo zaproponować coś lepszego, ale nie powtarzaj rzeczy, które już mam.
+Moja szafa (id | rodzaj | nazwa | ...):
+${lines}
+Odpowiedz wyłącznie JSON: {"recs": [{"name": "nazwa rzeczy po polsku", "slot": jedno z ${JSON.stringify(Object.keys(SLOTS))}, "color": kolor z listy ${JSON.stringify(Object.keys(COLORS))}, "why": "1-2 zdania dlaczego", "pairs": ["id rzeczy z mojej szafy, z którymi to zestawisz", "maks. 4"]}]}`;
+  const btn = $('#shopAi'); btn.disabled = true; $('#shopAiStatus').textContent = 'AI analizuje szafę…';
+  try {
+    const out = await S.sample.json(prompt, {modelTier: 'default', cache: false});
+    const recs = (Array.isArray(out?.recs) ? out.recs : []).slice(0, 5);
+    if (!recs.length) throw {code: 'empty'};
+    $('#aiRecs').innerHTML = recs.map(r => {
+      const slot = SLOTS[r.slot] ? r.slot : 'top', col = COLORS[r.color] ? r.color : null;
+      const ids = (Array.isArray(r.pairs) ? r.pairs : []).map(String).filter(id => mine.some(i => i.id === id));
+      return `<article class="rec ai"><div class="sil">${silhouette(slot, col)}</div><div><h3>${esc(String(r.name || '').slice(0, 80))}</h3>${col ? `<div class="col"><i class="sw" style="background:${esc(COLORS[col][0])}"></i>kolor: ${esc(col)}</div>` : ''}<p style="margin:8px 0 0;font-size:14px">${esc(String(r.why || '').slice(0, 400))}</p>${pairsHTML(ids)}</div></article>`;
+    }).join('');
+    $('#shopAiStatus').textContent = 'Propozycje AI:';
+  } catch (e) {
+    $('#shopAiStatus').textContent = e?.code === 'not_granted' ? 'AI jest wyłączone dla tej strony.' : e?.code === 'rate_limited' ? 'Limit użycia Claude, spróbuj za chwilę.' : 'AI nie odpowiedziało. Spróbuj ponownie.';
+  }
+  btn.disabled = false;
+}
+
 /* ---------- widoki i zdarzenia ---------- */
 function setView(v) {
   S.view = v;
-  for (const s of ['dzis','szafa','ankieta']) $('#v-' + s).hidden = s !== v;
+  for (const s of ['dzis','szafa','zakupy','ankieta']) $('#v-' + s).hidden = s !== v;
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
   renderAll();
   window.scrollTo(0, 0);
@@ -709,6 +950,7 @@ function renderAll() {
   if (S.view === 'dzis') { renderStyles(); compute(); renderToday(); }
   if (S.view === 'szafa') { renderWardrobe(); renderQueue(); }
   if (S.view === 'ankieta') renderSurvey();
+  if (S.view === 'zakupy') renderShop();
 }
 
 document.addEventListener('click', e => {
@@ -717,10 +959,11 @@ document.addEventListener('click', e => {
   if (b.dataset.view) setView(b.dataset.view);
   else if (b.dataset.goto) setView(b.dataset.goto);
   else if (b.dataset.pid) {
-    S.pid = b.dataset.pid; LS.set('pid', S.pid); S.filter = 'all'; S.shown = new Map(); S.reroll = 0; renderAll();
+    S.pid = b.dataset.pid; LS.set('pid', S.pid); $('#aiRecs').innerHTML = ''; $('#shopAiStatus').textContent = ''; S.filter = 'all'; S.shown = new Map(); S.reroll = 0; renderAll();
   }
   else if (b.dataset.style) { S.style = b.dataset.style; LS.set('style', S.style); refresh(true); renderStyles(); }
   else if (b.dataset.date) { S.date = b.dataset.date; refresh(true); }
+  else if (b.dataset.shop) { S.shopMode = b.dataset.shop; $('#aiRecs').innerHTML = ''; $('#shopAiStatus').textContent = ''; renderShop(); }
   else if (b.dataset.filter) { S.filter = b.dataset.filter; renderWardrobe(); }
   else if (b.dataset.edit) openEdit(b.dataset.edit);
   else if (b.dataset.swap) {
@@ -741,6 +984,7 @@ document.addEventListener('click', e => {
   }
 });
 
+$('#shopAi').onclick = shopAI;
 $('#again').onclick = () => { markShown(); S.reroll++; compute(); renderToday(); };
 
 $('#wear').onclick = async () => {
@@ -836,7 +1080,7 @@ renderAll();
   db.collection('items').onSnapshot(snap => {
     S.items = snap.docs.map(d => ({id: d.id, ...d.data()}));
     got.items = true; ready();
-    if (S.view === 'dzis') { compute(); renderToday(); } else if (S.view === 'szafa') renderWardrobe();
+    if (S.view === 'dzis') { compute(); renderToday(); } else if (S.view === 'szafa') renderWardrobe(); else if (S.view === 'zakupy') renderShop();
   }, () => { got.items = true; ready(); renderAll(); });
   db.collection('people').onSnapshot(snap => {
     S.people = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
