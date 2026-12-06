@@ -111,6 +111,14 @@ h3{font-size:18px}
 .rec ul{margin:8px 0 0;padding-left:18px;font-size:14px;display:grid;gap:2px}
 .pairs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
 .pairs img{width:40px;height:52px;object-fit:cover;border-radius:8px;background:var(--bg)}
+.tagbox{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tagimg{width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--card)}
+.lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lgrid .full{grid-column:1/-1}
+.lgrid label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--ink)}
+.qrow .st{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.qrow .btn{min-height:36px;padding:6px 12px;font-size:14px;background:var(--bg)}
 .empty-state{display:grid;gap:12px;justify-items:start;padding:22px;border:2px dashed var(--line);border-radius:18px;margin-block:12px}
 .status{font-size:13px;color:var(--mute);padding-block:4px 0}
 @media(max-width:600px){.board{gap:8px}.tile figcaption{padding:6px 8px 8px}.tile figcaption b{font-size:13px}.tile figcaption span{font-size:12px}.swap{width:34px;height:34px;top:5px;right:5px;font-size:16px}.wx{grid-template-columns:1fr}}
@@ -157,7 +165,7 @@ h3{font-size:18px}
           <input id="pick" class="hidden-input" type="file" accept="image/*" multiple>
         </div>
       </div>
-      <p class="muted" style="margin:0">Jedno ubranie na zdjęcie: na wieszaku, rozłożone albo na sobie. Możesz zaznaczyć kilkadziesiąt zdjęć naraz. AI samo rozpozna rodzaj, kolor i to, jak bardzo grzeje.</p>
+      <p class="muted" style="margin:0">Jedno ubranie na zdjęcie: na wieszaku, rozłożone albo na sobie. Możesz zaznaczyć kilkadziesiąt zdjęć naraz. AI samo rozpozna rodzaj, kolor i to, jak bardzo grzeje. Po wgraniu możesz dodać zdjęcie metki: AI odczyta markę, rozmiar, skład i pranie.</p>
       <div class="queue" id="queue"></div>
       <div class="chips" id="filters" style="padding-top:12px"></div>
       <div class="items" id="items"></div>
@@ -582,7 +590,7 @@ function renderWardrobe() {
   const el = $('#items');
   if (!S.loaded) { el.innerHTML = '<div class="note">Wczytuję…</div>'; return; }
   if (!mine.length) { el.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><h3>Nic tu jeszcze nie ma</h3><p class="muted" style="margin:0">Kliknij „Dodaj zdjęcia ubrań” i zaznacz zdjęcia z galerii albo zrób je aparatem.</p></div>`; return; }
-  el.innerHTML = list.map(it => `<button class="item" data-edit="${esc(it.id)}"><div class="ph" style="background:var(--bg)">${it.assetId ? `<img src="/_blob/${esc(it.assetId)}" alt="" loading="lazy">` : ''}</div><div class="meta"><b>${esc(it.name || 'Bez nazwy')}</b><span>${(it.colors || []).map(c => `<i class="sw" style="background:${esc((COLORS[c] || ['#bbb'])[0])}"></i>`).join('')} ${SLOTS[it.slot] || ''}</span><span class="dots" aria-label="Ciepło ${Number(it.warmth) || 3} na 5">${'●'.repeat(Number(it.warmth) || 3)}${'○'.repeat(5 - (Number(it.warmth) || 3))}</span>${it.needsReview ? '<span style="color:var(--tag)">do uzupełnienia</span>' : ''}</div></button>`).join('');
+  el.innerHTML = list.map(it => `<button class="item" data-edit="${esc(it.id)}"><div class="ph" style="background:var(--bg)">${it.assetId ? `<img src="/_blob/${esc(it.assetId)}" alt="" loading="lazy">` : ''}</div><div class="meta"><b>${esc(it.name || 'Bez nazwy')}</b><span>${(it.colors || []).map(c => `<i class="sw" style="background:${esc((COLORS[c] || ['#bbb'])[0])}"></i>`).join('')} ${SLOTS[it.slot] || ''}</span>${labelLine({brand: it.label?.brand, size: it.label?.size}) ? `<span class="muted">${esc(labelLine({brand: it.label?.brand, size: it.label?.size}))}</span>` : ''}<span class="dots" aria-label="Ciepło ${Number(it.warmth) || 3} na 5">${'●'.repeat(Number(it.warmth) || 3)}${'○'.repeat(5 - (Number(it.warmth) || 3))}</span>${it.needsReview ? '<span style="color:var(--tag)">do uzupełnienia</span>' : ''}</div></button>`).join('');
 }
 
 function renderQueue() {
@@ -592,8 +600,28 @@ function renderQueue() {
     const row = document.createElement('div'); row.className = 'qrow';
     const img = document.createElement('img'); img.src = q.preview; img.alt = '';
     const name = document.createElement('div'); name.textContent = q.name || q.file.name; name.style.overflowWrap = 'anywhere'; name.style.fontSize = '14px';
-    const st = document.createElement('div'); st.className = 'st' + (q.state === 'ok' ? ' ok' : q.state === 'err' ? ' err' : ''); st.textContent = q.msg;
+    const st = document.createElement('div'); st.className = 'st' + (q.state === 'ok' ? ' ok' : q.state === 'err' ? ' err' : '');
+    const msg = document.createElement('span'); msg.textContent = q.msg; st.append(msg);
+    if (q.state === 'ok' && q.itemId && !q.busy) {
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.className = 'hidden-input'; inp.id = 'qtag-' + q.itemId;
+      const lab = document.createElement('label'); lab.className = 'btn'; lab.htmlFor = inp.id; lab.textContent = q.tagged ? 'Zmień metkę' : '+ metka';
+      inp.onchange = async () => {
+        const f = inp.files?.[0]; if (!f) return;
+        q.busy = true;
+        try {
+          const r = await attachLabel(q.itemId, f, m => { q.msg = m; renderQueue(); });
+          q.tagged = true; q.msg = r.readable ? 'Metka: ' + labelLine(r.label) : 'Metka zapisana, ale nieczytelna';
+        } catch { q.msg = 'Nie udało się dodać metki'; }
+        q.busy = false; renderQueue();
+      };
+      st.append(lab, inp);
+    }
     row.append(img, name, st); el.append(row);
+  }
+  if (S.queue.length && !S.queue.some(q => q.state === 'wait' || q.busy)) {
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Ukryj listę'; b.style.justifySelf = 'start';
+    b.onclick = () => { S.queue = []; renderQueue(); };
+    el.append(b);
   }
 }
 
@@ -653,7 +681,7 @@ async function processOne(q, owner) {
     if (!tags) { tags = normalizeTags({name: 'Nowe ubranie'}); review = true; }
     const ref = S.db.collection('items').doc();
     await ref.set({...tags, owner, assetId: up.id, createdAt: new Date().toISOString(), lastWorn: null, wearCount: 0, needsReview: review});
-    q.state = 'ok'; q.name = tags.name; q.msg = review ? 'Dodane — uzupełnij opis' : 'Gotowe';
+    q.state = 'ok'; q.itemId = ref.id; q.name = tags.name; q.msg = review ? 'Dodane — uzupełnij opis' : 'Gotowe. Możesz dodać metkę';
   } catch (e) {
     q.state = 'err';
     q.msg = e?.code === 'quota_exceeded' ? 'Brak miejsca w bazie' : e?.code === 'not_granted' || e?.code === 'forbidden' ? 'Brak uprawnień' : 'Błąd — spróbuj ponownie';
@@ -666,18 +694,61 @@ async function addFiles(files) {
   if (!S.assets) { S.queue = [...files].map(f => ({file:f, preview:'', state:'err', msg:'Brak uprawnień do zdjęć'})); renderQueue(); return; }
   const owner = S.pid === 'razem' ? 'a' : S.pid;
   const fresh = [...files].filter(f => f.type.startsWith('image/')).map(f => ({file:f, preview:URL.createObjectURL(f), state:'wait', msg:'W kolejce'}));
-  S.queue = [...S.queue.filter(q => q.state === 'wait'), ...fresh];
+  S.queue = [...S.queue.filter(q => q.state === 'wait' || q.busy), ...fresh];
   renderQueue();
   let i = 0;
   const worker = async () => { while (i < fresh.length) { const q = fresh[i++]; await processOne(q, owner); } };
   await Promise.all([worker(), worker()]);
-  setTimeout(() => { S.queue = S.queue.filter(q => q.state !== 'ok'); renderQueue(); }, 6000);
+  renderQueue();
+}
+
+/* ---------- metka ---------- */
+const LABEL_PROMPT = it => `Na zdjęciu jest metka ubrania (metka z marką, metka ze składem i symbolami prania albo metka cenowa). Ubranie to: "${it.name}" (${SLOTS[it.slot] || ''}, typ: ${it.type || 'nieznany'}, obecnie oceniona ciepłość ${it.warmth}/5).
+Odczytaj z metki to, co na niej widać. Nie zgaduj: jeśli czegoś nie widać, wpisz null.
+Odpowiedz wyłącznie JSON:
+{"readable": true/false — czy to czytelna metka,
+ "brand": marka lub null,
+ "model": nazwa modelu lub kolekcji lub null,
+ "size": rozmiar lub null,
+ "materials": skład po polsku, np. "80% wełna, 20% poliamid", lub null,
+ "care": krótka instrukcja prania po polsku odczytana z symboli, np. "pranie 30°, nie wybielać, nie suszyć w suszarce", lub null,
+ "code": kod produktu, numer artykułu, referencja albo EAN lub null,
+ "warmth": 1-5 — ciepłość tej rzeczy z uwzględnieniem składu (wełna, kaszmir, alpaka, puch, polar grzeją; len, wiskoza i cienka bawełna nie) albo null, jeśli składu nie widać,
+ "rain": true tylko gdy metka wskazuje na wodoodporność (membrana, Gore-Tex, powłoka DWR, guma), w przeciwnym razie null}`;
+
+const labelLine = L => [L?.brand, L?.size && 'rozm. ' + L.size, L?.materials].filter(Boolean).join(' · ');
+const searchQuery = d => [d.label?.brand, d.label?.model || d.name, d.label?.code].filter(Boolean).join(' ');
+
+async function attachLabel(id, file, onMsg) {
+  const it = S.items.find(i => i.id === id);
+  if (!it || !S.assets || !S.db) throw new Error('unavailable');
+  onMsg?.('Zmniejszam…');
+  const blob = await compress(file, 1800, 0.88);
+  onMsg?.('Wysyłam…');
+  const up = await S.assets.upload(blob);
+  let L = null;
+  if (S.sample && S.imgLimits) {
+    onMsg?.('AI czyta metkę…');
+    try { L = await S.sample.json(LABEL_PROMPT(it), {images: blob, modelTier: 'default'}); } catch {}
+  }
+  const str = (v, n) => v == null || v === '' || v === 'null' ? null : String(v).slice(0, n);
+  const read = {brand: str(L?.brand, 40), model: str(L?.model, 60), size: str(L?.size, 20), materials: str(L?.materials, 120), care: str(L?.care, 160), code: str(L?.code, 40)};
+  const label = {...(it.label || {})};
+  for (const [k, v] of Object.entries(read)) if (v) label[k] = v;
+  const upd = {label, tagAssetId: up.id};
+  const w = Math.round(Number(L?.warmth));
+  if (w >= 1 && w <= 5) upd.warmth = w;
+  if (L?.rain === true) upd.rain = true;
+  await S.db.doc('items/' + id).update(upd);
+  if (it.tagAssetId && it.tagAssetId !== up.id) S.assets.delete(it.tagAssetId).catch(() => {});
+  return {label, tagAssetId: up.id, warmth: upd.warmth, rain: upd.rain, readable: !!L && L.readable !== false && Object.values(read).some(Boolean), oldWarmth: it.warmth};
 }
 
 /* ---------- edycja ubrania ---------- */
 function openEdit(id) {
   const it = S.items.find(i => i.id === id); if (!it) return;
-  const d = {...it, colors:[...(it.colors || [])], styles:[...(it.styles || [])]};
+  const d = {...it, colors:[...(it.colors || [])], styles:[...(it.styles || [])], label:{...(it.label || {})}};
+  const lf = (k, lab, full) => `<label class="${full ? 'full' : ''}">${lab}<input type="text" id="l_${k}" value="${esc(d.label[k] || '')}"></label>`;
   const seg = (key, n) => Array.from({length:n}, (_, k) => k + 1).map(v => `<button type="button" class="chip" data-k="${key}" data-v="${v}" aria-pressed="${Number(d[key]) === v}">${v}</button>`).join('');
   const sheet = $('#sheet');
   const draw = () => {
@@ -691,24 +762,56 @@ function openEdit(id) {
       <div class="f"><span class="lab">Elegancja (1 sportowe, 5 wieczorowe)</span><div class="seg">${seg('formality', 5)}</div></div>
       <div class="f"><span class="lab">Pasuje do stylu</span><div class="seg">${STYLES.map(([k, n]) => `<button type="button" class="chip" data-st="${k}" aria-pressed="${d.styles.includes(k)}">${n}</button>`).join('')}</div></div>
       <div class="f"><label><input type="checkbox" id="eRain" ${d.rain ? 'checked' : ''}> Dobre na deszcz</label></div>
+      <div class="f"><span class="lab">Metka</span>
+        <div class="tagbox">${d.tagAssetId ? `<img class="tagimg" src="/_blob/${esc(d.tagAssetId)}" alt="Zdjęcie metki">` : ''}<label class="btn" for="eTagPick">${d.tagAssetId ? 'Zmień zdjęcie metki' : 'Dodaj zdjęcie metki'}</label><input type="file" accept="image/*" id="eTagPick" class="hidden-input"></div>
+        <div class="status" id="eTagStatus">${esc(d.tagMsg || 'Najlepiej metka ze składem (zwykle w bocznym szwie). AI odczyta markę, rozmiar, skład i pranie.')}</div>
+        <div class="lgrid">${lf('brand', 'Marka')}${lf('size', 'Rozmiar')}${lf('model', 'Model')}${lf('code', 'Kod produktu')}${lf('materials', 'Skład', 1)}${lf('care', 'Pranie', 1)}</div>
+        <div class="acts"><a class="btn" id="eSearch" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(searchQuery(d))}">Szukaj w Google</a><a class="btn" id="eShop" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(searchQuery(d))}">Szukaj w sklepach</a></div>
+      </div>
       <div class="f"><label for="eOwner">Czyje</label><select id="eOwner"><option value="a" ${d.owner === 'a' ? 'selected' : ''}>${esc(pname('a'))}</option><option value="b" ${d.owner === 'b' ? 'selected' : ''}>${esc(pname('b'))}</option></select></div>
       <div class="acts"><button type="button" class="btn pri" id="eSave">Zapisz</button><button type="button" class="btn" data-close="1">Anuluj</button><button type="button" class="btn" id="eDel" style="margin-left:auto;color:var(--tag)">${d.confirmDel ? 'Na pewno usunąć?' : 'Usuń'}</button></div>
       <div class="status" id="eStatus"></div></div></div>`;
   };
-  const grab = () => { d.name = $('#eName').value; d.slot = $('#eSlot').value; d.type = $('#eType').value; d.rain = $('#eRain').checked; d.owner = $('#eOwner').value; };
+  const grab = () => {
+    d.name = $('#eName').value; d.slot = $('#eSlot').value; d.type = $('#eType').value; d.rain = $('#eRain').checked; d.owner = $('#eOwner').value;
+    for (const k of ['brand','size','model','code','materials','care']) { const v = $('#l_' + k).value.trim(); d.label[k] = v ? v.slice(0, k === 'care' || k === 'materials' ? 160 : 60) : null; }
+  };
   draw();
+  sheet.oninput = e => {
+    if (!e.target.id?.startsWith('l_') && e.target.id !== 'eName') return;
+    grab();
+    const q = encodeURIComponent(searchQuery(d));
+    $('#eSearch').href = 'https://www.google.com/search?q=' + q;
+    $('#eShop').href = 'https://www.google.com/search?tbm=shop&q=' + q;
+  };
+  sheet.onchange = async e => {
+    if (e.target.id !== 'eTagPick') return;
+    const f = e.target.files?.[0]; if (!f) return;
+    grab();
+    const st = m => { const el = $('#eTagStatus'); if (el) el.textContent = m; };
+    try {
+      const r = await attachLabel(id, f, st);
+      for (const [k, v] of Object.entries(r.label)) if (v && !d.label[k]) d.label[k] = v;
+      d.tagAssetId = r.tagAssetId;
+      if (r.warmth) d.warmth = r.warmth;
+      if (r.rain) d.rain = true;
+      d.tagMsg = !r.readable ? 'Zdjęcie zapisane, ale AI nie odczytało metki. Zrób ostrzejsze zdjęcie z bliska albo wpisz dane ręcznie.'
+        : 'Odczytano metkę.' + (r.warmth && r.warmth !== r.oldWarmth ? ` Ciepło zmienione na ${r.warmth}/5 na podstawie składu.` : '');
+    } catch { d.tagMsg = 'Nie udało się dodać metki. Sprawdź połączenie i uprawnienia.'; }
+    draw();
+  };
   sheet.onclick = async e => {
     const t = e.target.closest('button,[data-close]');
     if (!t) return;
-    if (t.dataset.close && (t === e.target || t.tagName === 'BUTTON')) { if (t.classList.contains('sheet') && e.target !== t) return; sheet.innerHTML = ''; sheet.onclick = null; return; }
+    if (t.dataset.close && (t === e.target || t.tagName === 'BUTTON')) { if (t.classList.contains('sheet') && e.target !== t) return; sheet.innerHTML = ''; sheet.onclick = sheet.onchange = sheet.oninput = null; return; }
     if (t.dataset.color) { grab(); const c = t.dataset.color; d.colors = d.colors.includes(c) ? d.colors.filter(x => x !== c) : [...d.colors, c].slice(-3); draw(); }
     else if (t.dataset.st) { grab(); const s = t.dataset.st; d.styles = d.styles.includes(s) ? d.styles.filter(x => x !== s) : [...d.styles, s]; draw(); }
     else if (t.dataset.k) { grab(); d[t.dataset.k] = Number(t.dataset.v); draw(); }
     else if (t.id === 'eSave') {
       grab();
       try {
-        await S.db.doc('items/' + id).update({name:d.name.slice(0, 60), slot:d.slot, type:d.type.slice(0, 30), colors:d.colors, warmth:d.warmth, formality:d.formality, styles:d.styles, rain:d.rain, owner:d.owner, needsReview:false});
-        sheet.innerHTML = ''; sheet.onclick = null;
+        await S.db.doc('items/' + id).update({name:d.name.slice(0, 60), slot:d.slot, type:d.type.slice(0, 30), colors:d.colors, warmth:d.warmth, formality:d.formality, styles:d.styles, rain:d.rain, owner:d.owner, label:d.label, needsReview:false});
+        sheet.innerHTML = ''; sheet.onclick = sheet.onchange = sheet.oninput = null;
       } catch { $('#eStatus').textContent = 'Nie udało się zapisać. Sprawdź połączenie i uprawnienia.'; }
     } else if (t.id === 'eDel') {
       grab();
@@ -716,7 +819,8 @@ function openEdit(id) {
       try {
         await S.db.doc('items/' + id).delete();
         if (d.assetId && S.assets) S.assets.delete(d.assetId).catch(() => {});
-        sheet.innerHTML = ''; sheet.onclick = null;
+        if (d.tagAssetId && S.assets) S.assets.delete(d.tagAssetId).catch(() => {});
+        sheet.innerHTML = ''; sheet.onclick = sheet.onchange = sheet.oninput = null;
       } catch { $('#eStatus').textContent = 'Nie udało się usunąć.'; }
     }
   };
@@ -912,7 +1016,7 @@ function drawShop(res) {
 async function shopAI() {
   const pid = S.pid === 'razem' ? 'a' : S.pid, p = person(pid);
   const mine = S.items.filter(i => i.owner === pid);
-  const lines = mine.slice(0, 150).map(i => `${i.id} | ${SLOTS[i.slot]} | ${i.name} | kolory: ${(i.colors || []).join(', ')} | ciepło ${i.warmth}/5 | elegancja ${i.formality}/5 | style: ${(i.styles || []).join(', ')}${i.wearCount ? ' | założone ' + i.wearCount + ' razy' : ''}`).join('\n') || '(szafa pusta)';
+  const lines = mine.slice(0, 150).map(i => `${i.id} | ${SLOTS[i.slot]} | ${i.name} | kolory: ${(i.colors || []).join(', ')} | ciepło ${i.warmth}/5 | elegancja ${i.formality}/5 | style: ${(i.styles || []).join(', ')}${i.label?.brand ? ' | marka: ' + i.label.brand : ''}${i.label?.materials ? ' | skład: ' + i.label.materials : ''}${i.wearCount ? ' | założone ' + i.wearCount + ' razy' : ''}`).join('\n') || '(szafa pusta)';
   const local = (S.shopCache?.res.top || []).map(r => `${r.cand.name} (${r.cand.colors[0]})`).join('; ');
   const prompt = `Jesteś doświadczonym stylistą i doradcą zakupowym. Mieszkam w Szczecinie (chłodne, wilgotne zimy, łagodne lata). Na podstawie mojej szafy zaproponuj 4 rzeczy do kupienia, które najbardziej ją uzupełnią: dadzą najwięcej nowych, dobrych zestawów z tym, co już mam, i wypełnią luki (pogoda, okazje, kolory).
 Preferencje: ${p.thermal < 0 ? 'zmarzluch' : p.thermal > 0 ? 'szybko mi ciepło' : 'normalnie odczuwam temperaturę'}; ulubione style: ${(p.styles || []).join(', ')}; ulubione kolory: ${(p.fav || []).join(', ') || 'brak'}; nie lubię: ${(p.avoid || []).join(', ') || 'brak'}; odwaga w kolorach ${p.bold}/2.
@@ -1013,7 +1117,7 @@ $('#ai').onclick = async () => {
   const mine = S.items.filter(i => i.owner === pid);
   if (!mine.length) return;
   const ctx = r.ctx, p = ctx.p;
-  const lines = mine.slice(0, 150).map(i => `${i.id} | ${SLOTS[i.slot]} | ${i.name} | kolory: ${(i.colors || []).join(', ')} | ciepło ${i.warmth}/5 | elegancja ${i.formality}/5 | style: ${(i.styles || []).join(', ')}${i.rain ? ' | na deszcz' : ''}${i.lastWorn ? ' | noszone ' + daysBetween(i.lastWorn, S.date) + ' dni temu' : ''}`).join('\n');
+  const lines = mine.slice(0, 150).map(i => `${i.id} | ${SLOTS[i.slot]} | ${i.name} | kolory: ${(i.colors || []).join(', ')} | ciepło ${i.warmth}/5 | elegancja ${i.formality}/5 | style: ${(i.styles || []).join(', ')}${i.rain ? ' | na deszcz' : ''}${i.label?.materials ? ' | skład: ' + i.label.materials : ''}${i.lastWorn ? ' | noszone ' + daysBetween(i.lastWorn, S.date) + ' dni temu' : ''}`).join('\n');
   const prompt = `Jesteś osobistym stylistą. Dobierz jeden kompletny strój na dzień ${S.date} w Szczecinie z rzeczy z listy (używaj wyłącznie podanych id).
 Pogoda: ${ctx.w.text}, od ${ctx.w.tmin} do ${ctx.w.tmax}°C, odczuwalnie ${ctx.T.toFixed(1)}°C, szansa deszczu ${ctx.w.rainProb ?? '?'}%, wiatr do ${Math.round((ctx.w.windMax || 0)*3.6)} km/h.
 Osoba: ${p.thermal < 0 ? 'zmarzluch' : p.thermal > 0 ? 'szybko jej ciepło' : 'normalnie odczuwa temperaturę'}; osobista odczuwalna ok. ${ctx.Tp.toFixed(0)}°C; marzną: ${(p.cold || []).join(', ') || 'nic szczególnego'}; ${p.layers ? 'lubi warstwy' : 'woli mniej warstw'}; na deszcz woli: ${p.rainPref}; ulubione kolory: ${(p.fav || []).join(', ') || 'brak'}; unika: ${(p.avoid || []).join(', ') || 'brak'}; odwaga w kolorach ${p.bold}/2.

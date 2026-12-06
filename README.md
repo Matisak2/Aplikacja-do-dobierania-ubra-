@@ -7,6 +7,7 @@ Aplikacja do dobierania ubrań dla dwóch osób. Działa w telefonie, w przeglą
 ## Co robi
 
 - **Szafa:** wgrywasz zdjęcia ubrań (kilkadziesiąt naraz). Claude rozpoznaje na nich rodzaj, kolory, ciepłotę (1–5), elegancję i styl. Wszystko można poprawić ręcznie.
+- **Metki:** do każdego ubrania można dodać zdjęcie metki. AI odczyta markę, model, rozmiar, skład, instrukcję prania i kod produktu, a na podstawie składu poprawi ocenę ciepła i odporności na deszcz. Przyciski „Szukaj w Google” i „Szukaj w sklepach” otwierają wyszukiwanie po marce, modelu i kodzie.
 - **Dziś:** codzienny strój dla jednej osoby albo dla obu naraz (tryb „Razem” dobiera pasujące do siebie zestawy), według wybranego stylu (na co dzień, praca, elegancko, sportowo, randka, impreza, spacer).
 - **Pogoda:** prognoza dla Szczecina na 7 dni z MET Norway (api.met.no). Brana jest pod uwagę temperatura odczuwalna rano, w dzień i wieczorem, a także deszcz, śnieg i wiatr.
 - **Ankieta:** osobne preferencje każdej osoby, np. zmarzluch albo ktoś, komu wiecznie gorąco, co komu marznie, warstwy, kolory, odwaga w kolorach, jak często mogą się powtarzać te same rzeczy.
