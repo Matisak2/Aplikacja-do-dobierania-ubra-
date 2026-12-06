@@ -66,13 +66,25 @@ def avg(xs):
     return round(sum(xs) / len(xs), 1) if xs else None
 
 
+def windows(hours):
+    """Zbiór godzin z opadem -> lista przedziałów [{from, to}] w godzinach 6-22."""
+    hs = sorted(h for h in hours if 6 <= h < 22)
+    out = []
+    for h in hs:
+        if out and out[-1]["to"] == h:
+            out[-1]["to"] = h + 1
+        else:
+            out.append({"from": h, "to": h + 1})
+    return out
+
+
 def main():
     req = urllib.request.Request(URL, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=30) as r:
         data = json.load(r)
 
     days = defaultdict(lambda: {"t": [], "feel": [], "wind": [], "gust": [], "prob": [],
-                                "rain": 0.0, "symbols": [], "slots": defaultdict(lambda: {"t": [], "feel": []})})
+                                "rain": 0.0, "symbols": [], "wet": set(), "slots": defaultdict(lambda: {"t": [], "feel": []})})
     for ts in data["properties"]["timeseries"]:
         t_utc = datetime.fromisoformat(ts["time"].replace("Z", "+00:00"))
         t = t_utc.astimezone(TZ)
@@ -101,6 +113,15 @@ def main():
                 d["rain"] += det.get("precipitation_amount", 0) or 0
             elif n6 and t_utc.hour % 6 == 0:
                 d["rain"] += det.get("precipitation_amount", 0) or 0
+            # Godziny z opadem (lokalnie 6-22): kroki godzinowe dokładnie, 6-godzinne blokami.
+            amount = det.get("precipitation_amount", 0) or 0
+            prob = det.get("probability_of_precipitation", 0) or 0
+            if n1 and (amount >= 0.1 or prob >= 50):
+                d["wet"].add(t.hour)
+            elif not n1 and n6 and t_utc.hour % 6 == 0 and (amount >= 0.5 or prob >= 50):
+                for h in range(t.hour, t.hour + 6):
+                    if h < 24:
+                        d["wet"].add(h)
             sym = nxt.get("summary", {}).get("symbol_code")
             if sym and 7 <= t.hour <= 20:
                 d["symbols"].append(sym)
@@ -127,6 +148,7 @@ def main():
             "rainMm": round(d["rain"], 1),
             "windMax": round(max(d["wind"]), 1),
             "gustMax": round(max(d["gust"]), 1) if d["gust"] else None,
+            "rainWindows": windows(d["wet"]),
             "symbol": main_sym, "kind": kind_of(main_sym), "text": describe(main_sym),
         })
 

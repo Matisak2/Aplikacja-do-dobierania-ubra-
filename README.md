@@ -18,6 +18,14 @@ Aplikacja do dobierania ubrań dla dwóch osób. Działa w telefonie, w przeglą
 - **Oceny 👍/👎 i ulubione ★:** aplikacja uczy się, które rzeczy i połączenia lubisz. Ulubione zestawy można założyć jednym przyciskiem.
 - **Pranie i sezon:** rzecz można oznaczyć „w praniu” na 1–3 dni albo schować na inny sezon. Wtedy nie jest proponowana.
 - **Historia:** kalendarz założonych i zaplanowanych strojów, statystyki, najczęściej noszone i dawno nienoszone rzeczy.
+- **Wspólne rzeczy:** parasol, szalik czy czapka mogą należeć do was obojga. W trybie „Razem” ta sama wspólna rzecz nie trafi do obu strojów naraz.
+- **Styl na każdy dzień:** w widoku „Tydzień” każdy dzień ma swój styl (przycisk „Pn–pt: Praca, weekend: Na co dzień”).
+- **Godziny deszczu:** zamiast samego „deszcz 60%” aplikacja pokazuje, kiedy pada (np. „Rano sucho, pada od 15 do 18: parasol przyda się na powrót”) i bierze to pod uwagę przy wybranej porze wyjścia.
+- **Wyjazd:** podajesz liczbę dni, temperatury, deszcz i style, a aplikacja układa listę do walizki (jak najmniej rzeczy na jak najwięcej strojów) z odhaczaniem i strojami na każdy dzień.
+- **Kadrowanie zdjęć:** przy wgrywaniu AI wskazuje ubranie i aplikacja przycina tło. Oryginał zostaje, można go przywrócić. Wcześniej wgrane zdjęcia przytniesz przyciskiem w Szafie.
+- **Przypomnienia o praniu:** po kilku założeniach (domyślnie np. koszulka po 1, jeansy po 6, można zmienić) aplikacja pyta „Pora wyprać?”.
+- **Ceny:** cena każdej rzeczy (wpisana albo odczytana z metki cenowej), wartość szafy i koszt jednego założenia w Historii.
+- **Zdjęcie z lustra:** do zapisanego stroju można dodać zdjęcie. Widać je na ekranie Dziś i w Historii.
 - **Lista zakupów:** propozycje z zakładki Zakupy (także brakujące dodatki: czapka, szalik, rękawiczki, parasol) i własne wpisy.
 - **Zakupy:** podpowiada, co warto dokupić. Aplikacja sprawdza setki zestawów na pogodę w Szczecinie (najbliższe 3 miesiące albo cały rok) i Twoje style, a potem wylicza, która nowa rzecz w jakim kolorze da najwięcej lepszych strojów z tym, co już masz. Pokazuje też, do których Twoich ubrań będzie pasować. Przycisk „Zapytaj AI o zakupy” daje dodatkowe, mniej oczywiste propozycje.
 - **„Zapytaj stylistę AI”:** Claude układa strój z całej szafy i wyjaśnia, dlaczego taki.
@@ -33,11 +41,11 @@ AI korzysta z planu Claude osoby, która używa aplikacji. Nie jest potrzebny os
 
 | Kolekcja | Zawartość |
 |---|---|
-| `items` | ubrania: `owner` (`a`/`b`), `name`, `slot` (top, mid, bottom, dress, outer, shoes, acc), `colors`, `warmth`, `formality`, `styles`, `rain`, `assetId`, `thumbId` (miniatura), `tagAssetId` i `label` (metka), `needsReview`, `laundryUntil`, `stored` |
+| `items` | ubrania: `owner` (`a`/`b`), `name`, `slot` (top, mid, bottom, dress, outer, shoes, acc), `colors`, `warmth`, `formality`, `styles`, `rain`, `assetId`, `thumbId` (miniatura), `origId` (zdjęcie przed przycięciem), `tagAssetId` i `label` (metka), `needsReview`, `laundryUntil`, `stored`, `price`, `washEvery`, `washedAt`; `owner: "ab"` = wspólne |
 | `people` | ankieta osób `a` i `b` |
-| `weather/szczecin` | prognoza na 7 dni |
+| `weather/szczecin` | prognoza na 7 dni, z godzinami opadów (`rainWindows`) |
 | `manual` | pogoda wpisana ręcznie: `{data}` → `t`, `rain` |
-| `worn` | historia: `{pid}_{data}` → lista założonych rzeczy, styl, ocena |
+| `worn` | historia: `{pid}_{data}` → lista założonych rzeczy, styl, ocena, zdjęcie (`photoId`) |
 | `plan` | plany: `{pid}_{data}` → lista rzeczy |
 | `feedback` | oceny 👍/👎 zestawów |
 | `favorites` | ulubione zestawy |
