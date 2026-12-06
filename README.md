@@ -22,6 +22,7 @@ Aplikacja do dobierania ubrań dla dwóch osób. Działa w telefonie, w przeglą
 - **Styl na każdy dzień:** w widoku „Tydzień” każdy dzień ma swój styl (przycisk „Pn–pt: Praca, weekend: Na co dzień”).
 - **Godziny deszczu:** zamiast samego „deszcz 60%” aplikacja pokazuje, kiedy pada (np. „Rano sucho, pada od 15 do 18: parasol przyda się na powrót”) i bierze to pod uwagę przy wybranej porze wyjścia.
 - **Wyjazd:** podajesz liczbę dni, temperatury, deszcz i style, a aplikacja układa listę do walizki (jak najmniej rzeczy na jak najwięcej strojów) z odhaczaniem i strojami na każdy dzień.
+- **Usuwanie tła:** co noc zadanie w Claude Code wycina tło z nowych zdjęć (model IS-Net, ten sam co w bibliotece rembg) i podmienia je w aplikacji na zdjęcia z przezroczystym tłem. Pełne oryginały zostają. Wcześniej wgrane zdjęcia dodasz do kolejki przyciskiem w Szafie albo w edycji ubrania.
 - **Kadrowanie zdjęć:** przy wgrywaniu AI wskazuje ubranie i aplikacja przycina tło. Oryginał zostaje, można go przywrócić. Wcześniej wgrane zdjęcia przytniesz przyciskiem w Szafie.
 - **Przypomnienia o praniu:** po kilku założeniach (domyślnie np. koszulka po 1, jeansy po 6, można zmienić) aplikacja pyta „Pora wyprać?”.
 - **Ceny:** cena każdej rzeczy (wpisana albo odczytana z metki cenowej), wartość szafy i koszt jednego założenia w Historii.
@@ -35,13 +36,14 @@ AI korzysta z planu Claude osoby, która używa aplikacji. Nie jest potrzebny os
 ## Pliki
 
 - `app/szafa.html`: cała aplikacja (artefakt claude.ai: baza `db`, zdjęcia `assets`, AI `sample`).
+- `scripts/tlo.py`: usuwa tło ze zdjęć ubrań (onnxruntime, numpy, pillow). Używa go nocne zadanie: pobiera zdjęcia z `bgQueue: true`, wycina tło, wgrywa wyniki i podmienia `assetId` i `thumbId`.
 - `scripts/pogoda.py`: pobiera prognozę i tworzy dokument `weather/szczecin`. Zaplanowane zadanie w Claude Code uruchamia go codziennie o 4:47 (czasu polskiego) i zapisuje wynik do bazy aplikacji. Gdy prognozy brakuje, pogodę można wpisać ręcznie i widzą ją obie osoby.
 
 ## Dane w bazie
 
 | Kolekcja | Zawartość |
 |---|---|
-| `items` | ubrania: `owner` (`a`/`b`), `name`, `slot` (top, mid, bottom, dress, outer, shoes, acc), `colors`, `warmth`, `formality`, `styles`, `rain`, `assetId`, `thumbId` (miniatura), `origId` (zdjęcie przed przycięciem), `tagAssetId` i `label` (metka), `needsReview`, `laundryUntil`, `stored`, `price`, `washEvery`, `washedAt`; `owner: "ab"` = wspólne |
+| `items` | ubrania: `owner` (`a`/`b`), `name`, `slot` (top, mid, bottom, dress, outer, shoes, acc), `colors`, `warmth`, `formality`, `styles`, `rain`, `assetId`, `thumbId` (miniatura), `origId` (zdjęcie przed przycięciem), `tagAssetId` i `label` (metka), `needsReview`, `laundryUntil`, `stored`, `price`, `washEvery`, `washedAt`, `bgQueue` / `bgDone` / `bgFail` (usuwanie tła); `owner: "ab"` = wspólne |
 | `people` | ankieta osób `a` i `b` |
 | `weather/szczecin` | prognoza na 7 dni, z godzinami opadów (`rainWindows`) |
 | `manual` | pogoda wpisana ręcznie: `{data}` → `t`, `rain` |

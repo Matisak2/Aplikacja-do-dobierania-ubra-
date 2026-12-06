@@ -1005,8 +1005,10 @@ function renderWardrobe() {
   $('#upOwner').innerHTML = [['me', 'Dla: ' + pname(pid)], ['ab', 'Wspólne (obojga)']].map(([k, n]) => `<button class="chip sm" data-upowner="${k}" aria-pressed="${S.upOwner === k}">${esc(n)}</button>`).join('');
   const notes = [];
   if (!S.canUpload && S.canWrite) notes.push('Do wgrywania zdjęć potrzebne jest prawo edycji tej strony. Poproś właściciela o dostęp „Can edit”.');
+  const waiting = S.items.filter(i => i.bgQueue).length;
+  if (waiting) notes.push(`${waiting} ${plural(waiting, 'zdjęcie czeka', 'zdjęcia czekają', 'zdjęć czeka')} na usunięcie tła. Dzieje się to automatycznie w nocy, zdjęcia podmienią się same.`);
   if (S.aiOff) notes.push('AI jest wyłączone dla tej strony, więc nowe ubrania dodają się bez opisu. Możesz je opisać ręcznie albo włączyć AI w uprawnieniach strony.');
-  $('#wardNote').innerHTML = notes.map(n => `<div class="note warn" style="margin-top:10px">${esc(n)}${S.aiOff ? ' <button class="btn sm" data-act="perms">Uprawnienia</button>' : ''}</div>`).join('');
+  $('#wardNote').innerHTML = notes.map(n => `<div class="note${/czeka/.test(n) && !/AI/.test(n) ? '' : ' warn'}" style="margin-top:10px">${esc(n)}${/^AI jest/.test(n) ? ' <button class="btn sm" data-act="perms">Uprawnienia</button>' : ''}</div>`).join('');
   const counts = {}; for (const i of mine) counts[i.slot] = (counts[i.slot] || 0) + 1;
   const special = [['wash', 'Pora wyprać', mine.filter(i => avail(i, t) && washDue(i)).length], ['shared', 'Wspólne', mine.filter(i => i.owner === 'ab').length], ['review', 'Do uzupełnienia', mine.filter(i => i.needsReview).length], ['laundry', 'W praniu', mine.filter(i => i.laundryUntil && i.laundryUntil >= t).length], ['stored', 'Schowane', mine.filter(i => i.stored).length]];
   $('#filters').innerHTML = [['all', 'Wszystko', mine.length], ...Object.entries(SLOTS).map(([k, n]) => [k, n, counts[k] || 0]).filter(x => x[2]), ...special.filter(x => x[2])]
@@ -1018,7 +1020,9 @@ function renderWardrobe() {
   const bulk = [];
   const rev = mine.filter(i => i.needsReview && i.assetId);
   if (S.filter === 'review' && rev.length && S.sample && S.imgLimits && !S.aiOff && S.canWrite) bulk.push(`<button class="btn sm ink" data-act="retagAll">Rozpoznaj ponownie przez AI (${rev.length})</button>`);
-  const noCrop = S.items.filter(i => i.assetId && !i.cropped && !i.needsReview);
+  const noCrop = S.items.filter(i => i.assetId && !i.cropped && !i.needsReview && !i.bgDone && !i.bgQueue);
+  const noBg = S.items.filter(i => i.assetId && !i.bgDone && !i.bgQueue && !i.bgFail);
+  if (noBg.length && S.canWrite) bulk.push(`<button class="btn sm" data-act="bgAll">Usuń tło ze wszystkich zdjęć (${noBg.length})</button>`);
   if (noCrop.length && S.sample && S.imgLimits && !S.aiOff && S.canUpload && S.canWrite) bulk.push(`<button class="btn sm" data-act="cropAll">Przytnij zdjęcia przez AI (${noCrop.length})</button>`);
   const noThumb = S.items.filter(i => i.assetId && !i.thumbId);
   if (noThumb.length && S.canUpload && S.canWrite) bulk.push(`<button class="btn sm" data-act="thumbs">Przyspiesz szafę: utwórz miniatury (${noThumb.length})</button>`);
@@ -1169,7 +1173,7 @@ async function cropItem(it, onMsg) {
 async function restoreOriginal(it) {
   const src = await decode(await fetchBlob(it.origId));
   const b = await S.assets.upload(await toJpeg(src, 360, 0.75)); src.close?.();
-  const upd = {assetId: it.origId, thumbId: b.id, origId: null, cropped: true};
+  const upd = {assetId: it.origId, thumbId: b.id, origId: null, cropped: true, bgQueue: false, bgDone: false};
   await S.db.doc('items/' + it.id).update(upd);
   for (const x of [it.assetId, it.thumbId]) if (x) S.assets.delete(x).catch(() => {});
   return upd;
@@ -1194,7 +1198,7 @@ async function processOne(q, owner) {
     let origId = null; if (rect) { try { origId = (await S.assets.upload(full)).id; } catch {} }
     if (!tags) tags = normalizeTags({name: 'Nowe ubranie'});
     const ref = S.db.collection('items').doc();
-    await ref.set({...noBox(tags), owner, assetId: up.id, thumbId, origId, cropped: !review, createdAt: new Date().toISOString(), needsReview: review, stored: false, laundryUntil: null});
+    await ref.set({...noBox(tags), owner, assetId: up.id, thumbId, origId, cropped: !review, bgQueue: true, createdAt: new Date().toISOString(), needsReview: review, stored: false, laundryUntil: null});
     q.state = 'ok'; q.itemId = ref.id; q.name = tags.name; q.msg = review ? (S.aiOff ? 'Dodane bez AI — opisz ręcznie' : 'Dodane — uzupełnij opis') : 'Gotowe. Możesz dodać metkę';
   } catch (e) {
     q.state = 'err';
@@ -1357,8 +1361,8 @@ function openEdit(id) {
     }).join('');
     openSheet(`
       <div style="display:flex;gap:14px;align-items:flex-start">${imgOf(d, true) ? `<img src="${esc(imgOf(d, true))}" alt="" style="width:96px;height:128px;object-fit:contain;border-radius:12px;background:var(--card)">` : ''}<div style="flex:1"><h2>Edytuj</h2><p class="muted" style="margin:4px 0 0;font-size:14px">${d.needsReview ? 'AI nie opisało tego zdjęcia. Uzupełnij ręcznie albo rozpoznaj ponownie.' : 'Popraw, jeśli AI się pomyliło.'}</p><p class="muted" style="margin:4px 0 0;font-size:14px">${wd.length ? `Założone ${wd.length}×, ostatnio ${ago(daysBetween(wd[0], t))}.` : 'Jeszcze nie założone.'}</p>
-      <div class="acts" style="padding-top:6px">${S.sample && S.imgLimits && !S.aiOff && d.assetId && !ro ? `<button type="button" class="btn sm" id="eRetag">Rozpoznaj ponownie przez AI</button>${S.canUpload ? `<button type="button" class="btn sm" id="eCrop">Przytnij zdjęcie (AI)</button>` : ''}` : ''}${d.origId && S.canUpload && !ro ? `<button type="button" class="btn sm" id="eUncrop">Przywróć pełne zdjęcie</button>` : ''}</div></div></div>
-      <div class="status" id="eRetagStatus">${esc(d.retagMsg || '')}</div>
+      <div class="acts" style="padding-top:6px">${S.sample && S.imgLimits && !S.aiOff && d.assetId && !ro ? `<button type="button" class="btn sm" id="eRetag">Rozpoznaj ponownie przez AI</button>${S.canUpload && !d.bgDone ? `<button type="button" class="btn sm" id="eCrop">Przytnij zdjęcie (AI)</button>` : ''}` : ''}${d.assetId && !d.bgDone && !d.bgQueue && !ro ? `<button type="button" class="btn sm" id="eBg">Usuń tło (w nocy)</button>` : ''}${d.origId && S.canUpload && !ro ? `<button type="button" class="btn sm" id="eUncrop">Przywróć pełne zdjęcie</button>` : ''}</div></div></div>
+      <div class="status" id="eRetagStatus">${esc(d.retagMsg || (d.bgQueue ? 'Tło zostanie usunięte w nocy (zdjęcie podmieni się samo).' : d.bgFail ? 'Nie udało się usunąć tła z tego zdjęcia. Spróbuj zdjęcia na jaśniejszym, prostszym tle.' : ''))}</div>
       <div class="f"><label for="eName">Nazwa</label><input type="text" id="eName" value="${esc(d.name)}"></div>
       <div class="f"><label for="eSlot">Rodzaj</label><select id="eSlot">${Object.entries(SLOTS).map(([k, n]) => `<option value="${k}" ${d.slot === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       <div class="f"><label for="eType">Typ (np. sweter, jeansy, kozaki, szalik, parasol)</label><input type="text" id="eType" value="${esc(d.type)}"></div>
@@ -1419,6 +1423,10 @@ function openEdit(id) {
       if (tags) { Object.assign(d, {name: tags.name, slot: tags.slot, type: tags.type, colors: tags.colors, pattern: tags.pattern, warmth: tags.warmth, formality: tags.formality, styles: tags.styles, rain: tags.rain}); d.retagMsg = 'Rozpoznane. Sprawdź i kliknij Zapisz.'; }
       else d.retagMsg = 'AI nie odpowiedziało. Spróbuj później albo uzupełnij ręcznie.';
       draw();
+    } else if (b.id === 'eBg') {
+      grab(); b.disabled = true;
+      try { await S.db.doc('items/' + id).update({bgQueue: true, bgFail: false}); d.bgQueue = true; d.retagMsg = 'Dodane do kolejki. Tło zostanie usunięte w nocy.'; } catch { d.retagMsg = 'Nie udało się zapisać.'; }
+      if (alive()) draw();
     } else if (b.id === 'eCrop' || b.id === 'eUncrop') {
       grab(); b.disabled = true;
       $('#eRetagStatus').textContent = b.id === 'eCrop' ? 'AI przycina zdjęcie…' : 'Przywracam…';
@@ -1980,8 +1988,9 @@ document.addEventListener('click', async e => {
     else if (a === 'perms') { try { const pm = await window.claude.use('permissions'); await pm?.manage(); } catch { alertBanner('Otwórz menu uprawnień tej strony (ikona strony na claude.ai) i włącz dostęp do Claude.'); } }
     else if (a === 'retagAll') retagAll(b);
     else if (a === 'thumbs') makeThumbs(b);
+    else if (a === 'bgAll') { b.disabled = true; for (const i of S.items.filter(x => x.assetId && !x.bgDone && !x.bgQueue && !x.bgFail)) S.db.doc('items/' + i.id).update({bgQueue: true}).catch(() => {}); }
     else if (a === 'cropAll') {
-      const list = S.items.filter(i => i.assetId && !i.cropped && !i.needsReview);
+      const list = S.items.filter(i => i.assetId && !i.cropped && !i.needsReview && !i.bgDone && !i.bgQueue);
       b.disabled = true; let n = 0;
       for (let k = 0; k < list.length && !S.aiOff; k++) { b.textContent = `Przycinam ${k + 1} z ${list.length}…`; try { if ((await cropItem(list[k]))?.assetId) n++; } catch {} }
       alertBanner(`Przycięto ${n} z ${list.length} zdjęć. Pozostałe były już dobrze wykadrowane albo AI nie odpowiedziało.`);
@@ -2063,6 +2072,19 @@ document.addEventListener('input', e => {
 $('#shopAi').onclick = shopAI;
 $('#pick').onchange = e => { const f = e.target.files; if (f?.length) addFiles(f); e.target.value = ''; };
 
+/* Nocne usuwanie tła zostawia listę starych plików (bgOld); usuwam je tutaj, bo aplikacja je wgrała. */
+const cleaning = new Set();
+function cleanupOld() {
+  if (!S.assets || !S.canUpload || !S.canWrite) return;
+  for (const it of S.items) {
+    if (!Array.isArray(it.bgOld) || !it.bgOld.length || cleaning.has(it.id)) continue;
+    cleaning.add(it.id);
+    const keep = new Set([it.assetId, it.thumbId, it.origId, it.tagAssetId]);
+    Promise.all(it.bgOld.filter(x => x && !keep.has(x)).map(x => S.assets.delete(x).catch(() => {})))
+      .then(() => S.db.doc('items/' + it.id).update({bgOld: null})).catch(() => {}).finally(() => cleaning.delete(it.id));
+  }
+}
+
 /* ================= start ================= */
 render();
 
@@ -2083,7 +2105,7 @@ render();
   const got = {items:false, people:false, worn:false};
   const ready = () => { if (got.items && got.people && got.worn) { clearTimeout(timer); S.loaded = true; } };
   const sub = (q, fn, flag) => q.onSnapshot(snap => { fn(snap); if (flag) { got[flag] = true; ready(); } schedule(); }, () => { if (flag) { got[flag] = true; ready(); } schedule(); });
-  sub(db.collection('items'), snap => { S.items = snap.docs.map(d => ({id: d.id, ...d.data()})); S.byId = new Map(S.items.map(i => [i.id, i])); }, 'items');
+  sub(db.collection('items'), snap => { S.items = snap.docs.map(d => ({id: d.id, ...d.data()})); S.byId = new Map(S.items.map(i => [i.id, i])); cleanupOld(); }, 'items');
   sub(db.collection('people'), snap => { S.people = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); for (const pid of Object.keys(S.drafts)) if (!S.drafts[pid].dirty) delete S.drafts[pid]; }, 'people');
   sub(db.collection('worn').orderBy('date', 'desc').limit(1000), snap => { S.worn = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); rebuildWorn(); }, 'worn');
   sub(db.collection('plan').orderBy('date', 'desc').limit(200), snap => { S.plan = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); });
