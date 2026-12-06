@@ -12,6 +12,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--ink:light-dark(#17171a,#f1f1f3);--mute:light-dark(#5d5f67,#a6a8b0);--line:light-dark(#e3e3e8,#2d2f36);--card:light-dark(#f3f3f5,#1c1e23);--denim:light-dark(#223f78,#1d3767);--tag:light-dark(#d9381f,#ff6a52);--sun:#f3b63a;--ok:light-dark(#1d7a46,#5fd08f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -25,69 +26,86 @@ h3{font-size:18px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:18px 14px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;white-space:nowrap}
+.chip.sm{min-height:34px;padding:5px 12px;font-size:14px}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip:focus-visible,.btn:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.chip:focus-visible,.btn:focus-visible,.tilebtn:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
 .btn{border:0;border-radius:12px;padding:12px 18px;min-height:46px;font-weight:700;background:var(--card)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
 .btn.pri{background:var(--tag);color:#fff}
 .btn.ink{background:var(--ink);color:var(--bg)}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .btn:disabled{opacity:.5;cursor:default}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--ink)}
+.banner{background:var(--tag);color:#fff;font-weight:600;font-size:15px;padding-block:10px}
 .band{background:var(--denim);color:#fff;padding-block:18px 20px}
 .band .muted{color:#c9d5ef}
 .wx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 22px;align-items:end}
 .big{font-stretch:125%;font-weight:800;font-size:clamp(64px,15vw,104px);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.feel{font-size:17px}
-.feel b{font-size:26px;font-stretch:115%}
+.big small{font-size:15px;letter-spacing:0;font-stretch:100%;font-weight:600;margin-left:4px;opacity:.8}
+.feel{font-size:16px;display:grid;gap:2px}
+.slots{display:flex;gap:14px;flex-wrap:wrap;font-size:15px}
+.slots b{font-size:18px;font-variant-numeric:tabular-nums}
 .days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-block:16px 2px;margin-inline:-4px;padding-inline:4px}
 .day{scroll-snap-align:start;flex:0 0 auto;width:74px;border:1.5px solid #ffffff40;background:transparent;color:#fff;border-radius:14px;padding:8px 6px;display:grid;justify-items:center;gap:2px;font-size:13px}
 .day svg{width:28px;height:28px}
 .day b{font-size:15px;font-variant-numeric:tabular-nums}
 .day[aria-pressed=true]{background:#fff;color:var(--denim);border-color:#fff}
+.day i{font-style:normal;font-size:11px;background:var(--sun);color:#111;border-radius:999px;padding:0 6px}
 .manual{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
 .manual input[type=number]{width:90px;padding:8px;border-radius:10px;border:0;font-size:16px;color:#111}
-.controls{display:grid;gap:12px;padding-block:18px 6px}
+.controls{display:grid;gap:10px;padding-block:18px 6px}
+.ctlrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctlrow .lbl{font-size:13px;color:var(--mute);min-width:44px}
 .grid2{display:grid;gap:24px;padding-block:14px 24px}
 @media(min-width:900px){.grid2{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
 .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pair{display:grid;gap:18px}
 @media(min-width:760px){.pair.two{grid-template-columns:repeat(2,minmax(0,1fr))}.pair.two .board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tile{position:relative;margin:0;background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.tilebtn{all:unset;cursor:pointer;display:flex;flex-direction:column;flex:1;border-radius:16px}
 .tile .ph{aspect-ratio:3/4;background:var(--card);display:grid;place-items:center;overflow:hidden}
-.tile img{width:100%;height:100%;object-fit:cover;display:block}
-.tile figcaption{padding:8px 10px 10px;display:grid;gap:1px}
-.tile figcaption b{font-size:14px;line-height:1.25}
-.tile figcaption span{font-size:13px;color:var(--mute)}
+.tile img{width:100%;height:100%;object-fit:contain;display:block}
+.tile .cap{padding:8px 10px 10px;display:grid;gap:1px}
+.tile .cap b{font-size:14px;line-height:1.25}
+.tile .cap span{font-size:13px;color:var(--mute)}
 .tile.empty{border:2px dashed var(--line);background:transparent;justify-content:center;align-items:center;text-align:center;padding:18px 8px;min-height:160px;color:var(--mute);font-size:14px}
 .swap{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:0;background:#ffffffe6;color:#111;font-size:18px;font-weight:700;box-shadow:0 1px 4px #0003}
+.pin{position:absolute;top:8px;left:8px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .sw{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #0002;vertical-align:-2px;margin-right:3px}
 .why{display:grid;gap:10px;align-content:start}
 .why ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
 .why li{background:var(--card);border-radius:12px;padding:10px 12px;font-size:15px}
 .why li.hint{border-left:4px solid var(--sun)}
 .why li.ai{border-left:4px solid var(--tag)}
-.acts{display:flex;gap:10px;flex-wrap:wrap;padding-top:6px}
+.why li.head{background:transparent;padding:6px 0 0;font-weight:800}
+.acts{display:flex;gap:10px;flex-wrap:wrap;padding-top:6px;align-items:center}
 .note{background:var(--card);border-radius:12px;padding:12px 14px;font-size:15px}
 .note.warn{border-left:4px solid var(--tag)}
-.who{font-weight:800;font-stretch:112%;font-size:20px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.who{font-weight:800;font-stretch:112%;font-size:20px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .who small{font-weight:500;font-size:14px;color:var(--mute);font-stretch:100%}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--line);color:var(--ink);font-stretch:100%;letter-spacing:0;vertical-align:middle}
+.badge.red{background:var(--tag);color:#fff}
 .wardhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:18px 10px}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding-block:12px 24px}
 .item{border:0;padding:0;text-align:left;background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-.item .ph{aspect-ratio:3/4;width:100%;display:grid;place-items:center}
-.item img{width:100%;height:100%;object-fit:cover}
+.item .ph{aspect-ratio:3/4;width:100%;display:grid;place-items:center;background:var(--card)}
+.item img{width:100%;height:100%;object-fit:contain}
 .item .meta{padding:8px 10px 10px;display:grid;gap:3px;font-size:13px}
 .item .meta b{font-size:14px;line-height:1.25}
 .dots{letter-spacing:1px;color:var(--tag)}
 .queue{display:grid;gap:8px;padding-block:6px}
 .qrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:6px}
-.qrow img{width:48px;height:48px;object-fit:cover;border-radius:8px}
-.qrow .st{font-size:13px;color:var(--mute);white-space:nowrap}
+.qrow img,.qrow .ph0{width:48px;height:48px;object-fit:cover;border-radius:8px;background:var(--bg)}
+.qrow .st{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .qrow .st.ok{color:var(--ok)}.qrow .st.err{color:var(--tag)}
+.qrow .btn{min-height:36px;padding:6px 12px;font-size:14px;background:var(--bg)}
 .sheet{position:fixed;inset:0;background:#0008;display:grid;align-items:end;justify-items:center;z-index:20}
 .sheet>div{background:var(--bg);width:min(640px,100%);max-height:92svh;overflow:auto;border-radius:20px 20px 0 0;padding:18px max(16px,env(safe-area-inset-left,0px)) calc(18px + env(safe-area-inset-bottom,0px))}
 @media(min-width:700px){.sheet{align-items:center}.sheet>div{border-radius:20px}}
 .f{display:grid;gap:6px;margin-block:14px}
 .f>label,.f>.lab{font-weight:700;font-size:15px}
-.f input[type=text],.f input[type=number],.f select{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
+.f input[type=text],.f input[type=number],.f select,.addwish input{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px;width:100%}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg .chip{min-width:44px}
 .q{border-top:1px solid var(--line);padding-block:16px}
@@ -95,8 +113,15 @@ h3{font-size:18px}
 .q h3{margin-bottom:10px;font-stretch:105%}
 .colors .chip{padding:6px 12px 6px 8px}
 .hidden-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:6px max(16px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
-.tabs button{flex:1;max-width:180px;border:0;background:transparent;border-radius:12px;padding:8px 4px;display:grid;justify-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--mute)}
+.unsaved{position:sticky;bottom:0;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.unsaved .btn{min-height:38px;padding:6px 14px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:12px}
+.pgrid button{border:2px solid transparent;border-radius:12px;padding:0;background:var(--card);overflow:hidden;text-align:left;display:flex;flex-direction:column}
+.pgrid button[aria-pressed=true]{border-color:var(--tag)}
+.pgrid img{width:100%;aspect-ratio:3/4;object-fit:contain;display:block}
+.pgrid span{display:block;font-size:12px;padding:4px 6px;line-height:1.25}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:center;gap:2px;padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{flex:1;max-width:160px;border:0;background:transparent;border-radius:12px;padding:8px 2px;display:grid;justify-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--mute)}
 .tabs svg{width:24px;height:24px}
 .tabs button[aria-current=page]{color:var(--ink);background:var(--card)}
 .recs{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));padding-block:14px}
@@ -106,25 +131,50 @@ h3{font-size:18px}
 .sil svg{width:70px;height:70px}
 .rec h3{font-size:17px;font-stretch:105%}
 .rec .col{font-size:14px;color:var(--mute);margin-top:2px}
+.rec .btn{background:var(--bg)}
 .bar{height:6px;background:var(--line);border-radius:3px;margin-top:8px}
 .bar i{display:block;height:100%;background:var(--tag);border-radius:3px}
 .rec ul{margin:8px 0 0;padding-left:18px;font-size:14px;display:grid;gap:2px}
 .pairs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mute)}
-.pairs img{width:40px;height:52px;object-fit:cover;border-radius:8px;background:var(--bg)}
+.pairs img,.thumbs img{width:40px;height:52px;object-fit:contain;border-radius:8px;background:var(--card)}
+.thumbs{display:flex;gap:4px;flex-wrap:wrap}
 .tagbox{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .tagimg{width:72px;height:72px;object-fit:cover;border-radius:10px;background:var(--card)}
 .lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .lgrid .full{grid-column:1/-1}
 .lgrid label{font-size:13px;color:var(--mute);display:grid;gap:4px}
-a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--ink)}
-.qrow .st{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.qrow .btn{min-height:36px;padding:6px 12px;font-size:14px;background:var(--bg)}
 .empty-state{display:grid;gap:12px;justify-items:start;padding:22px;border:2px dashed var(--line);border-radius:18px;margin-block:12px}
 .status{font-size:13px;color:var(--mute);padding-block:4px 0}
-@media(max-width:600px){.board{gap:8px}.tile figcaption{padding:6px 8px 8px}.tile figcaption b{font-size:13px}.tile figcaption span{font-size:12px}.swap{width:34px;height:34px;top:5px;right:5px;font-size:16px}.wx{grid-template-columns:1fr}}
+.sec{padding-block:18px 6px}
+.sec>h3{margin-bottom:8px}
+.hrow{display:grid;grid-template-columns:minmax(84px,auto) minmax(0,1fr);gap:6px 12px;align-items:center;padding-block:12px;border-top:1px solid var(--line)}
+.hrow .dt{font-weight:800;font-stretch:110%;line-height:1.2}
+.hrow .dt small{display:block;font-weight:500;font-size:13px;color:var(--mute);font-stretch:100%}
+.hrow .acts{grid-column:1/-1;padding-top:0}
+.wrow{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;padding-block:12px;border-top:1px solid var(--line);align-items:center;cursor:pointer}
+.wrow .w{display:grid;justify-items:start;gap:0;font-size:13px}
+.wrow .w svg{width:26px;height:26px;color:var(--denim)}
+.wrow .w b{font-size:15px;font-stretch:110%}
+.wrow .pp{display:grid;gap:6px}
+.wrow .pp small{color:var(--mute);font-size:12px}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(9em,1fr))}
+.stat{background:var(--card);border-radius:14px;padding:12px 14px}
+.stat b{display:block;font-size:30px;font-stretch:120%;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.brow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding-block:6px}
+.brow img{width:44px;height:56px;object-fit:contain;border-radius:8px;background:var(--card)}
+.brow .bb{height:8px;border-radius:4px;background:var(--tag);margin-top:4px}
+.wish{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding-block:8px;border-top:1px solid var(--line)}
+.wish input[type=checkbox]{width:22px;height:22px;accent-color:var(--tag)}
+.wish.done .wn{text-decoration:line-through;color:var(--mute)}
+.wish small{display:block;color:var(--mute);font-size:13px}
+.addwish{display:flex;gap:8px;margin-top:8px}
+.addwish input{flex:1}
+@media(max-width:600px){.board{gap:8px}.tile .cap{padding:6px 8px 8px}.tile .cap b{font-size:13px}.tile .cap span{font-size:12px}.swap{width:34px;height:34px;top:5px;right:5px;font-size:16px}.wx{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.tile{animation:pop .35s ease both}@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 </style>
 
+<div id="banner" class="banner" hidden><div class="wrap" id="bannerText"></div></div>
 <header class="wrap top">
   <h1>Szafa we dwoje</h1>
   <div class="chips" id="people" role="group" aria-label="Dla kogo"></div>
@@ -139,19 +189,22 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--in
     </div></div>
     <div class="wrap">
       <div class="controls">
-        <div class="chips" id="styles" role="group" aria-label="Styl"></div>
+        <div class="ctlrow"><span class="lbl">Styl</span><div class="chips" id="styles" role="group" aria-label="Styl"></div></div>
+        <div class="ctlrow"><span class="lbl">Kiedy</span><div class="chips" id="when" role="group" aria-label="Pora wyjścia"></div></div>
+        <div class="ctlrow"><span class="lbl">Widok</span><div class="chips" id="mode" role="group" aria-label="Widok"></div></div>
       </div>
-      <div class="grid2">
+      <div id="dayView" class="grid2">
         <div id="boards" class="pair"></div>
         <div class="why">
           <ul id="why"></ul>
-          <div class="acts">
-            <button class="btn ink" id="again">Inna propozycja</button>
-            <button class="btn pri" id="wear">Zakładam to</button>
-            <button class="btn" id="ai">Zapytaj stylistę AI</button>
-          </div>
-          <div class="status" id="dzisStatus"></div>
+          <div class="acts" id="dayActs"></div>
+          <div class="status" id="dzisStatus" role="status"></div>
         </div>
+      </div>
+      <div id="weekView" hidden style="padding-block:10px 24px">
+        <div id="week"></div>
+        <div class="acts" style="padding-top:12px"><button class="btn pri" id="savePlan">Zapisz plan na tydzień</button></div>
+        <div class="status" id="weekStatus" role="status"></div>
       </div>
     </div>
   </section>
@@ -160,26 +213,42 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--in
     <div class="wrap">
       <div class="wardhead">
         <h2 id="wardTitle">Szafa</h2>
-        <div class="acts">
-          <label class="btn pri" for="pick">Dodaj zdjęcia ubrań</label>
-          <input id="pick" class="hidden-input" type="file" accept="image/*" multiple>
+        <div class="acts" id="wardActs">
+          <label class="btn pri" for="pick" id="pickLabel">Dodaj zdjęcia ubrań</label>
+          <input id="pick" class="hidden-input" type="file" accept="image/*,.heic,.heif" multiple>
         </div>
       </div>
-      <p class="muted" style="margin:0">Jedno ubranie na zdjęcie: na wieszaku, rozłożone albo na sobie. Możesz zaznaczyć kilkadziesiąt zdjęć naraz. AI samo rozpozna rodzaj, kolor i to, jak bardzo grzeje. Po wgraniu możesz dodać zdjęcie metki: AI odczyta markę, rozmiar, skład i pranie.</p>
+      <p class="muted" style="margin:0">Jedno ubranie na zdjęcie: na wieszaku, rozłożone albo na sobie. Możesz zaznaczyć kilkadziesiąt zdjęć naraz. AI rozpozna rodzaj, kolor i to, jak bardzo grzeje. Potem możesz dodać zdjęcie metki: AI odczyta markę, rozmiar, skład i pranie.</p>
+      <div id="wardNote"></div>
       <div class="queue" id="queue"></div>
-      <div class="chips" id="filters" style="padding-top:12px"></div>
+      <div class="ctlrow" style="padding-top:12px"><div class="chips" id="filters"></div></div>
+      <div class="ctlrow" style="padding-top:8px"><span class="lbl">Sortuj</span><div class="chips" id="sorts"></div></div>
+      <div id="bulk" class="acts"></div>
       <div class="items" id="items"></div>
+    </div>
+  </section>
+
+  <section id="v-historia" hidden>
+    <div class="wrap">
+      <div class="wardhead"><h2 id="histTitle">Historia</h2></div>
+      <div class="sec"><h3>Statystyki</h3><div id="stats"></div></div>
+      <div class="sec"><h3>Ulubione zestawy</h3><div id="favs"></div></div>
+      <div class="sec"><h3>Kalendarz strojów</h3><div id="calendar"></div></div>
     </div>
   </section>
 
   <section id="v-zakupy" hidden>
     <div class="wrap">
       <div class="wardhead"><h2 id="shopTitle">Co warto dokupić</h2><div class="chips" id="shopMode" role="group" aria-label="Okres"></div></div>
-      <p class="muted" style="margin:0">Sprawdzam setki zestawów na pogodę w Szczecinie i Twoje ulubione style: z którą nową rzeczą Twoja szafa da najwięcej lepszych strojów.</p>
-      <div class="status" id="shopStatus"></div>
+      <div class="sec" style="padding-top:0"><h3>Lista zakupów</h3><div id="wishlist"></div>
+        <form class="addwish" id="wishForm"><input type="text" id="wishText" placeholder="Dopisz rzecz, np. czarny pasek" maxlength="80"><button class="btn sm ink">Dodaj</button></form></div>
+      <p class="muted" style="margin:18px 0 0">Sprawdzam setki zestawów na pogodę w Szczecinie i Twoje ulubione style: z którą nową rzeczą Twoja szafa da najwięcej lepszych strojów.</p>
+      <div class="status" id="shopStatus" role="status"></div>
       <div class="recs" id="recs"></div>
+      <h3 id="accTitle" hidden>Dodatki, których brakuje</h3>
+      <div class="recs" id="accRecs"></div>
       <div class="acts"><button class="btn ink" id="shopAi">Zapytaj AI o zakupy</button></div>
-      <div class="status" id="shopAiStatus"></div>
+      <div class="status" id="shopAiStatus" role="status"></div>
       <div class="recs" id="aiRecs"></div>
     </div>
   </section>
@@ -196,6 +265,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--in
 <nav class="tabs" aria-label="Widoki">
   <button data-view="dzis" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/></svg>Dziś</button>
   <button data-view="szafa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a2 2 0 1 1 2 2c-1 0-2 .8-2 2v1L3 16a1.5 1.5 0 0 0 1 3h16a1.5 1.5 0 0 0 1-3l-9-7"/></svg>Szafa</button>
+  <button data-view="historia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Historia</button>
   <button data-view="zakupy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Zakupy</button>
   <button data-view="ankieta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Ankieta</button>
 </nav>
@@ -204,6 +274,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--in
 
 <script>
 {
+/* ================= narzędzia ================= */
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS = {
@@ -212,13 +283,23 @@ const LS = {
 };
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const dUTC = s => { const [y,m,d] = s.split('-').map(Number); return Date.UTC(y, m-1, d); };
+const today = () => ymd(new Date());
+const dUTC = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m-1, d); };
+const addDays = (s, n) => { const t = new Date(dUTC(s) + n*864e5); return `${t.getUTCFullYear()}-${pad(t.getUTCMonth()+1)}-${pad(t.getUTCDate())}`; };
 const daysBetween = (a, b) => Math.round((dUTC(b) - dUTC(a)) / 864e5);
 const WD = ['niedz.','pon.','wt.','śr.','czw.','pt.','sob.'];
-const fmtT = t => (t == null ? '–' : (Math.round(t) === 0 ? '0' : Math.round(t).toString().replace('-', '−')));
-const avg = a => a.length ? a.reduce((x,y)=>x+y,0) / a.length : null;
+const shortDate = dt => { const t = new Date(dUTC(dt)); return `${WD[t.getUTCDay()]} ${t.getUTCDate()}.${pad(t.getUTCMonth()+1)}`; };
+const dayName = dt => { const n = daysBetween(today(), dt); return n === 0 ? 'dziś' : n === 1 ? 'jutro' : n === -1 ? 'wczoraj' : WD[new Date(dUTC(dt)).getUTCDay()]; };
+const fmtT = t => (t == null || isNaN(t) ? '–' : (Math.round(t) === 0 ? '0' : Math.round(t).toString().replace('-', '−')));
+const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const plural = (n, one, few, many) => n === 1 ? one : (n%10 >= 2 && n%10 <= 4 && (n%100 < 10 || n%100 >= 20)) ? few : many;
+const rzeczy = n => `${n} ${plural(n, 'rzecz', 'rzeczy', 'rzeczy')}`;
+const ago = n => n <= 0 ? 'dziś' : n === 1 ? 'wczoraj' : `${n} ${plural(n, 'dzień', 'dni', 'dni')} temu`;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const imgOf = (it, full) => { const id = (!full && it?.thumbId) || it?.assetId; return id ? '/_blob/' + id : ''; };
+const imgTag = (it, full, cls) => imgOf(it, full) ? `<img src="${esc(imgOf(it, full))}" alt="${esc(it.name || '')}" loading="lazy"${cls ? ` class="${cls}"` : ''}>` : '';
 
-/* ---------- słowniki ---------- */
+/* ================= słowniki ================= */
 const COLORS = {
   'czarny':['#1d1d1f',0],'biały':['#fafafa',0],'szary':['#9a9a9e',0],'grafitowy':['#4a4b50',0],
   'beżowy':['#d9c3a0',0],'kremowy':['#efe4c9',0],'brązowy':['#6e4b33',0],'camel':['#bf8a52',0],
@@ -229,11 +310,15 @@ const COLORS = {
   'żółty':['#f2d43a','yellow'],'musztardowy':['#c99a1e','yellow'],'pomarańczowy':['#e9782c','orange'],
   'wielokolorowy':['conic-gradient(#e9782c,#f2d43a,#2f8a4c,#2e62c9,#7650a8,#e9782c)','multi']
 };
+const swatch = c => (COLORS[c] || ['#bbb'])[0];
 const GOOD = new Set(['blue|yellow','blue|orange','blue|pink','green|pink','purple|yellow','green|yellow','pink|purple','blue|red']);
 const BAD = new Set(['green|red','pink|red','orange|pink','orange|red','orange|purple','purple|red','green|purple']);
 const STYLES = [['casual','Na co dzień',2],['biuro','Praca',3.5],['elegancki','Elegancko',4.5],['sportowy','Sportowo',1],['randka','Randka',3.5],['impreza','Impreza',3.5],['aktywnie','Spacer / aktywnie',1.5]];
+const styleName = k => (STYLES.find(s => s[0] === k) || [0, k])[1];
+const WHEN = [['dzien','Cały dzień'],['rano','Rano'],['popo','Po południu'],['wieczor','Wieczorem']];
 const SLOTS = {outer:'Okrycie',mid:'Warstwa',top:'Góra',dress:'Sukienka',bottom:'Dół',shoes:'Buty',acc:'Dodatki'};
 const ORDER = ['outer','mid','top','dress','bottom','shoes'];
+const NONE = 'none';
 const DEFAULT_PEOPLE = {a:{name:'Ja'}, b:{name:'Wercia'}};
 const PDEF = {thermal:0,cold:[],outdoor:'dojazdy',layers:true,shortsFrom:22,rainPref:'obojetnie',styles:['casual'],fav:[],avoid:[],bold:1,repeat:3};
 const Q = [
@@ -243,33 +328,69 @@ const Q = [
   {id:'layers',t:'Ubierasz się na cebulkę?',type:'one',opts:[[true,'Tak, lubię warstwy'],[false,'Wolę mniej warstw']]},
   {id:'shortsFrom',t:'Od ilu stopni zakładasz szorty i krótki rękaw?',type:'num',min:14,max:30},
   {id:'rainPref',t:'Kiedy pada, wolisz:',type:'one',opts:[['parasol','Parasol'],['kaptur','Kurtkę z kapturem'],['obojetnie','Obojętnie']]},
-  {id:'styles',t:'Jakie style lubisz najbardziej?',type:'many',opts:STYLES.map(s=>[s[0],s[1]])},
+  {id:'styles',t:'Jakie style lubisz najbardziej?',type:'many',opts:STYLES.map(s => [s[0], s[1]])},
   {id:'fav',t:'Ulubione kolory',type:'colors'},
   {id:'avoid',t:'Kolory, których nie lubisz nosić',type:'colors'},
   {id:'bold',t:'Jak odważnie łączyć kolory?',type:'one',opts:[[0,'Klasycznie i spokojnie'],[1,'Trochę koloru'],[2,'Odważnie']]},
   {id:'repeat',t:'Po ilu dniach ta sama rzecz może wrócić?',type:'one',opts:[[1,'Nie przeszkadza mi'],[3,'Po 3 dniach'],[5,'Po tygodniu']]}
 ];
-
-/* ---------- stan ---------- */
-const S = {
-  view:'dzis', pid: LS.get('pid','a'), date: ymd(new Date()), style: LS.get('style','casual'),
-  items:[], people:{}, weather:null, worn:{}, reroll:0, shown:new Map(), result:null, filter:'all',
-  db:null, assets:null, sample:null, imgLimits:null, loaded:false, queue:[]
+const accKind = it => {
+  const t = ((it.type || '') + ' ' + (it.name || '')).toLowerCase();
+  return /parasol/.test(t) ? 'parasol' : /czap|beret|opask/.test(t) ? 'czapka' : /szal|komin|apaszk/.test(t) ? 'szalik' : /rękaw|rekaw/.test(t) ? 'rekawiczki' : 'inne';
 };
 
+/* ================= stan ================= */
+const S = {
+  view:'dzis', pid: LS.get('pid', 'a'), date: today(), style: LS.get('style', 'casual'), when: LS.get('when', 'dzien'), mode:'day',
+  items:[], byId:new Map(), people:{}, weather:null, manual:{}, worn:{}, plan:{}, feedback:[], favs:[], wish:[],
+  wornBy:new Map(), aff:{}, out:{}, rated:{}, filter:'all', sort:'new', queue:[], jobs:[], active:0, drafts:{},
+  shopMode:'sezon', shopCache:null, recList:[],
+  db:null, assets:null, sample:null, user:null, imgLimits:null, canWrite:true, canUpload:true, loaded:false, aiOff:false
+};
 const person = pid => ({...PDEF, ...DEFAULT_PEOPLE[pid], ...(S.people[pid] || {})});
-const pname = pid => person(pid).name || (pid === 'a' ? 'Ja' : 'Wercia');
+const pname = pid => person(pid).name || DEFAULT_PEOPLE[pid]?.name || 'Ja';
+const single = () => S.pid === 'razem' ? 'a' : S.pid;
+const avail = (it, D) => !it.needsReview && !it.stored && !(it.laundryUntil && it.laundryUntil >= D);
+
+function rebuildWorn() {
+  const m = new Map();
+  for (const w of Object.values(S.worn)) for (const id of (w.items || [])) { if (!m.has(id)) m.set(id, []); m.get(id).push(w.date); }
+  for (const a of m.values()) a.sort().reverse();
+  S.wornBy = m;
+}
+function lastWornBefore(id, D, overlay) {
+  let best = null;
+  for (const d of (S.wornBy.get(id) || [])) if (d < D) { best = d; break; }
+  const o = overlay?.get(id);
+  if (o && o < D && (!best || o > best)) best = o;
+  return best;
+}
+const wearDates = id => (S.wornBy.get(id) || []).filter(d => d <= today());
+function rebuildAff() {
+  const A = {a:{item:new Map(), pair:new Map()}, b:{item:new Map(), pair:new Map()}};
+  const add = (m, k, v) => { const x = m.get(k) || {s:0, n:0}; x.s += v; x.n++; m.set(k, x); };
+  for (const f of S.feedback) {
+    const P = A[f.pid]; if (!P || !(f.rating === 1 || f.rating === -1)) continue;
+    const ids = (f.items || []).slice(0, 10);
+    for (const id of ids) add(P.item, id, f.rating);
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) add(P.pair, [ids[i], ids[j]].sort().join('|'), f.rating);
+  }
+  S.aff = A;
+}
+const affItem = (pid, id) => { const x = S.aff[pid]?.item.get(id); return x ? Math.max(-1.5, Math.min(1.5, x.s / x.n * Math.min(x.n, 3) / 3 * 1.5)) : 0; };
+const affPair = (pid, a, b) => { const x = S.aff[pid]?.pair.get(a < b ? a + '|' + b : b + '|' + a); return x ? x.s / x.n * Math.min(x.n, 3) / 3 * 0.8 : 0; };
 
 function dayWeather(date) {
   const d = S.weather?.days?.find(x => x.date === date);
   if (d) return d;
-  const m = LS.get('manual_' + date, null);
-  if (!m) return null;
+  const m = S.manual[date];
+  if (!m || m.t == null || isNaN(Number(m.t))) return null;
   const t = Number(m.t);
-  return {date, tmin:t-3, tmax:t, feelMin:t-3, feelMax:t, slots:{}, rainProb:m.rain?80:0, rainMm:m.rain?3:0, windMax:3, kind:m.rain?'deszcz':'chmury', text:'wpisane ręcznie', manual:true};
+  const sl = {rano:{t:t-2, feel:t-3}, dzien:{t, feel:t-1}, wieczor:{t:t-2, feel:t-3}};
+  return {date, tmin:t-3, tmax:t, feelMin:t-3, feelMax:t-1, slots:sl, rainProb:m.rain ? 80 : 0, rainMm:m.rain ? 3 : 0, windMax:3, kind:m.rain ? 'deszcz' : 'chmury', text:'wpisane ręcznie', manual:true};
 }
 
-/* ---------- ikony pogody ---------- */
+/* ================= ikony ================= */
 function icon(kind) {
   const cloud = '<path d="M7 18h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.2 10 4 4 0 0 0 7 18z" fill="currentColor" opacity=".9"/>';
   const sun = '<circle cx="12" cy="12" r="4.5" fill="#f3b63a"/><g stroke="#f3b63a" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g>';
@@ -279,24 +400,24 @@ function icon(kind) {
     chmury: cloud,
     mgla: '<g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h16M3 13h18M5 17h14"/></g>',
     deszcz: '<g transform="translate(0 -3)">' + cloud + '</g><g stroke="#8fc0ff" stroke-width="2" stroke-linecap="round"><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3"/></g>',
-    snieg: '<g transform="translate(0 -3)">' + cloud + '</g><g fill="#dfeaff"><circle cx="8.5" cy="20" r="1.3"/><circle cx="12.5" cy="21" r="1.3"/><circle cx="16.5" cy="20" r="1.3"/></g>',
+    snieg: '<g transform="translate(0 -3)">' + cloud + '</g><g fill="#9cc4ec"><circle cx="8.5" cy="20" r="1.3"/><circle cx="12.5" cy="21" r="1.3"/><circle cx="16.5" cy="20" r="1.3"/></g>',
     burza: '<g transform="translate(0 -3)">' + cloud + '</g><path d="M13 15l-3 5h3l-1 3 4-6h-3l1-2z" fill="#f3b63a"/>'
   }[kind] || cloud;
   return `<svg viewBox="0 0 24 24" aria-hidden="true">${inner}</svg>`;
 }
 
-/* ---------- silnik doboru ---------- */
-function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
-function rng(seed) { let a = seed || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-
-function makeCtx(pid, w, date, style) {
+/* ================= silnik doboru ================= */
+function makeCtx(pid, w, date, style, when) {
   const p = person(pid);
   const sl = w.slots || {};
   const f = k => sl[k]?.feel ?? null;
   const r = f('rano'), d = f('dzien'), e = f('wieczor');
   const vals = [r, d, e].filter(v => v != null);
   let T;
-  if (!vals.length) T = (w.feelMin + w.feelMax) / 2;
+  if (when === 'rano' && r != null) T = r;
+  else if (when === 'popo' && d != null) T = d;
+  else if (when === 'wieczor' && e != null) T = e;
+  else if (!vals.length) T = (w.feelMin + w.feelMax) / 2;
   else if (p.outdoor === 'duzo') T = Math.min(...vals);
   else if (p.outdoor === 'srodek') T = d ?? avg(vals);
   else T = (r != null && e != null) ? r*0.45 + (d ?? r)*0.3 + e*0.25 : avg(vals);
@@ -312,19 +433,22 @@ function makeCtx(pid, w, date, style) {
     midW: Tp < 0 ? 4 : Tp < 6 ? 3 : 2,
     topW: Tp >= 24 ? 1 : Tp >= 17 ? 2 : Tp >= 10 ? 2.5 : 3,
     bottomW: Tp >= sf ? 1 : Tp >= 15 ? 2 : Tp >= 3 ? 3 : 4,
-    shoesW: Tp >= 22 ? 1.5 : Tp >= 12 ? 2.5 : Tp >= 3 ? 3.5 : 4.5
+    shoesW: Tp >= 22 ? 1.5 : Tp >= 12 ? 2.5 : Tp >= 3 ? 3.5 : 4.5,
+    accW: 3
   };
   tg.dressW = (tg.topW + tg.bottomW) / 2;
   const formality = (STYLES.find(s => s[0] === style) || STYLES[0])[2];
-  return {pid, p, w, date, style, T, Tp, windy, rain, snow, sf, tg, formality};
+  return {pid, p, w, date, style, when, T, Tp, windy, rain, snow, sf, tg, formality};
 }
 
 function itemScore(it, slot, ctx) {
   const {tg, p} = ctx;
   let s = 0;
   const w = Number(it.warmth) || 3;
-  const diff = w - tg[slot + 'W'];
-  s -= diff < 0 ? -diff * (slot === 'top' ? 1.4 : 2) : diff * 1.1;
+  if (slot !== 'acc') {
+    const diff = w - tg[slot + 'W'];
+    s -= diff < 0 ? -diff * (slot === 'top' ? 1.4 : 2) : diff * 1.1;
+  }
   if (slot === 'bottom' && w <= 1 && ctx.Tp < ctx.sf) s -= 6;
   if (slot === 'top' && w <= 1 && ctx.Tp < ctx.sf - 3) s -= 1.5;
   if (slot === 'dress' && ctx.Tp < 5) s -= 1.5;
@@ -339,12 +463,10 @@ function itemScore(it, slot, ctx) {
     if ((p.fav || []).includes(c)) s += 0.5;
   }
   if (ctx.analysis) return s;
-  if (it.lastWorn) {
-    const dd = daysBetween(it.lastWorn, ctx.date);
-    if (dd >= 0 && dd < (p.repeat || 3)) s -= ((p.repeat || 3) - dd) * 0.9;
-  }
-  const seen = S.shown.get(ctx.pid + it.id) || 0;
-  s -= seen * 1.4;
+  s += affItem(ctx.pid, it.id);
+  const lw = lastWornBefore(it.id, ctx.date, ctx.overlay);
+  const rep = Number(p.repeat) || 3;
+  if (lw) { const dd = daysBetween(lw, ctx.date); if (dd < rep) s -= (rep - dd) * 0.9; }
   return s;
 }
 
@@ -368,31 +490,35 @@ function colorInfo(items, p) {
   return {s, note, fams:f};
 }
 
-function rankAll(items, ctx, rnd, K) {
+function rankAll(items, ctx, K) {
   const ranked = {};
   for (const sl of ORDER) ranked[sl] = items.filter(i => i.slot === sl)
-    .map(it => ({it, s: itemScore(it, sl, ctx) + (rnd ? rnd()*1.1 : 0)}))
-    .sort((a, b) => b.s - a.s).slice(0, K);
+    .map(it => ({it, s: itemScore(it, sl, ctx)})).sort((a, b) => b.s - a.s).slice(0, K);
   return ranked;
 }
+const sigOf = pick => ORDER.map(k => pick[k]?.id || '-').join(',');
 
-/* Wszystkie zestawy z najlepszych kandydatów; `fixed` wymusza jedną rzecz (analiza zakupów). */
+/* Zestawy z najlepszych kandydatów; `fixed` = {slot: {it,s} | NONE} wymusza rzeczy (przypięte, analiza zakupów). */
 function enumerate(ranked, ctx, fixed, limit) {
+  fixed = fixed || {};
   const {tg, p} = ctx, N = [null];
-  const L = sl => fixed && fixed.slot === sl ? [fixed.e] : ranked[sl];
+  const isF = sl => fixed[sl] && fixed[sl] !== NONE;
+  const L = sl => fixed[sl] === NONE ? [] : isF(sl) ? [fixed[sl]] : ranked[sl];
   const opt = (sl, need, allowed, pen) => {
-    const l = L(sl);
-    if (fixed && fixed.slot === sl) return l.map(x => ({...x, s: x.s - (need ? 0 : pen)}));
+    if (fixed[sl] === NONE) return N;
+    if (isF(sl)) return [{...fixed[sl], s: fixed[sl].s - (need ? 0 : pen)}];
+    const l = ranked[sl];
     return need ? (l.length ? l : N) : allowed ? [null, ...l.map(x => ({...x, s: x.s - pen}))] : N;
   };
   const dressy = ['randka','elegancki','impreza'].includes(ctx.style) ? 0.8 : 0;
   const tops = L('top').length ? L('top') : N, bots = L('bottom').length ? L('bottom') : N;
   const bases = [];
-  if (!fixed || fixed.slot !== 'dress') for (const t of tops) for (const b of bots) bases.push({top:t, bottom:b});
-  if (!fixed || !['top','bottom'].includes(fixed.slot)) for (const d of L('dress')) bases.push({dress:{...d, s: d.s + dressy}});
+  if (!isF('dress')) for (const t of tops) for (const b of bots) bases.push({top:t, bottom:b});
+  if (!isF('top') && !isF('bottom')) for (const d of L('dress')) bases.push({dress:{...d, s: d.s + dressy}});
   const mids = opt('mid', tg.midNeed, tg.midOpt, p.layers ? 0.4 : 1.5);
   const outs = opt('outer', tg.outerNeed, tg.outerOpt, ctx.rain ? -0.5 : 1.5);
   const shoes = L('shoes').length ? L('shoes') : N;
+  const pairOn = !ctx.analysis && (S.aff[ctx.pid]?.pair.size > 0);
   const combos = [];
   let best = null;
   for (const b of bases) for (const m of mids) for (const o of outs) for (const sh of shoes) {
@@ -401,196 +527,369 @@ function enumerate(ranked, ctx, fixed, limit) {
     for (const k of ORDER) if (parts[k]) { sc += parts[k].s; its.push(parts[k].it); }
     if (!parts.dress && !parts.top) { sc -= 6; missing.push('top'); }
     if (!parts.dress && !parts.bottom) { sc -= 6; missing.push('bottom'); }
-    if (!parts.shoes) { sc -= 4; missing.push('shoes'); }
-    if (tg.outerNeed && !parts.outer) { sc -= 6; missing.push('outer'); }
-    if (tg.midNeed && !parts.mid) { sc -= 3; missing.push('mid'); }
+    if (!parts.shoes && fixed.shoes !== NONE) { sc -= 4; missing.push('shoes'); }
+    if (tg.outerNeed && !parts.outer && fixed.outer !== NONE) { sc -= 6; missing.push('outer'); }
+    if (tg.midNeed && !parts.mid && fixed.mid !== NONE) { sc -= 3; missing.push('mid'); }
+    if (pairOn) for (let i = 0; i < its.length; i++) for (let j = i + 1; j < its.length; j++) sc += affPair(ctx.pid, its[i].id, its[j].id);
     const ci = colorInfo(its, p);
-    const c = {s: sc + ci.s, ci, missing, pick: Object.fromEntries(ORDER.map(k => [k, parts[k]?.it || null]))};
+    const pick = Object.fromEntries(ORDER.map(k => [k, parts[k]?.it || null]));
+    const c = {s: sc + ci.s, ci, missing, pick};
     if (limit === 1) { if (!best || c.s > best.s) best = c; } else combos.push(c);
   }
   if (limit === 1) return best;
   combos.sort((a, b) => b.s - a.s);
-  return combos.slice(0, limit);
+  const out = combos.slice(0, limit);
+  for (const c of out) c.sig = sigOf(c.pick);
+  return out;
 }
 
-function suggest(pid, date, style, reroll) {
-  const w = dayWeather(date);
-  if (!w) return null;
-  const ctx = makeCtx(pid, w, date, style);
-  const mine = S.items.filter(i => i.owner === pid);
-  const ranked = rankAll(mine, ctx, rng(hash(pid + date + style + reroll)), 6);
-  const combos = enumerate(ranked, ctx, null, 40);
-  return {ctx, ranked, combos, best: combos[0], mineCount: mine.length};
+/* Różnorodna lista propozycji: każda różni się od poprzednich i nie odbiega za bardzo od najlepszej. */
+const diffCount = (a, b) => ORDER.filter(k => (a.pick[k]?.id || '') !== (b.pick[k]?.id || '')).length;
+/* Niedogrzanie zestawu: o ile rzeczy są za cienkie na tę pogodę (różnica do 1 stopnia ciepła jest w porządku). */
+function chill(c, ctx) {
+  let x = 0;
+  for (const k of ORDER) { const it = c.pick[k]; if (!it) continue; const d = ctx.tg[k + 'W'] - (Number(it.warmth) || 3); if (d > 1) x += d - 1; }
+  return x + (c.missing.includes('outer') ? 3 : 0) + (c.missing.includes('mid') ? 1 : 0);
+}
+function diverse(combos, ctx, n = 12) {
+  if (!combos.length) return [];
+  const best = combos[0].s, cb = chill(combos[0], ctx), out = [];
+  const fine = c => c.s >= best - 5 && chill(c, ctx) <= cb + 0.5;
+  for (const c of combos) { if (c.s < best - 5) break; if (fine(c) && out.every(o => diffCount(o, c) >= 2)) out.push(c); if (out.length >= n) break; }
+  if (out.length < 4) for (const c of combos) { if (out.length >= n || c.s < best - 5) break; if (fine(c) && out.every(o => diffCount(o, c) >= 1)) out.push(c); }
+  return out.length ? out : [combos[0]];
 }
 
-function accessories(ctx) {
+function accessories(ctx, pool, st) {
   const {Tp, p} = ctx, cold = p.cold || [];
-  const acc = S.items.filter(i => i.owner === ctx.pid && i.slot === 'acc');
-  const kind = it => { const t = ((it.type || '') + ' ' + (it.name || '')).toLowerCase(); return /czap|beret|opask/.test(t) ? 'czapka' : /szal|komin|apaszk/.test(t) ? 'szalik' : /rękaw|rekaw/.test(t) ? 'rekawiczki' : 'inne'; };
+  const acc = pool.filter(i => i.slot === 'acc');
   const need = [];
   if (Tp < 4 || (cold.includes('glowa') && Tp < 9)) need.push(['czapka','Czapka']);
   if (Tp < 6 || (cold.includes('szyja') && Tp < 12)) need.push(['szalik','Szalik']);
   if (Tp < 2 || (cold.includes('dlonie') && Tp < 7)) need.push(['rekawiczki','Rękawiczki']);
-  const picks = [], hints = [];
+  const wantUmbrella = ctx.rain && p.rainPref !== 'kaptur';
+  if (wantUmbrella) need.push(['parasol','Parasol']);
+  let picks = [], hints = [];
   for (const [k, label] of need) {
-    const c = acc.filter(a => kind(a) === k).sort((a, b) => itemScore(b, 'outer', {...ctx, tg:{...ctx.tg, outerW:3}}) - itemScore(a, 'outer', {...ctx, tg:{...ctx.tg, outerW:3}}))[0];
-    if (c) picks.push(c); else hints.push(label + ' — nie ma w szafie, ale przyda się.');
+    const c = acc.filter(a => accKind(a) === k).sort((a, b) => itemScore(b, 'acc', ctx) - itemScore(a, 'acc', ctx))[0];
+    if (c) picks.push(c);
+    else hints.push(k === 'parasol' ? `Weź parasol: szansa na deszcz ${ctx.w.rainProb ?? '?'}%.` : `${label}: nie ma w szafie, a przyda się.`);
   }
   if (cold.includes('stopy') && Tp < 9) hints.push('Ciepłe skarpety, bo marzną Ci stopy.');
-  if (ctx.rain && p.rainPref !== 'kaptur') hints.push('Weź parasol: szansa na deszcz ' + (ctx.w.rainProb ?? '?') + '%.');
+  if (st) {
+    picks = picks.filter(i => !(st.accDel || []).includes(i.id));
+    for (const id of (st.accAdd || [])) { const it = S.byId.get(id); if (it && !picks.includes(it)) picks.push(it); }
+  }
   return {picks, hints};
 }
 
-function reasons(res, combo) {
-  const {ctx} = res, p = ctx.p, out = [];
-  const th = Number(p.thermal || 0);
-  const thTxt = th < 0 ? ` (marznie, więc liczę ${-th}° chłodniej)` : th > 0 ? ` (szybko się grzeje, więc liczę ${th}° cieplej)` : '';
-  out.push({t:`Odczuwalnie ${fmtT(ctx.T)}°. ${pname(ctx.pid)} odczuje to jak ${fmtT(ctx.Tp)}°${thTxt}.`});
-  const pk = combo.pick;
-  if (pk.outer) out.push({t: ctx.rain && pk.outer.rain ? `${pk.outer.name}: chroni przed deszczem (${ctx.w.rainProb ?? '?'}%).` : `${pk.outer.name}: ${ctx.tg.outerW >= 4 ? 'potrzebne porządne ciepło' : ctx.tg.outerW >= 3 ? 'chłodno, przyda się cieplejsze okrycie' : 'wystarczy lekkie okrycie'}.`});
-  else if (ctx.tg.outerNeed) out.push({t:'Przydałaby się kurtka, ale nie ma jej jeszcze w szafie.', h:1});
-  if (pk.mid) out.push({t:`${pk.mid.name} jako warstwa${p.layers ? ', łatwo zdjąć w środku' : ''}.`});
-  if (ctx.windy) out.push({t:`Wieje do ${Math.round(ctx.w.windMax*3.6)} km/h, dlatego ubieram trochę cieplej.`});
-  if ((pk.dress || (pk.bottom && /spódn|spodnic/i.test(pk.bottom.type || pk.bottom.name || ''))) && ctx.Tp < 12) out.push({t:'Do tego ciepłe rajstopy.', h:1});
-  out.push({t: combo.ci.note});
-  const acc = accessories(ctx);
-  for (const h of acc.hints) out.push({t:h, h:1});
-  return {list: out, acc: acc.picks};
+/* ================= stroje: zapisane, plan, propozycja ================= */
+const okey = (pid, date) => pid + '|' + date;
+function stOf(pid, date) {
+  const k = okey(pid, date);
+  return S.out[k] || (S.out[k] = {pins:{}, accAdd:[], accDel:[], idx:0, sig:null, ai:null, editing:false});
+}
+function resetSt(st) { Object.assign(st, {pins:{}, accAdd:[], accDel:[], idx:0, sig:null, ai:null}); }
+function savedFor(pid, date) {
+  const w = S.worn[pid + '_' + date];
+  if (w) return {source:'worn', doc:w};
+  const p = S.plan[pid + '_' + date];
+  if (p) return {source:'plan', doc:p};
+  return null;
+}
+function fromIds(ids) {
+  const its = (ids || []).map(id => S.byId.get(id)).filter(Boolean);
+  const pick = Object.fromEntries(ORDER.map(k => [k, its.find(i => i.slot === k) || null]));
+  if (pick.dress) { pick.top = null; pick.bottom = null; }
+  return {pick, acc: its.filter(i => i.slot === 'acc'), its};
 }
 
-/* ---------- render: dziś ---------- */
+function computeFor(pid, date, opt = {}) {
+  const w = dayWeather(date); if (!w) return null;
+  const st = stOf(pid, date);
+  const ctx = makeCtx(pid, w, date, S.style, S.when);
+  ctx.overlay = opt.overlay;
+  const mineAll = S.items.filter(i => i.owner === pid);
+  const pool = mineAll.filter(i => avail(i, date));
+  const base = {pid, date, ctx, st, mineCount: mineAll.length, pending: mineAll.filter(i => i.needsReview).length, pool};
+  const ranked = rankAll(pool, ctx, 6);
+  const saved = savedFor(pid, date);
+  if (saved && !st.editing) {
+    const f = fromIds(saved.doc.items);
+    return {...base, source: saved.source, doc: saved.doc, pick: f.pick, acc: f.acc, hints: accessories(ctx, pool, null).hints, ci: colorInfo(f.its, ctx.p), ranked, list: []};
+  }
+  if (st.ai) {
+    const f = fromIds(st.ai.ids);
+    return {...base, source:'ai', pick: f.pick, acc: f.acc, hints: [], ci: colorInfo(f.its, ctx.p), ranked, list: [], why: st.ai.why};
+  }
+  const fixed = {};
+  for (const [sl, v] of Object.entries(st.pins)) {
+    if (v === NONE) fixed[sl] = NONE;
+    else { const it = S.byId.get(v); if (it) fixed[sl] = {it, s: itemScore(it, sl, ctx)}; }
+  }
+  const list = diverse(enumerate(ranked, ctx, fixed, 80), ctx);
+  let i = list.length ? st.idx % list.length : 0;
+  if (st.sig) { const j = list.findIndex(c => c.sig === st.sig); if (j >= 0) i = j; }
+  const c = list[i] || null;
+  if (c && !opt.noStore) { st.sig = c.sig; st.idx = i; }
+  const acc = accessories(ctx, pool, st);
+  const edited = Object.keys(st.pins).length || st.accAdd.length || st.accDel.length;
+  return {...base, source: edited ? 'edited' : 'auto', pick: c ? c.pick : {}, acc: acc.picks, hints: acc.hints, ci: c ? c.ci : colorInfo([], ctx.p), ranked, list, combo: c};
+}
+
+/* Dla dwojga: gdy oba stroje są automatyczne, dobieram pasującą parę. */
+function computeDay(date) {
+  if (S.pid !== 'razem') { const r = computeFor(S.pid, date); return r ? [r] : null; }
+  const r1 = computeFor('a', date), r2 = computeFor('b', date);
+  if (!r1 || !r2) return null;
+  if (r1.source === 'auto' && r2.source === 'auto' && r1.list.length && r2.list.length) {
+    const rst = stOf('razem', date);
+    const pairs = [];
+    for (const c1 of r1.list.slice(0, 8)) for (const c2 of r2.list.slice(0, 8)) {
+      const shared = c1.ci.fams.filter(f => c2.ci.fams.includes(f)).length;
+      let co = shared ? 1.5 : (!c1.ci.fams.length && !c2.ci.fams.length ? 0.8 : 0);
+      if (c1.ci.fams.length + c2.ci.fams.length >= 4) co -= 1;
+      pairs.push({c1, c2, s: c1.s + c2.s + co, sig: c1.sig + '/' + c2.sig});
+    }
+    pairs.sort((a, b) => b.s - a.s);
+    let i = rst.idx % pairs.length;
+    if (rst.sig) { const j = pairs.findIndex(p => p.sig === rst.sig); if (j >= 0) i = j; }
+    const pp = pairs[i]; rst.sig = pp.sig; rst.idx = i;
+    for (const [r, c] of [[r1, pp.c1], [r2, pp.c2]]) { r.pick = c.pick; r.ci = c.ci; r.combo = c; r.st.sig = c.sig; }
+  }
+  return [r1, r2];
+}
+
+function reasons(r) {
+  const {ctx} = r, p = ctx.p, out = [];
+  const th = Number(p.thermal || 0);
+  const thTxt = th < 0 ? ` (marznie, więc liczę ${-th}° chłodniej)` : th > 0 ? ` (szybko się grzeje, więc liczę ${th}° cieplej)` : '';
+  const whenTxt = {rano:'Rano', popo:'Po południu', wieczor:'Wieczorem'}[ctx.when] || 'W ciągu dnia';
+  out.push({t:`${whenTxt} odczuwalnie ${fmtT(ctx.T)}°. ${pname(ctx.pid)} odczuje to jak ${fmtT(ctx.Tp)}°${thTxt}.`});
+  if (r.source === 'worn') out.push({t:'To strój zapisany na ten dzień.'});
+  if (r.source === 'plan') out.push({t:'To strój zaplanowany na ten dzień. Możesz go zmienić.'});
+  if (r.source === 'ai' && r.why) out.push({t:'Stylista AI: ' + r.why, ai:1});
+  const pk = r.pick;
+  if (r.source !== 'worn' && r.source !== 'plan' && r.source !== 'ai') {
+    if (pk.outer) out.push({t: ctx.rain && pk.outer.rain ? `${pk.outer.name}: chroni przed deszczem (${ctx.w.rainProb ?? '?'}%).` : `${pk.outer.name}: ${ctx.tg.outerW >= 4 ? 'potrzebne porządne ciepło' : ctx.tg.outerW >= 3 ? 'chłodno, przyda się cieplejsze okrycie' : 'wystarczy lekkie okrycie'}.`});
+    else if (ctx.tg.outerNeed && r.st.pins.outer !== NONE) out.push({t:'Przydałaby się kurtka, ale nie ma jej w szafie albo jest w praniu.', h:1});
+    if (pk.mid) out.push({t:`${pk.mid.name} jako warstwa${p.layers ? ', łatwo zdjąć w środku' : ''}.`});
+  }
+  if (ctx.windy) out.push({t:`Wieje do ${Math.round(ctx.w.windMax*3.6)} km/h, dlatego ubieram trochę cieplej.`});
+  if ((pk.dress || (pk.bottom && /spódn|spodnic/i.test((pk.bottom.type || '') + (pk.bottom.name || '')))) && ctx.Tp < 12) out.push({t:'Do tego ciepłe rajstopy.', h:1});
+  if (r.ci?.note && Object.values(pk).some(Boolean)) out.push({t: r.ci.note});
+  for (const h of (r.hints || [])) out.push({t:h, h:1});
+  if (r.pending) out.push({t:`${rzeczy(r.pending)} czeka na uzupełnienie opisu, więc na razie ich nie proponuję.`, h:1, link:'review'});
+  return out;
+}
+
+/* ================= render: Dziś ================= */
 function renderPeople() {
   const opts = [['a', pname('a')], ['b', pname('b')], ...(S.view === 'dzis' ? [['razem', 'Razem']] : [])];
   const cur = S.view !== 'dzis' && S.pid === 'razem' ? 'a' : S.pid;
   $('#people').innerHTML = opts.map(([k, n]) => `<button class="chip" data-pid="${k}" aria-pressed="${cur === k}">${esc(n)}</button>`).join('');
 }
-function renderStyles() {
-  $('#styles').innerHTML = STYLES.map(([k, n]) => `<button class="chip" data-style="${k}" aria-pressed="${S.style === k}">${n}</button>`).join('');
+function renderControls() {
+  $('#styles').innerHTML = STYLES.map(([k, n]) => `<button class="chip sm" data-style="${k}" aria-pressed="${S.style === k}">${n}</button>`).join('');
+  $('#when').innerHTML = WHEN.map(([k, n]) => `<button class="chip sm" data-when="${k}" aria-pressed="${S.when === k}">${n}</button>`).join('');
+  $('#mode').innerHTML = [['day','Dzień'],['week','Tydzień']].map(([k, n]) => `<button class="chip sm" data-mode="${k}" aria-pressed="${S.mode === k}">${n}</button>`).join('');
+}
+function forecastDates() {
+  const t = today();
+  const list = (S.weather?.days || []).map(d => d.date).filter(d => d >= t);
+  const set = new Set(list);
+  for (let i = 0; i < 7; i++) set.add(addDays(t, i));
+  return [...set].sort().slice(0, 8);
 }
 function renderWeather() {
-  const days = S.weather?.days || [];
-  const today = ymd(new Date());
-  const list = days.filter(d => d.date >= today);
-  const dates = list.length ? list.map(d => d.date) : [today, ymd(new Date(Date.now() + 864e5))];
+  const dates = forecastDates();
   if (!dates.includes(S.date)) S.date = dates[0];
   $('#days').innerHTML = dates.map(dt => {
     const w = dayWeather(dt);
-    const dn = dt === today ? 'dziś' : daysBetween(today, dt) === 1 ? 'jutro' : WD[new Date(dUTC(dt)).getUTCDay()];
-    return `<button class="day" data-date="${dt}" aria-pressed="${dt === S.date}">${dn}${w ? icon(w.kind) + `<b>${fmtT(w.tmax)}°</b><span>${fmtT(w.tmin)}°</span>` : '<b>?</b><span>brak</span>'}</button>`;
+    const planned = ['a','b'].some(p => S.worn[p + '_' + dt] || S.plan[p + '_' + dt]);
+    return `<button class="day" data-date="${dt}" aria-pressed="${dt === S.date}">${dayName(dt)}${w ? icon(w.kind) + `<b>${fmtT(w.tmax)}°</b><span>${fmtT(w.tmin)}°</span>` : '<b>?</b><span>brak</span>'}${planned ? '<i>strój</i>' : ''}</button>`;
   }).join('');
   const w = dayWeather(S.date);
-  const pid = S.pid === 'razem' ? 'a' : S.pid;
   if (w) {
-    const ctxs = S.pid === 'razem' ? ['a','b'].map(k => makeCtx(k, w, S.date, S.style)) : [makeCtx(pid, w, S.date, S.style)];
-    const pers = ctxs.map(c => `${esc(pname(c.pid))}: <b>${fmtT(c.Tp)}°</b>`).join(' &nbsp; ');
+    const pids = S.pid === 'razem' ? ['a','b'] : [S.pid];
+    const pers = pids.map(k => { const c = makeCtx(k, w, S.date, S.style, S.when); return `${esc(pname(k))}: <b>${fmtT(c.Tp)}°</b>`; }).join(' &nbsp; ');
+    const sl = w.slots || {};
+    const slots = [['rano','rano'],['dzien','w dzień'],['wieczor','wieczorem']].filter(([k]) => sl[k]).map(([k, n]) => `<span>${n} <b>${fmtT(sl[k].t)}°</b></span>`).join('');
     const upd = S.weather?.updatedAt ? new Date(S.weather.updatedAt) : null;
-    $('#wx').innerHTML = `<div class="big">${fmtT(w.tmax)}°</div>
+    const stale = upd && (Date.now() - upd.getTime()) > 36*3600e3;
+    $('#wx').innerHTML = `<div class="big">${fmtT(w.tmax)}°<small>maks.</small></div>
       <div class="feel"><div style="display:flex;align-items:center;gap:8px"><span style="width:34px;height:34px;display:inline-block">${icon(w.kind)}</span><b style="font-size:20px">${esc(w.text)}</b></div>
-      <div>Szczecin · od ${fmtT(w.tmin)}° do ${fmtT(w.tmax)}° · deszcz ${w.rainProb ?? '–'}%${w.rainMm ? ` (${w.rainMm} mm)` : ''} · wiatr ${Math.round((w.windMax || 0)*3.6)} km/h</div>
+      ${slots ? `<div class="slots">${slots}</div>` : ''}
+      <div>Deszcz ${w.rainProb ?? '–'}%${w.rainMm ? ` (${w.rainMm} mm)` : ''} · wiatr ${Math.round((w.windMax || 0)*3.6)} km/h</div>
       <div>Odczuwalnie dla: ${pers}</div>
-      <div class="muted" style="font-size:13px">${w.manual ? 'Pogoda wpisana ręcznie' : upd ? 'Prognoza MET Norway z ' + upd.toLocaleString('pl-PL', {day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'}) : ''}</div></div>`;
+      <div class="muted" style="font-size:13px">${w.manual ? 'Pogoda wpisana ręcznie (widoczna dla was obojga)' : upd ? `Szczecin · prognoza MET Norway z ${upd.toLocaleString('pl-PL', {day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'})}${stale ? ' · może być nieaktualna' : ''}` : ''}</div></div>`;
   } else {
-    $('#wx').innerHTML = `<div class="big">?</div><div class="feel"><b>Brak prognozy na ten dzień.</b><div>Prognoza dla Szczecina wpada sama codziennie rano. Do tego czasu wpisz pogodę ręcznie.</div></div>`;
+    $('#wx').innerHTML = `<div class="big">?</div><div class="feel"><b style="font-size:20px">Brak prognozy na ten dzień</b><div>Prognoza dla Szczecina aktualizuje się sama codziennie rano. Na ten dzień wpisz pogodę ręcznie.</div></div>`;
   }
-  const m = LS.get('manual_' + S.date, {t:'', rain:false});
-  $('#manual').innerHTML = (!w || w.manual) ? `<form class="manual" id="mform"><label>Temperatura <input type="number" id="mTemp" inputmode="numeric" value="${esc(m.t)}" placeholder="np. 8"> °C</label><label><input type="checkbox" id="mRain" ${m.rain ? 'checked' : ''}> pada</label><button class="btn" style="min-height:40px;padding:8px 14px">Ustaw</button></form>` : '';
+  const m = S.manual[S.date] || {};
+  $('#manual').innerHTML = (!w || w.manual) ? `<form class="manual" id="mform"><label>Temperatura w dzień <input type="number" id="mTemp" inputmode="numeric" min="-30" max="45" value="${esc(m.t ?? '')}" placeholder="np. 8"> °C</label><label><input type="checkbox" id="mRain" ${m.rain ? 'checked' : ''}> pada</label><button class="btn sm">Ustaw</button><span class="muted" id="mMsg" style="font-size:14px"></span></form>` : '';
 }
 
-function tile(slot, it, swappable) {
+function tile(r, slot, it) {
   if (!it) return '';
-  const ph = it.assetId ? `<img src="/_blob/${esc(it.assetId)}" alt="" loading="lazy">` : `<span class="sw" style="width:56px;height:56px;background:${esc((COLORS[(it.colors||[])[0]]||['#bbb'])[0])}"></span>`;
-  const last = it.lastWorn ? ` · noszone ${daysBetween(it.lastWorn, S.date) <= 0 ? 'dziś' : daysBetween(it.lastWorn, S.date) + ' dni temu'}` : '';
-  return `<figure class="tile"><div class="ph">${ph}</div><figcaption><b>${esc(it.name || 'Bez nazwy')}</b><span>${SLOTS[slot]}${last}</span></figcaption>${swappable ? `<button class="swap" data-swap="${slot}" data-for="${it.owner}" aria-label="Zamień: ${SLOTS[slot]}">↻</button>` : ''}</figure>`;
+  const pid = r.pid;
+  const ph = imgOf(it) ? `<img src="${esc(imgOf(it))}" alt="" loading="lazy">` : `<span class="sw" style="width:56px;height:56px;background:${esc(swatch((it.colors || [])[0]))}"></span>`;
+  const lw = lastWornBefore(it.id, r.date);
+  const last = lw ? ` · ${ago(daysBetween(lw, r.date))}` : '';
+  const pinned = r.st.pins[slot] === it.id || (slot === 'acc' && r.st.accAdd.includes(it.id));
+  const canSwap = slot !== 'acc' && r.ranked[slot]?.length > 1 && r.source !== 'worn';
+  return `<figure class="tile"><button class="tilebtn" data-pickslot="${slot}" data-for="${pid}" aria-label="Zmień: ${SLOTS[slot]}, teraz ${esc(it.name)}"><div class="ph">${ph}</div><div class="cap"><b>${esc(it.name || 'Bez nazwy')}</b><span>${SLOTS[slot]}${last}</span></div></button>${pinned ? '<span class="pin">wybrane</span>' : ''}${canSwap ? `<button class="swap" data-swap="${slot}" data-for="${pid}" aria-label="Następna propozycja: ${SLOTS[slot]}">↻</button>` : ''}</figure>`;
 }
 
-function boardFor(pid, res, combo, rs) {
-  const tiles = ORDER.map(s => tile(s, combo.pick[s], res.ranked[s].length > 1)).join('') + rs.acc.map(a => tile('acc', a, false)).join('');
+function boardFor(r) {
+  const badge = {worn:'założony', plan:'zaplanowany', ai:'stylista AI', edited:'Twoje zmiany'}[r.source];
+  const tiles = ORDER.map(s => tile(r, s, r.pick[s])).join('') + r.acc.map(a => tile(r, 'acc', a)).join('');
   const missing = [];
-  if (!combo.pick.top && !combo.pick.dress) missing.push('górę');
-  if (!combo.pick.bottom && !combo.pick.dress) missing.push('spodnie lub spódnicę');
-  if (!combo.pick.shoes) missing.push('buty');
-  const miss = missing.length ? `<div class="tile empty">Dodaj do szafy: ${missing.join(', ')}</div>` : '';
-  return `<div><div class="who">${esc(pname(pid))}<small>${res.mineCount} rzeczy w szafie</small></div><div class="board" style="margin-top:8px">${tiles}${miss}</div></div>`;
+  if (!r.pick.top && !r.pick.dress) missing.push('górę');
+  if (!r.pick.bottom && !r.pick.dress) missing.push('spodnie lub spódnicę');
+  if (!r.pick.shoes && r.st.pins.shoes !== NONE) missing.push('buty');
+  const miss = missing.length ? `<div class="tile empty">Brakuje: ${missing.join(', ')}. Dodaj do szafy albo sprawdź, czy nie są w praniu.</div>` : '';
+  const adds = [];
+  if (!r.pick.mid && r.pool.some(i => i.slot === 'mid')) adds.push(['mid', '+ Warstwa']);
+  if (!r.pick.outer && r.pool.some(i => i.slot === 'outer')) adds.push(['outer', '+ Okrycie']);
+  if (r.pool.some(i => i.slot === 'acc')) adds.push(['acc', '+ Dodatek']);
+  const addRow = adds.length ? `<div class="addrow">${adds.map(([s, n]) => `<button class="btn sm" data-pickslot="${s}" data-for="${r.pid}">${n}</button>`).join('')}</div>` : '';
+  return `<div><div class="who"><span>${esc(pname(r.pid))} ${badge ? `<span class="badge${r.source === 'worn' ? ' red' : ''}">${badge}</span>` : ''}</span><small>${rzeczy(r.mineCount)} w szafie</small></div><div class="board" style="margin-top:8px">${tiles}${miss}</div>${addRow}</div>`;
 }
-
 function emptyBoard(pid) {
   return `<div><div class="who">${esc(pname(pid))}</div><div class="empty-state"><h3>Szafa jest jeszcze pusta</h3><p class="muted" style="margin:0">Zrób zdjęcia ubrań (jedno ubranie na zdjęcie) i wgraj je w zakładce Szafa. AI samo je opisze, a tutaj zobaczysz strój na dziś.</p><button class="btn pri" data-goto="szafa">Dodaj ubrania</button></div></div>`;
 }
 
-function compute() {
-  const pids = S.pid === 'razem' ? ['a','b'] : [S.pid];
-  const res = pids.map(pid => suggest(pid, S.date, S.style, S.reroll));
-  if (res.some(r => !r)) { S.result = null; return; }
-  let chosen = res.map(r => r.best);
-  if (pids.length === 2 && res[0].combos.length && res[1].combos.length) {
-    let best = -1e9;
-    for (const c1 of res[0].combos.slice(0, 25)) for (const c2 of res[1].combos.slice(0, 25)) {
-      const shared = c1.ci.fams.filter(f => c2.ci.fams.includes(f)).length;
-      let co = shared ? 1.5 : (!c1.ci.fams.length && !c2.ci.fams.length ? 0.8 : 0);
-      if (c1.ci.fams.length + c2.ci.fams.length >= 4) co -= 1;
-      const s = c1.s + c2.s + co;
-      if (s > best) { best = s; chosen = [c1, c2]; }
-    }
-  }
-  S.result = {pids, res, chosen: chosen.map(c => c ? {...c, pick:{...c.pick}} : c), ai:null};
-}
-
 function renderToday() {
-  renderWeather();
+  renderWeather(); renderControls();
+  $('#dayView').hidden = S.mode !== 'day'; $('#weekView').hidden = S.mode !== 'week';
+  if (S.mode === 'week') return renderWeek();
   const boards = $('#boards');
   boards.className = 'pair' + (S.pid === 'razem' ? ' two' : '');
-  if (!S.loaded) { boards.innerHTML = `<div class="note">Wczytuję szafę…</div>`; $('#why').innerHTML = ''; return; }
-  if (!S.result) { boards.innerHTML = `<div class="note warn">Wybierz dzień z prognozą albo wpisz pogodę ręcznie, a dobiorę strój.</div>`; $('#why').innerHTML = ''; return; }
-  const {pids, res, chosen} = S.result;
-  let html = '', why = [];
-  pids.forEach((pid, i) => {
-    const r = res[i], c = chosen[i];
-    if (!r.mineCount || !c) { html += emptyBoard(pid); return; }
-    const rs = reasons(r, c);
-    html += boardFor(pid, r, c, rs);
-    if (pids.length > 1) why.push({t: pname(pid), head:1});
-    why.push(...rs.list);
-  });
-  if (pids.length === 2 && chosen[0] && chosen[1]) {
-    const sh = chosen[0].ci.fams.filter(f => chosen[1].ci.fams.includes(f));
-    why.push({t: sh.length ? 'Pasujecie do siebie: macie wspólny kolor w stroju.' : 'Stroje w podobnej, spokojnej tonacji, więc dobrze wyglądacie razem.'});
+  const ul = $('#why'), acts = $('#dayActs');
+  if (!S.loaded) { boards.innerHTML = `<div class="note">Wczytuję szafę…</div>`; ul.innerHTML = ''; acts.innerHTML = ''; return; }
+  const res = computeDay(S.date);
+  S.result = res;
+  if (!res) { boards.innerHTML = `<div class="note warn">Na ten dzień nie ma prognozy. Wpisz pogodę ręcznie w niebieskim pasku, a dobiorę strój.</div>`; ul.innerHTML = ''; acts.innerHTML = ''; return; }
+  boards.innerHTML = res.map(r => r.mineCount ? boardFor(r) : emptyBoard(r.pid)).join('');
+  ul.innerHTML = '';
+  for (const r of res) {
+    if (!r.mineCount) continue;
+    if (res.length > 1) { const li = document.createElement('li'); li.className = 'head'; li.textContent = pname(r.pid); ul.append(li); }
+    for (const x of reasons(r)) {
+      const li = document.createElement('li');
+      li.textContent = x.t;
+      if (x.h) li.className = 'hint';
+      if (x.ai) li.className = 'ai';
+      if (x.link) { const b = document.createElement('button'); b.className = 'btn sm'; b.style.marginLeft = '8px'; b.dataset.gofilter = x.link; b.textContent = 'Pokaż'; li.append(b); }
+      ul.append(li);
+    }
   }
-  boards.innerHTML = html;
-  const ul = $('#why'); ul.innerHTML = '';
-  if (S.result.ai) { const li = document.createElement('li'); li.className = 'ai'; li.textContent = 'Stylista AI: ' + S.result.ai; ul.append(li); }
-  for (const x of why) {
+  if (res.length === 2 && res[0].mineCount && res[1].mineCount) {
+    const sh = res[0].ci.fams.filter(f => res[1].ci.fams.includes(f));
     const li = document.createElement('li');
-    if (x.head) { li.style.background = 'transparent'; li.style.padding = '6px 0 0'; li.innerHTML = `<b>${esc(x.t)}</b>`; }
-    else { li.textContent = x.t; if (x.h) li.className = 'hint'; }
+    li.textContent = sh.length ? 'Pasujecie do siebie: macie wspólny kolor w stroju.' : 'Stroje w podobnej, spokojnej tonacji, więc dobrze wyglądacie razem.';
     ul.append(li);
   }
-  const anyItems = res.some(r => r.mineCount);
-  $('#wear').disabled = !anyItems || !S.db;
-  $('#again').disabled = !anyItems;
-  $('#ai').hidden = S.pid === 'razem' || !S.sample;
-  const worn = pids.every(pid => S.worn[pid + '_' + S.date]);
-  $('#wear').textContent = worn ? 'Zapisane ✓ (zapisz ponownie)' : 'Zakładam to';
+  renderDayActs(res);
 }
 
-function markShown() {
-  if (!S.result) return;
-  S.result.pids.forEach((pid, i) => { const c = S.result.chosen[i]; if (c) for (const it of Object.values(c.pick)) if (it) S.shown.set(pid + it.id, (S.shown.get(pid + it.id) || 0) + 1); });
+function renderDayActs(res) {
+  const acts = $('#dayActs');
+  const any = res.some(r => r.mineCount);
+  if (!any) { acts.innerHTML = ''; return; }
+  const future = S.date > today();
+  const allSaved = res.every(r => r.source === 'worn' || r.source === 'plan' || !r.mineCount);
+  const key = res.map(r => r.pid).join('+') + '|' + S.date + '|' + res.map(r => sigOf(r.pick)).join('/');
+  const rated = S.rated[key];
+  const pinned = res.some(r => Object.keys(r.st.pins).length || r.st.accAdd.length || r.st.accDel.length);
+  const b = [];
+  if (allSaved) {
+    b.push(`<button class="btn ink" data-act="change">Zmień strój</button>`);
+    if (!future && res.some(r => r.source === 'plan')) b.push(`<button class="btn pri" data-act="wear">Zakładam to</button>`);
+  } else {
+    b.push(`<button class="btn ink" data-act="again">Inna propozycja</button>`);
+    b.push(`<button class="btn pri" data-act="wear">${future ? 'Zaplanuj na ' + dayName(S.date) : 'Zakładam to'}</button>`);
+    if (S.pid !== 'razem' && S.sample && !S.aiOff) b.push(`<button class="btn" data-act="ai">Zapytaj stylistę AI</button>`);
+    if (pinned) b.push(`<button class="btn" data-act="unpin">Odepnij wszystko</button>`);
+  }
+  b.push(`<button class="btn" data-act="rate" data-v="1" aria-pressed="${rated === 1}" aria-label="Podoba mi się">👍</button>`);
+  b.push(`<button class="btn" data-act="rate" data-v="-1" aria-pressed="${rated === -1}" aria-label="Nie podoba mi się">👎</button>`);
+  b.push(`<button class="btn" data-act="fav">★ Do ulubionych</button>`);
+  acts.innerHTML = b.join('');
+  if (!S.canWrite) acts.querySelectorAll('[data-act=wear],[data-act=rate],[data-act=fav]').forEach(x => x.disabled = true);
 }
-function refresh(newSet) { if (newSet) { S.shown = new Map(); S.reroll = 0; } compute(); renderToday(); }
 
-/* ---------- render: szafa ---------- */
+function renderWeek() {
+  const el = $('#week');
+  if (!S.loaded) { el.innerHTML = '<div class="note">Wczytuję…</div>'; return; }
+  const pids = S.pid === 'razem' ? ['a','b'] : [S.pid];
+  const dates = forecastDates();
+  const overlays = Object.fromEntries(pids.map(p => [p, new Map()]));
+  const rows = [];
+  S.weekPlan = [];
+  for (const dt of dates) {
+    const w = dayWeather(dt);
+    const cells = [];
+    for (const pid of pids) {
+      if (!w) { cells.push(`<div><small>${esc(pname(pid))}</small><div class="muted" style="font-size:14px">brak prognozy</div></div>`); continue; }
+      const r = computeFor(pid, dt, {overlay: overlays[pid], noStore: true});
+      if (!r || !r.mineCount) { cells.push(`<div><small>${esc(pname(pid))}</small><div class="muted" style="font-size:14px">pusta szafa</div></div>`); continue; }
+      const its = [...ORDER.map(k => r.pick[k]).filter(Boolean), ...r.acc];
+      for (const it of its) if (!overlays[pid].has(it.id)) overlays[pid].set(it.id, dt);
+      if (r.source !== 'worn' && r.source !== 'plan') S.weekPlan.push({pid, date: dt, items: its.map(i => i.id)});
+      const badge = {worn:'założony', plan:'zaplanowany', ai:'AI', edited:'zmieniony'}[r.source] || 'propozycja';
+      cells.push(`<div><small>${esc(pname(pid))} · ${badge}</small><div class="thumbs">${its.map(i => imgTag(i) || `<span class="sw" style="width:40px;height:52px;border-radius:8px;background:${esc(swatch((i.colors || [])[0]))}"></span>`).join('')}</div></div>`);
+    }
+    rows.push(`<div class="wrow" data-date="${dt}" data-gotoday="1" role="button" tabindex="0"><div class="w"><b>${dayName(dt)}</b><span class="muted">${shortDate(dt)}</span>${w ? `${icon(w.kind)}<span>${fmtT(w.tmax)}° / ${fmtT(w.tmin)}°</span>` : ''}</div><div class="pp">${cells.join('')}</div></div>`);
+  }
+  el.innerHTML = rows.join('') || '<div class="note">Brak dni z prognozą.</div>';
+  $('#savePlan').disabled = !S.weekPlan.length || !S.canWrite;
+  $('#savePlan').textContent = S.weekPlan.length ? `Zapisz plan (${S.weekPlan.length} ${plural(S.weekPlan.length, 'strój', 'stroje', 'strojów')})` : 'Plan zapisany';
+}
+
+/* ================= render: Szafa ================= */
+function itemBadges(it) {
+  const b = [];
+  if (it.needsReview) b.push('<span class="badge red">do uzupełnienia</span>');
+  if (it.laundryUntil && it.laundryUntil >= today()) b.push(`<span class="badge">w praniu do ${shortDate(it.laundryUntil).split(' ')[1]}</span>`);
+  if (it.stored) b.push('<span class="badge">schowane</span>');
+  return b.join(' ');
+}
 function renderWardrobe() {
-  const pid = S.pid === 'razem' ? 'a' : S.pid;
+  const pid = single();
   const mine = S.items.filter(i => i.owner === pid);
+  const t = today();
   $('#wardTitle').textContent = `Szafa: ${pname(pid)}`;
+  $('#pickLabel').hidden = !S.canUpload || !S.canWrite;
+  const notes = [];
+  if (!S.canUpload && S.canWrite) notes.push('Do wgrywania zdjęć potrzebne jest prawo edycji tej strony. Poproś właściciela o dostęp „Can edit”.');
+  if (S.aiOff) notes.push('AI jest wyłączone dla tej strony, więc nowe ubrania dodają się bez opisu. Możesz je opisać ręcznie albo włączyć AI w uprawnieniach strony.');
+  $('#wardNote').innerHTML = notes.map(n => `<div class="note warn" style="margin-top:10px">${esc(n)}${S.aiOff ? ' <button class="btn sm" data-act="perms">Uprawnienia</button>' : ''}</div>`).join('');
   const counts = {}; for (const i of mine) counts[i.slot] = (counts[i.slot] || 0) + 1;
-  $('#filters').innerHTML = [['all', 'Wszystko', mine.length], ...Object.entries(SLOTS).map(([k, n]) => [k, n, counts[k] || 0]).filter(x => x[2])]
-    .map(([k, n, c]) => `<button class="chip" data-filter="${k}" aria-pressed="${S.filter === k}">${n} ${c}</button>`).join('');
-  const list = mine.filter(i => S.filter === 'all' || i.slot === S.filter).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  const special = [['review', 'Do uzupełnienia', mine.filter(i => i.needsReview).length], ['laundry', 'W praniu', mine.filter(i => i.laundryUntil && i.laundryUntil >= t).length], ['stored', 'Schowane', mine.filter(i => i.stored).length]];
+  $('#filters').innerHTML = [['all', 'Wszystko', mine.length], ...Object.entries(SLOTS).map(([k, n]) => [k, n, counts[k] || 0]).filter(x => x[2]), ...special.filter(x => x[2])]
+    .map(([k, n, c]) => `<button class="chip sm" data-filter="${k}" aria-pressed="${S.filter === k}">${n} ${c}</button>`).join('');
+  $('#sorts').innerHTML = [['new','Najnowsze'],['rare','Najrzadziej noszone'],['often','Najczęściej noszone']].map(([k, n]) => `<button class="chip sm" data-sort="${k}" aria-pressed="${S.sort === k}">${n}</button>`).join('');
+  const flt = i => S.filter === 'all' ? true : S.filter === 'review' ? i.needsReview : S.filter === 'laundry' ? (i.laundryUntil && i.laundryUntil >= t) : S.filter === 'stored' ? i.stored : i.slot === S.filter;
+  const cnt = i => wearDates(i.id).length;
+  const list = mine.filter(flt).sort((a, b) => S.sort === 'rare' ? cnt(a) - cnt(b) : S.sort === 'often' ? cnt(b) - cnt(a) : (b.createdAt || '').localeCompare(a.createdAt || ''));
+  const bulk = [];
+  const rev = mine.filter(i => i.needsReview && i.assetId);
+  if (S.filter === 'review' && rev.length && S.sample && S.imgLimits && !S.aiOff && S.canWrite) bulk.push(`<button class="btn sm ink" data-act="retagAll">Rozpoznaj ponownie przez AI (${rev.length})</button>`);
+  const noThumb = S.items.filter(i => i.assetId && !i.thumbId);
+  if (noThumb.length && S.canUpload && S.canWrite) bulk.push(`<button class="btn sm" data-act="thumbs">Przyspiesz szafę: utwórz miniatury (${noThumb.length})</button>`);
+  if (S.filter === 'stored' && list.length && S.canWrite) bulk.push(`<button class="btn sm" data-act="unstoreAll">Wyjmij wszystkie</button>`);
+  $('#bulk').innerHTML = bulk.join('');
   const el = $('#items');
   if (!S.loaded) { el.innerHTML = '<div class="note">Wczytuję…</div>'; return; }
   if (!mine.length) { el.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><h3>Nic tu jeszcze nie ma</h3><p class="muted" style="margin:0">Kliknij „Dodaj zdjęcia ubrań” i zaznacz zdjęcia z galerii albo zrób je aparatem.</p></div>`; return; }
-  el.innerHTML = list.map(it => `<button class="item" data-edit="${esc(it.id)}"><div class="ph" style="background:var(--bg)">${it.assetId ? `<img src="/_blob/${esc(it.assetId)}" alt="" loading="lazy">` : ''}</div><div class="meta"><b>${esc(it.name || 'Bez nazwy')}</b><span>${(it.colors || []).map(c => `<i class="sw" style="background:${esc((COLORS[c] || ['#bbb'])[0])}"></i>`).join('')} ${SLOTS[it.slot] || ''}</span>${labelLine({brand: it.label?.brand, size: it.label?.size}) ? `<span class="muted">${esc(labelLine({brand: it.label?.brand, size: it.label?.size}))}</span>` : ''}<span class="dots" aria-label="Ciepło ${Number(it.warmth) || 3} na 5">${'●'.repeat(Number(it.warmth) || 3)}${'○'.repeat(5 - (Number(it.warmth) || 3))}</span>${it.needsReview ? '<span style="color:var(--tag)">do uzupełnienia</span>' : ''}</div></button>`).join('');
+  if (!list.length) { el.innerHTML = `<div class="note" style="grid-column:1/-1">Brak rzeczy w tym filtrze.</div>`; return; }
+  el.innerHTML = list.map(it => {
+    const w = Number(it.warmth) || 3, n = cnt(it);
+    const lab = [it.label?.brand, it.label?.size && 'rozm. ' + it.label.size].filter(Boolean).join(' · ');
+    return `<button class="item" data-edit="${esc(it.id)}"><div class="ph">${imgTag(it)}</div><div class="meta"><b>${esc(it.name || 'Bez nazwy')}</b><span>${(it.colors || []).map(c => `<i class="sw" style="background:${esc(swatch(c))}"></i>`).join('')} ${SLOTS[it.slot] || ''}</span>${lab ? `<span class="muted">${esc(lab)}</span>` : ''}<span class="dots" aria-label="Ciepło ${w} na 5">${'●'.repeat(w)}${'○'.repeat(5 - w)}</span><span class="muted">${n ? `założone ${n}×` : 'jeszcze nie założone'}</span>${itemBadges(it)}</div></button>`;
+  }).join('');
 }
 
 function renderQueue() {
@@ -598,12 +897,13 @@ function renderQueue() {
   el.innerHTML = '';
   for (const q of S.queue) {
     const row = document.createElement('div'); row.className = 'qrow';
-    const img = document.createElement('img'); img.src = q.preview; img.alt = '';
+    let ph;
+    if (q.preview) { ph = document.createElement('img'); ph.src = q.preview; ph.alt = ''; } else { ph = document.createElement('div'); ph.className = 'ph0'; }
     const name = document.createElement('div'); name.textContent = q.name || q.file.name; name.style.overflowWrap = 'anywhere'; name.style.fontSize = '14px';
     const st = document.createElement('div'); st.className = 'st' + (q.state === 'ok' ? ' ok' : q.state === 'err' ? ' err' : '');
     const msg = document.createElement('span'); msg.textContent = q.msg; st.append(msg);
     if (q.state === 'ok' && q.itemId && !q.busy) {
-      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.className = 'hidden-input'; inp.id = 'qtag-' + q.itemId;
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*,.heic,.heif'; inp.className = 'hidden-input'; inp.id = 'qtag-' + q.itemId;
       const lab = document.createElement('label'); lab.className = 'btn'; lab.htmlFor = inp.id; lab.textContent = q.tagged ? 'Zmień metkę' : '+ metka';
       inp.onchange = async () => {
         const f = inp.files?.[0]; if (!f) return;
@@ -616,32 +916,36 @@ function renderQueue() {
       };
       st.append(lab, inp);
     }
-    row.append(img, name, st); el.append(row);
+    row.append(ph, name, st); el.append(row);
   }
   if (S.queue.length && !S.queue.some(q => q.state === 'wait' || q.busy)) {
-    const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Ukryj listę'; b.style.justifySelf = 'start';
-    b.onclick = () => { S.queue = []; renderQueue(); };
+    const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = 'Ukryj listę'; b.style.justifySelf = 'start';
+    b.onclick = () => { for (const q of S.queue) if (q.preview) URL.revokeObjectURL(q.preview); S.queue = []; renderQueue(); };
     el.append(b);
   }
 }
 
-/* ---------- dodawanie ubrań ---------- */
-async function compress(file, max = 1280, q = 0.82) {
-  let src;
-  try { src = await createImageBitmap(file, {imageOrientation: 'from-image'}); }
+/* ================= zdjęcia i AI ================= */
+async function decode(file) {
+  try { return await createImageBitmap(file, {imageOrientation: 'from-image'}); }
   catch {
-    src = await new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = URL.createObjectURL(file); });
+    const url = URL.createObjectURL(file);
+    try { return await new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = bad; im.src = url; }); }
+    catch { throw {code: 'format'}; }
+    finally { setTimeout(() => URL.revokeObjectURL(url), 2000); }
   }
+}
+function toJpeg(src, max, q) {
   const w = src.width, h = src.height, k = Math.min(1, max / Math.max(w, h));
-  const c = document.createElement('canvas'); c.width = Math.round(w*k); c.height = Math.round(h*k);
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w*k)); c.height = Math.max(1, Math.round(h*k));
   c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
-  return await new Promise(ok => c.toBlob(ok, 'image/jpeg', q));
+  return new Promise((ok, bad) => c.toBlob(b => b ? ok(b) : bad({code:'format'}), 'image/jpeg', q));
 }
 
 const TAG_PROMPT = `Katalogujesz domową garderobę. Na zdjęciu jest jedno ubranie, para butów albo dodatek (na wieszaku, rozłożone albo na osobie). Opisz GŁÓWNĄ rzecz.
 Odpowiedz wyłącznie obiektem JSON:
 {"name": krótka polska nazwa 2-4 słowa, np. "Granatowy sweter z golfem",
- "slot": "top" (koszulka, bluzka, koszula, top, longsleeve) | "mid" (sweter, bluza, kardigan, marynarka, kamizelka) | "bottom" (spodnie, jeansy, spódnica, szorty, legginsy) | "dress" (sukienka, kombinezon) | "outer" (kurtka, płaszcz, parka, trencz) | "shoes" | "acc" (czapka, szalik, rękawiczki, torebka, pasek, biżuteria),
+ "slot": "top" (koszulka, bluzka, koszula, top, longsleeve) | "mid" (sweter, bluza, kardigan, marynarka, kamizelka) | "bottom" (spodnie, jeansy, spódnica, szorty, legginsy) | "dress" (sukienka, kombinezon) | "outer" (kurtka, płaszcz, parka, trencz) | "shoes" | "acc" (czapka, szalik, rękawiczki, parasol, torebka, pasek, biżuteria),
  "type": rodzaj jednym słowem, np. "sweter",
  "colors": 1-3 kolory od dominującego, wyłącznie z listy ${JSON.stringify(Object.keys(COLORS))},
  "pattern": "gładki" | "paski" | "kratka" | "kwiaty" | "kropki" | "nadruk" | "inny",
@@ -662,47 +966,70 @@ function normalizeTags(t) {
     rain: t?.rain === true
   };
 }
-
-async function aiTag(blob) {
-  if (!S.sample || !S.imgLimits) return null;
-  const t = await S.sample.json(TAG_PROMPT, {images: blob, modelTier: 'quick'});
-  return normalizeTags(t);
+/* Wywołanie AI z ponowieniem przy limicie; null = AI niedostępne albo nie odpowiedziało. */
+async function sampleJson(prompt, opts, onMsg) {
+  if (!S.sample || S.aiOff) return null;
+  for (let a = 0; a < 3; a++) {
+    try { return await S.sample.json(prompt, opts); }
+    catch (e) {
+      if (e?.code === 'not_granted') { S.aiOff = true; render(); return null; }
+      if (e?.code === 'rate_limited' && a < 2) { onMsg?.(`Limit AI, czekam ${4*(a+1)} s…`); await sleep(4000*(a+1)); continue; }
+      return null;
+    }
+  }
+  return null;
 }
+async function aiTag(blob, onMsg) {
+  if (!S.imgLimits) return null;
+  const t = await sampleJson(TAG_PROMPT, {images: blob, modelTier: 'default'}, onMsg);
+  return t ? normalizeTags(t) : null;
+}
+async function fetchBlob(id) { const r = await fetch('/_blob/' + id); if (!r.ok) throw new Error('fetch'); return await r.blob(); }
 
 async function processOne(q, owner) {
   try {
-    q.msg = 'Zmniejszam…'; renderQueue();
-    const blob = await compress(q.file);
+    q.state = 'busy'; q.msg = 'Zmniejszam…'; renderQueue();
+    const src = await decode(q.file);
+    const main = await toJpeg(src, 1280, 0.82), thumb = await toJpeg(src, 360, 0.75);
+    src.close?.();
+    q.preview = URL.createObjectURL(thumb);
     q.msg = 'Wysyłam…'; renderQueue();
-    const up = await S.assets.upload(blob);
+    const up = await S.assets.upload(main);
+    let thumbId = null; try { thumbId = (await S.assets.upload(thumb)).id; } catch {}
     q.msg = 'AI rozpoznaje…'; renderQueue();
-    let tags = null, review = false;
-    try { tags = await aiTag(blob); } catch (e) { review = true; if (e?.code === 'not_granted') S.sampleDenied = true; }
-    if (!tags) { tags = normalizeTags({name: 'Nowe ubranie'}); review = true; }
+    let tags = await aiTag(main, m => { q.msg = m; renderQueue(); });
+    const review = !tags;
+    if (!tags) tags = normalizeTags({name: 'Nowe ubranie'});
     const ref = S.db.collection('items').doc();
-    await ref.set({...tags, owner, assetId: up.id, createdAt: new Date().toISOString(), lastWorn: null, wearCount: 0, needsReview: review});
-    q.state = 'ok'; q.itemId = ref.id; q.name = tags.name; q.msg = review ? 'Dodane — uzupełnij opis' : 'Gotowe. Możesz dodać metkę';
+    await ref.set({...tags, owner, assetId: up.id, thumbId, createdAt: new Date().toISOString(), needsReview: review, stored: false, laundryUntil: null});
+    q.state = 'ok'; q.itemId = ref.id; q.name = tags.name; q.msg = review ? (S.aiOff ? 'Dodane bez AI — opisz ręcznie' : 'Dodane — uzupełnij opis') : 'Gotowe. Możesz dodać metkę';
   } catch (e) {
     q.state = 'err';
-    q.msg = e?.code === 'quota_exceeded' ? 'Brak miejsca w bazie' : e?.code === 'not_granted' || e?.code === 'forbidden' ? 'Brak uprawnień' : 'Błąd — spróbuj ponownie';
+    q.msg = e?.code === 'format' ? 'Nie mogę odczytać tego formatu (np. HEIC). Zapisz jako JPG.' : e?.code === 'quota_exceeded' ? 'Brak miejsca w bazie' : e?.code === 'not_granted' || e?.code === 'forbidden' ? 'Brak uprawnień' : 'Błąd — spróbuj ponownie';
   }
   renderQueue();
 }
-
-async function addFiles(files) {
-  if (!S.db) return;
-  if (!S.assets) { S.queue = [...files].map(f => ({file:f, preview:'', state:'err', msg:'Brak uprawnień do zdjęć'})); renderQueue(); return; }
-  const owner = S.pid === 'razem' ? 'a' : S.pid;
-  const fresh = [...files].filter(f => f.type.startsWith('image/')).map(f => ({file:f, preview:URL.createObjectURL(f), state:'wait', msg:'W kolejce'}));
-  S.queue = [...S.queue.filter(q => q.state === 'wait' || q.busy), ...fresh];
+function pump() {
+  while (S.active < 2 && S.jobs.length) {
+    const job = S.jobs.shift(); S.active++;
+    job().finally(() => { S.active--; pump(); if (!S.active && !S.jobs.length) renderQueue(); });
+  }
+}
+function addFiles(files) {
+  if (!S.db || !S.canWrite) return flash('Brak uprawnień do zapisu.');
+  if (!S.assets || !S.canUpload) { flash('Do wgrywania zdjęć potrzebne jest prawo edycji.'); return; }
+  const owner = single();
+  const ok = [...files].filter(f => f.type.startsWith('image/') || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name));
+  const fresh = ok.map(f => ({file: f, preview: '', state: 'wait', msg: 'W kolejce'}));
+  for (const q of S.queue) if (q.state !== 'wait' && q.state !== 'busy' && !q.busy && q.preview) URL.revokeObjectURL(q.preview);
+  S.queue = [...S.queue.filter(q => q.state === 'wait' || q.state === 'busy' || q.busy), ...fresh];
+  if (ok.length < files.length) flash(`${files.length - ok.length} plików pominięto: to nie są zdjęcia.`);
   renderQueue();
-  let i = 0;
-  const worker = async () => { while (i < fresh.length) { const q = fresh[i++]; await processOne(q, owner); } };
-  await Promise.all([worker(), worker()]);
-  renderQueue();
+  for (const q of fresh) S.jobs.push(() => processOne(q, owner));
+  pump();
 }
 
-/* ---------- metka ---------- */
+/* ================= metka ================= */
 const LABEL_PROMPT = it => `Na zdjęciu jest metka ubrania (metka z marką, metka ze składem i symbolami prania albo metka cenowa). Ubranie to: "${it.name}" (${SLOTS[it.slot] || ''}, typ: ${it.type || 'nieznany'}, obecnie oceniona ciepłość ${it.warmth}/5).
 Odczytaj z metki to, co na niej widać. Nie zgaduj: jeśli czegoś nie widać, wpisz null.
 Odpowiedz wyłącznie JSON:
@@ -715,22 +1042,19 @@ Odpowiedz wyłącznie JSON:
  "code": kod produktu, numer artykułu, referencja albo EAN lub null,
  "warmth": 1-5 — ciepłość tej rzeczy z uwzględnieniem składu (wełna, kaszmir, alpaka, puch, polar grzeją; len, wiskoza i cienka bawełna nie) albo null, jeśli składu nie widać,
  "rain": true tylko gdy metka wskazuje na wodoodporność (membrana, Gore-Tex, powłoka DWR, guma), w przeciwnym razie null}`;
-
 const labelLine = L => [L?.brand, L?.size && 'rozm. ' + L.size, L?.materials].filter(Boolean).join(' · ');
 const searchQuery = d => [d.label?.brand, d.label?.model || d.name, d.label?.code].filter(Boolean).join(' ');
 
 async function attachLabel(id, file, onMsg) {
-  const it = S.items.find(i => i.id === id);
+  const it = S.byId.get(id);
   if (!it || !S.assets || !S.db) throw new Error('unavailable');
   onMsg?.('Zmniejszam…');
-  const blob = await compress(file, 1800, 0.88);
+  const src = await decode(file);
+  const blob = await toJpeg(src, 1800, 0.88); src.close?.();
   onMsg?.('Wysyłam…');
   const up = await S.assets.upload(blob);
   let L = null;
-  if (S.sample && S.imgLimits) {
-    onMsg?.('AI czyta metkę…');
-    try { L = await S.sample.json(LABEL_PROMPT(it), {images: blob, modelTier: 'default'}); } catch {}
-  }
+  if (S.imgLimits) { onMsg?.('AI czyta metkę…'); L = await sampleJson(LABEL_PROMPT(it), {images: blob, modelTier: 'default'}, onMsg); }
   const str = (v, n) => v == null || v === '' || v === 'null' ? null : String(v).slice(0, n);
   const read = {brand: str(L?.brand, 40), model: str(L?.model, 60), size: str(L?.size, 20), materials: str(L?.materials, 120), care: str(L?.care, 160), code: str(L?.code, 40)};
   const label = {...(it.label || {})};
@@ -744,51 +1068,177 @@ async function attachLabel(id, file, onMsg) {
   return {label, tagAssetId: up.id, warmth: upd.warmth, rain: upd.rain, readable: !!L && L.readable !== false && Object.values(read).some(Boolean), oldWarmth: it.warmth};
 }
 
-/* ---------- edycja ubrania ---------- */
-function openEdit(id) {
-  const it = S.items.find(i => i.id === id); if (!it) return;
-  const d = {...it, colors:[...(it.colors || [])], styles:[...(it.styles || [])], label:{...(it.label || {})}};
-  const lf = (k, lab, full) => `<label class="${full ? 'full' : ''}">${lab}<input type="text" id="l_${k}" value="${esc(d.label[k] || '')}"></label>`;
-  const seg = (key, n) => Array.from({length:n}, (_, k) => k + 1).map(v => `<button type="button" class="chip" data-k="${key}" data-v="${v}" aria-pressed="${Number(d[key]) === v}">${v}</button>`).join('');
+/* ================= arkusze (okna) ================= */
+const SH = {token: 0, closed: 0, onClose: null};
+function openSheet(html, handlers = {}) {
   const sheet = $('#sheet');
+  SH.token++;
+  const box = sheet.querySelector('.sheet>div');
+  const keep = handlers.keepScroll && box ? box.scrollTop : 0;
+  sheet.innerHTML = `<div class="sheet" data-backdrop="1"><div role="dialog" aria-modal="true">${html}</div></div>`;
+  if (keep) sheet.querySelector('.sheet>div').scrollTop = keep;
+  sheet.onclick = handlers.onClick || null;
+  sheet.oninput = handlers.onInput || null;
+  sheet.onchange = handlers.onChange || null;
+  SH.onClose = handlers.onClose || null;
+  return SH.token;
+}
+function closeSheet() {
+  const sheet = $('#sheet');
+  sheet.innerHTML = ''; sheet.onclick = sheet.oninput = sheet.onchange = null; SH.onClose = null; SH.token++; SH.closed++;
+}
+
+/* ---- wybór rzeczy do stroju ---- */
+function beginEdit(r) {
+  const st = r.st;
+  if (r.source === 'worn' || r.source === 'plan' || r.source === 'ai') {
+    resetSt(st);
+    for (const k of ORDER) if (r.pick[k]) st.pins[k] = r.pick[k].id;
+    st.accAdd = r.acc.map(a => a.id);
+    st.accDel = r.pool.filter(i => i.slot === 'acc' && !st.accAdd.includes(i.id)).map(i => i.id);
+  }
+  st.editing = true; st.ai = null; st.sig = null; st.idx = 0;
+}
+function openPicker(pid, slot) {
+  const r = (S.result || []).find(x => x.pid === pid); if (!r) return;
+  const pool = r.pool.filter(i => i.slot === slot);
+  const ctx = r.ctx;
+  const sorted = pool.map(it => ({it, s: itemScore(it, slot, ctx)})).sort((a, b) => b.s - a.s).map(x => x.it);
+  const cur = slot === 'acc' ? r.acc.map(a => a.id) : [r.pick[slot]?.id].filter(Boolean);
+  const off = S.items.filter(i => i.owner === pid && i.slot === slot && !avail(i, r.date)).length;
+  const draw = () => openSheet(`<h2>${SLOTS[slot]}: ${esc(pname(pid))}</h2>
+    <p class="muted" style="margin:6px 0 0;font-size:14px">${slot === 'acc' ? 'Zaznacz dodatki do stroju.' : 'Wybierz rzecz, a resztę stroju dopasuję do niej. Najlepiej pasujące są na początku.'}${off ? ` ${rzeczy(off)} w praniu, schowane albo do uzupełnienia nie jest pokazane.` : ''}</p>
+    <div class="acts">${slot !== 'acc' && cur.length ? `<button class="btn sm" data-premove="1">Usuń z zestawu</button>` : ''}${r.st.pins[slot] && r.st.pins[slot] !== NONE ? `<button class="btn sm" data-punpin="1">Dobierz automatycznie</button>` : ''}<button class="btn sm ink" data-pclose="1">Gotowe</button></div>
+    ${sorted.length ? `<div class="pgrid">${sorted.map(it => `<button data-pitem="${esc(it.id)}" aria-pressed="${cur.includes(it.id)}">${imgTag(it) || `<span class="sw" style="width:100%;aspect-ratio:3/4;border-radius:0;background:${esc(swatch((it.colors || [])[0]))}"></span>`}<span>${esc(it.name)}</span></button>`).join('')}</div>` : '<div class="note" style="margin-top:12px">Brak dostępnych rzeczy w tej kategorii.</div>'}`, {
+    keepScroll: true,
+    onClick: e => {
+      if (e.target.dataset.backdrop || e.target.closest('[data-pclose]')) { closeSheet(); render(); return; }
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.pitem) {
+        beginEdit(r);
+        const st = r.st, id = b.dataset.pitem;
+        if (slot === 'acc') {
+          if (cur.includes(id)) { cur.splice(cur.indexOf(id), 1); st.accAdd = st.accAdd.filter(x => x !== id); if (!st.accDel.includes(id)) st.accDel.push(id); }
+          else { cur.push(id); st.accDel = st.accDel.filter(x => x !== id); if (!st.accAdd.includes(id)) st.accAdd.push(id); }
+          draw(); render(); return;
+        }
+        st.pins[slot] = id;
+        if (slot === 'dress') { delete st.pins.top; delete st.pins.bottom; }
+        if (slot === 'top' || slot === 'bottom') delete st.pins.dress;
+        closeSheet(); render();
+      } else if (b.dataset.premove) {
+        beginEdit(r); r.st.pins[slot] = NONE;
+        if (slot === 'dress') { delete r.st.pins.top; delete r.st.pins.bottom; }
+        closeSheet(); render();
+      } else if (b.dataset.punpin) {
+        beginEdit(r); delete r.st.pins[slot]; closeSheet(); render();
+      }
+    }
+  });
+  draw();
+}
+
+/* ---- edycja ubrania ---- */
+function openEdit(id) {
+  const it = S.byId.get(id); if (!it) return;
+  const fields = x => JSON.stringify([(x.name || '').trim(), x.slot, (x.type || '').trim(), x.colors, Number(x.warmth) || 3, Number(x.formality) || 3, x.styles || [], !!x.rain, x.owner, Object.entries(x.label || {}).filter(([, v]) => v).sort(), x.laundryUntil || null, !!x.stored]);
+  const d = {...it, colors:[...(it.colors || [])], styles:[...(it.styles || [])], label:{...(it.label || {})}};
+  const initial = fields(d);
+  const sess = SH.closed;
+  const alive = () => SH.closed === sess && !!$('#sheet .sheet');
+  const lf = (k, lab, full) => `<label class="${full ? 'full' : ''}">${lab}<input type="text" id="l_${k}" value="${esc(d.label[k] || '')}"></label>`;
+  const seg = (key, n) => Array.from({length:n}, (_, k) => k + 1).map(v => `<button type="button" class="chip sm" data-k="${key}" data-v="${v}" aria-pressed="${Number(d[key]) === v}">${v}</button>`).join('');
+  const t = today();
+  const inLaundry = d.laundryUntil && d.laundryUntil >= t;
+  const wd = wearDates(id);
   const draw = () => {
-    sheet.innerHTML = `<div class="sheet" data-close="1"><div role="dialog" aria-label="Edycja ubrania">
-      <div style="display:flex;gap:14px;align-items:flex-start">${d.assetId ? `<img src="/_blob/${esc(d.assetId)}" alt="" style="width:96px;height:128px;object-fit:cover;border-radius:12px">` : ''}<div style="flex:1"><h2>Edytuj</h2><p class="muted" style="margin:4px 0 0;font-size:14px">${d.needsReview ? 'AI nie opisało tego zdjęcia, uzupełnij ręcznie.' : 'Popraw, jeśli AI się pomyliło.'}</p></div></div>
+    const ro = !S.canWrite;
+    const laundry = [[0,'Nie'],[1,'Dziś'],[2,'2 dni'],[3,'3 dni']].map(([n, l]) => {
+      const val = n === 0 ? null : addDays(t, n - 1);
+      const on = n === 0 ? !(d.laundryUntil && d.laundryUntil >= t) : d.laundryUntil === val;
+      return `<button type="button" class="chip sm" data-laundry="${n}" aria-pressed="${on}">${l}</button>`;
+    }).join('');
+    openSheet(`
+      <div style="display:flex;gap:14px;align-items:flex-start">${imgOf(d, true) ? `<img src="${esc(imgOf(d, true))}" alt="" style="width:96px;height:128px;object-fit:contain;border-radius:12px;background:var(--card)">` : ''}<div style="flex:1"><h2>Edytuj</h2><p class="muted" style="margin:4px 0 0;font-size:14px">${d.needsReview ? 'AI nie opisało tego zdjęcia. Uzupełnij ręcznie albo rozpoznaj ponownie.' : 'Popraw, jeśli AI się pomyliło.'}</p><p class="muted" style="margin:4px 0 0;font-size:14px">${wd.length ? `Założone ${wd.length}×, ostatnio ${ago(daysBetween(wd[0], t))}.` : 'Jeszcze nie założone.'}</p>
+      ${S.sample && S.imgLimits && !S.aiOff && d.assetId && !ro ? `<button type="button" class="btn sm" id="eRetag" style="margin-top:6px">Rozpoznaj ponownie przez AI</button>` : ''}</div></div>
+      <div class="status" id="eRetagStatus">${esc(d.retagMsg || '')}</div>
       <div class="f"><label for="eName">Nazwa</label><input type="text" id="eName" value="${esc(d.name)}"></div>
       <div class="f"><label for="eSlot">Rodzaj</label><select id="eSlot">${Object.entries(SLOTS).map(([k, n]) => `<option value="${k}" ${d.slot === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-      <div class="f"><label for="eType">Typ (np. sweter, jeansy, kozaki)</label><input type="text" id="eType" value="${esc(d.type)}"></div>
-      <div class="f"><span class="lab">Kolory</span><div class="seg colors">${Object.keys(COLORS).map(c => `<button type="button" class="chip" data-color="${esc(c)}" aria-pressed="${d.colors.includes(c)}"><i class="sw" style="background:${COLORS[c][0]}"></i>${esc(c)}</button>`).join('')}</div></div>
+      <div class="f"><label for="eType">Typ (np. sweter, jeansy, kozaki, szalik, parasol)</label><input type="text" id="eType" value="${esc(d.type)}"></div>
+      <div class="f"><span class="lab">Kolory (do 3)</span><div class="seg colors">${Object.keys(COLORS).map(c => `<button type="button" class="chip sm" data-color="${esc(c)}" aria-pressed="${d.colors.includes(c)}"><i class="sw" style="background:${COLORS[c][0]}"></i>${esc(c)}</button>`).join('')}</div></div>
       <div class="f"><span class="lab">Jak bardzo grzeje (1 letnie, 5 zimowe)</span><div class="seg">${seg('warmth', 5)}</div></div>
       <div class="f"><span class="lab">Elegancja (1 sportowe, 5 wieczorowe)</span><div class="seg">${seg('formality', 5)}</div></div>
-      <div class="f"><span class="lab">Pasuje do stylu</span><div class="seg">${STYLES.map(([k, n]) => `<button type="button" class="chip" data-st="${k}" aria-pressed="${d.styles.includes(k)}">${n}</button>`).join('')}</div></div>
+      <div class="f"><span class="lab">Pasuje do stylu</span><div class="seg">${STYLES.map(([k, n]) => `<button type="button" class="chip sm" data-st="${k}" aria-pressed="${d.styles.includes(k)}">${n}</button>`).join('')}</div></div>
       <div class="f"><label><input type="checkbox" id="eRain" ${d.rain ? 'checked' : ''}> Dobre na deszcz</label></div>
+      <div class="f"><span class="lab">W praniu (nie proponuję w tym czasie)</span><div class="seg">${laundry}</div></div>
+      <div class="f"><label><input type="checkbox" id="eStored" ${d.stored ? 'checked' : ''}> Schowane (poza sezonem, nie proponuję)</label></div>
       <div class="f"><span class="lab">Metka</span>
-        <div class="tagbox">${d.tagAssetId ? `<img class="tagimg" src="/_blob/${esc(d.tagAssetId)}" alt="Zdjęcie metki">` : ''}<label class="btn" for="eTagPick">${d.tagAssetId ? 'Zmień zdjęcie metki' : 'Dodaj zdjęcie metki'}</label><input type="file" accept="image/*" id="eTagPick" class="hidden-input"></div>
+        <div class="tagbox">${d.tagAssetId ? `<img class="tagimg" src="/_blob/${esc(d.tagAssetId)}" alt="Zdjęcie metki">` : ''}${S.canUpload && !ro ? `<label class="btn sm" for="eTagPick">${d.tagAssetId ? 'Zmień zdjęcie metki' : 'Dodaj zdjęcie metki'}</label><input type="file" accept="image/*,.heic,.heif" id="eTagPick" class="hidden-input">` : ''}</div>
         <div class="status" id="eTagStatus">${esc(d.tagMsg || 'Najlepiej metka ze składem (zwykle w bocznym szwie). AI odczyta markę, rozmiar, skład i pranie.')}</div>
         <div class="lgrid">${lf('brand', 'Marka')}${lf('size', 'Rozmiar')}${lf('model', 'Model')}${lf('code', 'Kod produktu')}${lf('materials', 'Skład', 1)}${lf('care', 'Pranie', 1)}</div>
-        <div class="acts"><a class="btn" id="eSearch" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(searchQuery(d))}">Szukaj w Google</a><a class="btn" id="eShop" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(searchQuery(d))}">Szukaj w sklepach</a></div>
+        <div class="acts"><a class="btn sm" id="eSearch" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(searchQuery(d))}">Szukaj w Google</a><a class="btn sm" id="eShop" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(searchQuery(d))}">Szukaj w sklepach</a></div>
       </div>
       <div class="f"><label for="eOwner">Czyje</label><select id="eOwner"><option value="a" ${d.owner === 'a' ? 'selected' : ''}>${esc(pname('a'))}</option><option value="b" ${d.owner === 'b' ? 'selected' : ''}>${esc(pname('b'))}</option></select></div>
-      <div class="acts"><button type="button" class="btn pri" id="eSave">Zapisz</button><button type="button" class="btn" data-close="1">Anuluj</button><button type="button" class="btn" id="eDel" style="margin-left:auto;color:var(--tag)">${d.confirmDel ? 'Na pewno usunąć?' : 'Usuń'}</button></div>
-      <div class="status" id="eStatus"></div></div></div>`;
+      <div class="acts"><button type="button" class="btn pri" id="eSave" ${ro ? 'disabled' : ''}>Zapisz</button><button type="button" class="btn" id="eCancel">Anuluj</button>${ro ? '' : `<button type="button" class="btn" id="eDel" style="margin-left:auto;color:var(--tag)">${d.confirmDel ? 'Na pewno usunąć?' : 'Usuń'}</button>`}</div>
+      <div class="status" id="eStatus"></div>
+      ${d.askClose ? `<div class="unsaved">Masz niezapisane zmiany. <button type="button" class="btn pri" id="eSave2">Zapisz</button><button type="button" class="btn" id="eDiscard">Odrzuć</button></div>` : ''}`, {keepScroll: true, onClick, onInput, onChange});
+    if (d.askClose) { const u = $('#sheet .unsaved'); u?.scrollIntoView({block:'nearest'}); }
   };
   const grab = () => {
-    d.name = $('#eName').value; d.slot = $('#eSlot').value; d.type = $('#eType').value; d.rain = $('#eRain').checked; d.owner = $('#eOwner').value;
+    if (!$('#eName')) return;
+    d.name = $('#eName').value; d.slot = $('#eSlot').value; d.type = $('#eType').value; d.rain = $('#eRain').checked; d.owner = $('#eOwner').value; d.stored = $('#eStored').checked;
     for (const k of ['brand','size','model','code','materials','care']) { const v = $('#l_' + k).value.trim(); d.label[k] = v ? v.slice(0, k === 'care' || k === 'materials' ? 160 : 60) : null; }
   };
-  draw();
-  sheet.oninput = e => {
+  const tryClose = () => { grab(); if (fields(d) !== initial && S.canWrite) { d.askClose = true; draw(); } else closeSheet(); };
+  const save = async () => {
+    grab();
+    if (!d.name.trim()) { $('#eStatus').textContent = 'Wpisz nazwę.'; return; }
+    try {
+      await S.db.doc('items/' + id).update({name:d.name.trim().slice(0, 60), slot:d.slot, type:d.type.slice(0, 30), colors:d.colors.length ? d.colors : ['szary'], warmth:d.warmth, formality:d.formality, styles:d.styles, rain:!!d.rain, owner:d.owner, label:d.label, laundryUntil:d.laundryUntil || null, stored:!!d.stored, needsReview:false});
+      closeSheet();
+    } catch { $('#eStatus').textContent = 'Nie udało się zapisać. Sprawdź połączenie i uprawnienia.'; }
+  };
+  async function onClick(e) {
+    if (e.target.dataset.backdrop) return tryClose();
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'eCancel') return tryClose();
+    if (b.id === 'eDiscard') return closeSheet();
+    if (b.id === 'eSave' || b.id === 'eSave2') return save();
+    if (b.dataset.color) { grab(); const c = b.dataset.color; d.colors = d.colors.includes(c) ? d.colors.filter(x => x !== c) : [...d.colors, c].slice(-3); draw(); }
+    else if (b.dataset.st) { grab(); const s = b.dataset.st; d.styles = d.styles.includes(s) ? d.styles.filter(x => x !== s) : [...d.styles, s]; draw(); }
+    else if (b.dataset.k) { grab(); d[b.dataset.k] = Number(b.dataset.v); draw(); }
+    else if (b.dataset.laundry) { grab(); const n = Number(b.dataset.laundry); d.laundryUntil = n ? addDays(today(), n - 1) : null; draw(); }
+    else if (b.id === 'eRetag') {
+      grab();
+      b.disabled = true; $('#eRetagStatus').textContent = 'AI rozpoznaje…';
+      let tags = null;
+      try { tags = await aiTag(await fetchBlob(d.assetId), m => { if (alive()) $('#eRetagStatus').textContent = m; }); } catch {}
+      if (!alive()) return;
+      if (tags) { Object.assign(d, {name: tags.name, slot: tags.slot, type: tags.type, colors: tags.colors, pattern: tags.pattern, warmth: tags.warmth, formality: tags.formality, styles: tags.styles, rain: tags.rain}); d.retagMsg = 'Rozpoznane. Sprawdź i kliknij Zapisz.'; }
+      else d.retagMsg = 'AI nie odpowiedziało. Spróbuj później albo uzupełnij ręcznie.';
+      draw();
+    } else if (b.id === 'eDel') {
+      grab();
+      if (!d.confirmDel) { d.confirmDel = true; draw(); return; }
+      try {
+        await S.db.doc('items/' + id).delete();
+        for (const a of [d.assetId, d.thumbId, d.tagAssetId]) if (a && S.assets) S.assets.delete(a).catch(() => {});
+        closeSheet();
+      } catch { $('#eStatus').textContent = 'Nie udało się usunąć.'; }
+    }
+  }
+  function onInput(e) {
     if (!e.target.id?.startsWith('l_') && e.target.id !== 'eName') return;
     grab();
     const q = encodeURIComponent(searchQuery(d));
     $('#eSearch').href = 'https://www.google.com/search?q=' + q;
     $('#eShop').href = 'https://www.google.com/search?tbm=shop&q=' + q;
-  };
-  sheet.onchange = async e => {
+  }
+  async function onChange(e) {
     if (e.target.id !== 'eTagPick') return;
     const f = e.target.files?.[0]; if (!f) return;
     grab();
-    const st = m => { const el = $('#eTagStatus'); if (el) el.textContent = m; };
+    const st = m => { if (alive()) { const el = $('#eTagStatus'); if (el) el.textContent = m; } };
     try {
       const r = await attachLabel(id, f, st);
       for (const [k, v] of Object.entries(r.label)) if (v && !d.label[k]) d.label[k] = v;
@@ -797,60 +1247,71 @@ function openEdit(id) {
       if (r.rain) d.rain = true;
       d.tagMsg = !r.readable ? 'Zdjęcie zapisane, ale AI nie odczytało metki. Zrób ostrzejsze zdjęcie z bliska albo wpisz dane ręcznie.'
         : 'Odczytano metkę.' + (r.warmth && r.warmth !== r.oldWarmth ? ` Ciepło zmienione na ${r.warmth}/5 na podstawie składu.` : '');
-    } catch { d.tagMsg = 'Nie udało się dodać metki. Sprawdź połączenie i uprawnienia.'; }
-    draw();
-  };
-  sheet.onclick = async e => {
-    const t = e.target.closest('button,[data-close]');
-    if (!t) return;
-    if (t.dataset.close && (t === e.target || t.tagName === 'BUTTON')) { if (t.classList.contains('sheet') && e.target !== t) return; sheet.innerHTML = ''; sheet.onclick = sheet.onchange = sheet.oninput = null; return; }
-    if (t.dataset.color) { grab(); const c = t.dataset.color; d.colors = d.colors.includes(c) ? d.colors.filter(x => x !== c) : [...d.colors, c].slice(-3); draw(); }
-    else if (t.dataset.st) { grab(); const s = t.dataset.st; d.styles = d.styles.includes(s) ? d.styles.filter(x => x !== s) : [...d.styles, s]; draw(); }
-    else if (t.dataset.k) { grab(); d[t.dataset.k] = Number(t.dataset.v); draw(); }
-    else if (t.id === 'eSave') {
-      grab();
-      try {
-        await S.db.doc('items/' + id).update({name:d.name.slice(0, 60), slot:d.slot, type:d.type.slice(0, 30), colors:d.colors, warmth:d.warmth, formality:d.formality, styles:d.styles, rain:d.rain, owner:d.owner, label:d.label, needsReview:false});
-        sheet.innerHTML = ''; sheet.onclick = sheet.onchange = sheet.oninput = null;
-      } catch { $('#eStatus').textContent = 'Nie udało się zapisać. Sprawdź połączenie i uprawnienia.'; }
-    } else if (t.id === 'eDel') {
-      grab();
-      if (!d.confirmDel) { d.confirmDel = true; draw(); return; }
-      try {
-        await S.db.doc('items/' + id).delete();
-        if (d.assetId && S.assets) S.assets.delete(d.assetId).catch(() => {});
-        if (d.tagAssetId && S.assets) S.assets.delete(d.tagAssetId).catch(() => {});
-        sheet.innerHTML = ''; sheet.onclick = sheet.onchange = sheet.oninput = null;
-      } catch { $('#eStatus').textContent = 'Nie udało się usunąć.'; }
-    }
-  };
+    } catch (err) { d.tagMsg = err?.code === 'format' ? 'Nie mogę odczytać tego formatu zdjęcia. Zapisz je jako JPG.' : 'Nie udało się dodać metki. Sprawdź połączenie i uprawnienia.'; }
+    if (alive()) draw();
+  }
+  SH.tryClose = tryClose;
+  draw();
+  SH.onClose = tryClose;
 }
 
-/* ---------- ankieta ---------- */
+/* ================= Ankieta ================= */
+function draftFor(pid) {
+  if (!S.drafts[pid]) { const p = person(pid); S.drafts[pid] = {...p, cold:[...(p.cold || [])], styles:[...(p.styles || [])], fav:[...(p.fav || [])], avoid:[...(p.avoid || [])], dirty:false}; }
+  return S.drafts[pid];
+}
 function renderSurvey() {
-  const pid = S.pid === 'razem' ? 'a' : S.pid;
-  const p = person(pid);
+  const pid = single();
+  const dr = draftFor(pid);
   $('#qTitle').textContent = `Ankieta: ${pname(pid)}`;
-  const val = q => p[q.id] ?? PDEF[q.id];
-  const html = [`<div class="q"><h3><label for="qName">Imię</label></h3><div class="f" style="margin:0"><input type="text" id="qName" value="${esc(p.name)}"></div></div>`];
+  const html = [`<div class="q"><h3><label for="qName">Imię</label></h3><div class="f" style="margin:0"><input type="text" id="qName" value="${esc(dr.name)}" maxlength="30"></div></div>`];
   for (const q of Q) {
-    const v = val(q);
+    const v = dr[q.id] ?? PDEF[q.id];
     let body = '';
     if (q.type === 'one') body = q.opts.map(([ov, l]) => `<button type="button" class="chip" data-q="${q.id}" data-v='${esc(JSON.stringify(ov))}' aria-pressed="${v === ov}">${l}</button>`).join('');
     else if (q.type === 'many') body = q.opts.map(([ov, l]) => `<button type="button" class="chip" data-q="${q.id}" data-v='${esc(JSON.stringify(ov))}' data-multi="1" aria-pressed="${(v || []).includes(ov)}">${l}</button>`).join('');
-    else if (q.type === 'colors') body = Object.keys(COLORS).filter(c => c !== 'wielokolorowy').map(c => `<button type="button" class="chip" data-q="${q.id}" data-v='${esc(JSON.stringify(c))}' data-multi="1" aria-pressed="${(v || []).includes(c)}"><i class="sw" style="background:${COLORS[c][0]}"></i>${esc(c)}</button>`).join('');
+    else if (q.type === 'colors') body = Object.keys(COLORS).filter(c => c !== 'wielokolorowy').map(c => `<button type="button" class="chip sm" data-q="${q.id}" data-v='${esc(JSON.stringify(c))}' data-multi="1" aria-pressed="${(v || []).includes(c)}"><i class="sw" style="background:${COLORS[c][0]}"></i>${esc(c)}</button>`).join('');
     else if (q.type === 'num') body = `<label style="display:flex;gap:12px;align-items:center;width:100%"><input type="range" min="${q.min}" max="${q.max}" value="${esc(v)}" data-num="${q.id}" style="flex:1;accent-color:var(--tag)"><b style="min-width:52px">${esc(v)}°C</b></label>`;
     html.push(`<div class="q"><h3>${q.t}</h3><div class="seg${q.type === 'colors' ? ' colors' : ''}">${body}</div></div>`);
   }
-  html.push(`<div class="acts" style="padding-block:6px 24px"><button class="btn pri" id="qSave">Zapisz ankietę</button><span class="status" id="qStatus"></span></div>`);
+  html.push(`<div class="acts" style="padding-block:6px 24px"><button class="btn pri" id="qSave" ${S.canWrite ? '' : 'disabled'}>Zapisz ankietę</button>${dr.dirty ? '<button type="button" class="btn" id="qReset">Odrzuć zmiany</button>' : ''}<span class="status" id="qStatus">${dr.dirty ? 'Masz niezapisane zmiany.' : ''}</span></div>`);
   $('#qform').innerHTML = html.join('');
-  S.surveyDirty = false;
-  S.draft = {...p, cold:[...(p.cold || [])], styles:[...(p.styles || [])], fav:[...(p.fav || [])], avoid:[...(p.avoid || [])]};
 }
 
-/* ---------- zakupy ---------- */
+/* ================= Historia ================= */
+function renderHistory() {
+  const pid = single();
+  const t = today();
+  $('#histTitle').textContent = `Historia: ${pname(pid)}`;
+  const mine = S.items.filter(i => i.owner === pid);
+  const wornDocs = Object.values(S.worn).filter(w => w.pid === pid && w.date <= t).sort((a, b) => b.date.localeCompare(a.date));
+  const planDocs = Object.values(S.plan).filter(w => w.pid === pid && w.date >= t && !S.worn[pid + '_' + w.date]).sort((a, b) => a.date.localeCompare(b.date));
+  const monthStart = t.slice(0, 8) + '01';
+  const counts = mine.map(i => ({it: i, n: wearDates(i.id).length})).sort((a, b) => b.n - a.n);
+  const top = counts.filter(x => x.n > 0).slice(0, 5);
+  const max = top[0]?.n || 1;
+  const forgotten = mine.filter(i => !i.stored && !i.needsReview && i.createdAt && daysBetween(i.createdAt.slice(0, 10), t) >= 30).filter(i => { const d = wearDates(i.id)[0]; return !d || daysBetween(d, t) >= 90; });
+  $('#stats').innerHTML = `<div class="stats">
+      <div class="stat"><b>${mine.length}</b><span>${plural(mine.length, 'rzecz', 'rzeczy', 'rzeczy')} w szafie</span></div>
+      <div class="stat"><b>${wornDocs.filter(w => w.date >= monthStart).length}</b><span>strojów zapisanych w tym miesiącu</span></div>
+      <div class="stat"><b>${mine.filter(i => i.laundryUntil && i.laundryUntil >= t).length}</b><span>w praniu</span></div>
+      <div class="stat"><b>${mine.filter(i => i.stored).length}</b><span>schowanych</span></div>
+    </div>
+    <h3 style="font-size:16px;margin-top:18px">Najczęściej noszone</h3>
+    ${top.length ? top.map(x => `<div class="brow">${imgTag(x.it) || '<span></span>'}<div><div style="font-size:14px">${esc(x.it.name)}</div><div class="bb" style="width:${Math.round(100 * x.n / max)}%"></div></div><b>${x.n}×</b></div>`).join('') : '<p class="muted" style="margin:4px 0">Zapisuj stroje przyciskiem „Zakładam to”, a pojawią się tu statystyki.</p>'}
+    <h3 style="font-size:16px;margin-top:18px">Dawno nienoszone</h3>
+    ${forgotten.length ? `<p class="muted" style="margin:4px 0">Nie zakładane od ponad 3 miesięcy. Może do oddania albo sprzedaży?</p><div class="thumbs">${forgotten.slice(0, 24).map(i => `<button class="item" data-edit="${esc(i.id)}" style="width:64px" title="${esc(i.name)}"><div class="ph">${imgTag(i)}</div></button>`).join('')}</div>` : '<p class="muted" style="margin:4px 0">Brak. Tu pojawią się rzeczy, których nikt nie założył od 3 miesięcy (liczę od miesiąca po dodaniu).</p>'}`;
+  const myFavs = S.favs.filter(f => f.pid === pid).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+  const row = (title, sub, ids, acts) => { const f = fromIds(ids); return `<div class="hrow"><div class="dt">${title}<small>${sub}</small></div><div class="thumbs">${f.its.map(i => imgTag(i)).join('') || '<span class="muted">rzeczy usunięte</span>'}</div><div class="acts">${acts}</div></div>`; };
+  $('#favs').innerHTML = myFavs.length ? myFavs.map(f => row(esc(f.name || 'Zestaw'), rzeczy((f.items || []).length), f.items, `<button class="btn sm ink" data-reuse="${esc(JSON.stringify(f.items))}">Załóż dziś</button><button class="btn sm" data-delfav="${esc(f.id)}">Usuń</button>`)).join('') : '<p class="muted" style="margin:4px 0">Zapisuj zestawy gwiazdką „★ Do ulubionych” na ekranie Dziś.</p>';
+  const cal = [];
+  for (const p of planDocs) cal.push(row(dayName(p.date), shortDate(p.date) + ' · zaplanowany', p.items, `<button class="btn sm" data-gotodate="${p.date}">Otwórz</button><button class="btn sm" data-delplan="${esc(pid + '_' + p.date)}">Usuń plan</button>`));
+  for (const w of wornDocs.slice(0, S.histMore ? 400 : 30)) cal.push(row(shortDate(w.date), ago(daysBetween(w.date, t)) + ' · ' + esc(styleName(w.style)), w.items, `<button class="btn sm" data-wrate="${esc(pid + '_' + w.date)}" data-v="1" aria-pressed="${w.rating === 1}" aria-label="Podobało się">👍</button><button class="btn sm" data-wrate="${esc(pid + '_' + w.date)}" data-v="-1" aria-pressed="${w.rating === -1}" aria-label="Nie podobało się">👎</button><button class="btn sm ink" data-reuse="${esc(JSON.stringify(w.items))}">Załóż dziś</button>`));
+  $('#calendar').innerHTML = (cal.join('') || '<p class="muted" style="margin:4px 0">Tu pojawią się zapisane i zaplanowane stroje.</p>') + (wornDocs.length > 30 && !S.histMore ? '<button class="btn sm" data-act="histMore" style="margin-top:8px">Pokaż więcej</button>' : '');
+}
+
+/* ================= Zakupy ================= */
 const CLIMATE = [0, 0.8, 3.9, 8.6, 13.5, 16.8, 19, 18.6, 14.6, 9.6, 4.8, 1.3]; // Szczecin, średnia dobowa °C
-// [slot, nazwa, ciepło, elegancja, style, na deszcz, kolory, tylko gdy ktoś nosi sukienki/spódnice]
 const CATALOG = [
   ['top','Koszulka basic',1,1.5,['casual','sportowy'],0,['biały','czarny','szary','granatowy']],
   ['top','Koszula oxford',2,3.5,['biuro','randka','casual'],0,['biały','błękitny']],
@@ -886,14 +1347,16 @@ const SIL = {
   bottom:'M11 4h18l3 32h-7l-5-22-5 22H8z',
   dress:'M15 4h10l-1 8 8 24H8l8-24z',
   shoes:'M3 24c0-4 2-9 5-9l3 4 6 2 13 4c4 1 7 3 7 6v3H3z',
-  acc:'M10 18a10 10 0 0 1 20 0v4H10z'
+  acc:'M10 18a10 10 0 0 1 20 0v4H10z',
+  czapka:'M8 28a12 12 0 0 1 24 0v5H8z',
+  szalik:'M12 5h16v7H12zM14 12h7v18l-3.5 5-3.5-5z',
+  rekawiczki:'M12 35V19a4 4 0 0 1 8 0v-7a3 3 0 0 1 6 0v12l4-4 3 3-7 9v3z',
+  parasol:'M4 21a16 16 0 0 1 32 0zM19 21h2v11a4 4 0 0 1-8 0h2a2 2 0 0 0 4 0z'
 };
-const silhouette = (slot, color) => {
-  const fill = (COLORS[color] || ['#bbb'])[0];
-  const grad = fill.startsWith('conic') ? '#999' : fill;
-  return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${SIL[slot] || SIL.top}" fill="${grad}" stroke="var(--line)" stroke-width="1"/></svg>`;
+const silhouette = (shape, color) => {
+  const fill = swatch(color);
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="${SIL[shape] || SIL.top}" fill="${fill.startsWith('conic') ? '#999' : fill}" stroke="var(--line)" stroke-width="1"/></svg>`;
 };
-
 function shopScenarios(p, mode) {
   const now = new Date().getMonth();
   const months = mode === 'rok' ? [...Array(12).keys()] : [0, 1, 2].map(k => (now + k) % 12);
@@ -912,11 +1375,12 @@ const fakeWeather = (T, rain) => ({tmin:T-2, tmax:T+2, feelMin:T, feelMax:T, slo
 
 async function analyzeShop(pid, mode, onProgress) {
   const p = person(pid);
-  const mine = S.items.filter(i => i.owner === pid);
+  const mine = S.items.filter(i => i.owner === pid && !i.needsReview);
   const wearsDress = mine.some(i => i.slot === 'dress' || /spódn|spodnic|sukien/i.test((i.type || '') + ' ' + (i.name || '')));
-  const sc = shopScenarios(p, mode).map(x => {
-    const ctx = {...makeCtx(pid, fakeWeather(x.T, x.rain), '2000-01-01', x.style), analysis:true};
-    const ranked = rankAll(mine, ctx, null, 4);
+  const scen = shopScenarios(p, mode);
+  const sc = scen.map(x => {
+    const ctx = {...makeCtx(pid, fakeWeather(x.T, x.rain), '2000-01-01', x.style, 'dzien'), analysis: true};
+    const ranked = rankAll(mine, ctx, 4);
     return {...x, ctx, ranked, base: enumerate(ranked, ctx, null, 1)};
   });
   const totalW = sc.reduce((a, x) => a + x.w, 0);
@@ -926,8 +1390,7 @@ async function analyzeShop(pid, mode, onProgress) {
     for (const c of colors) {
       if ((p.avoid || []).includes(c)) continue;
       const dup = mine.some(i => i.slot === slot && (i.colors || [])[0] === c && Math.abs((Number(i.warmth) || 3) - warmth) <= 1 && Math.abs((Number(i.formality) || 3) - formality) <= 1);
-      if (dup) continue;
-      cands.push({id:'cand', owner:pid, slot, name, type:name, colors:[c], warmth, formality, styles, rain:!!rain});
+      if (!dup) cands.push({id:'cand', owner:pid, slot, name, type:name, colors:[c], warmth, formality, styles, rain:!!rain});
     }
   }
   const results = [];
@@ -935,8 +1398,7 @@ async function analyzeShop(pid, mode, onProgress) {
     const cand = cands[k];
     let gain = 0; const byT = new Map(), bySt = new Map(), pairs = new Map(); let rainG = 0, fixes = 0;
     for (const x of sc) {
-      const e = {it:cand, s:itemScore(cand, cand.slot, x.ctx)};
-      const withC = enumerate(x.ranked, x.ctx, {slot:cand.slot, e}, 1);
+      const withC = enumerate(x.ranked, x.ctx, {[cand.slot]: {it: cand, s: itemScore(cand, cand.slot, x.ctx)}}, 1);
       if (!withC) continue;
       const g = withC.s - x.base.s;
       if (g <= 0.05) continue;
@@ -950,7 +1412,7 @@ async function analyzeShop(pid, mode, onProgress) {
     }
     const similar = mine.some(i => i.slot === cand.slot && Math.abs((Number(i.warmth) || 3) - cand.warmth) <= 1 && Math.abs((Number(i.formality) || 3) - cand.formality) <= 1);
     if (gain > 0) results.push({cand, gain: gain * (similar ? 0.45 : 1) / totalW, byT, bySt, rainShare: rainG / gain, fixes: fixes / totalW, pairs});
-    if (k % 6 === 5) { onProgress?.(k + 1, cands.length); await new Promise(r => setTimeout(r)); }
+    if (k % 6 === 5) { onProgress?.(k + 1, cands.length); await sleep(0); }
   }
   results.sort((a, b) => b.gain - a.gain);
   const perSlot = {}, top = [];
@@ -960,248 +1422,398 @@ async function analyzeShop(pid, mode, onProgress) {
     top.push(r);
     if (top.length >= 6) break;
   }
-  return {top, mineCount: mine.length};
+  // Dodatki: czego brakuje na typową pogodę w tym okresie
+  const cold = p.cold || [], th = Number(p.thermal || 0);
+  const has = k => mine.some(i => i.slot === 'acc' && accKind(i) === k);
+  const tot = scen.reduce((a, x) => a + x.w, 0);
+  const share = f => scen.filter(x => f(x.T + th)).reduce((a, x) => a + x.w, 0) / tot;
+  const neutrals = ['czarny','szary','granatowy','camel','bordowy','butelkowa zieleń'].filter(c => !(p.avoid || []).includes(c));
+  const outerCol = mine.filter(i => i.slot === 'outer').map(i => (i.colors || [])[0]);
+  const accColor = (p.fav || []).find(c => neutrals.includes(c)) || neutrals.find(c => outerCol.includes(c)) || neutrals[0] || 'szary';
+  const acc = [];
+  const kinds = [['czapka','Czapka', t => t < 4 || (cold.includes('glowa') && t < 9)], ['szalik','Szalik', t => t < 6 || (cold.includes('szyja') && t < 12)], ['rekawiczki','Rękawiczki', t => t < 2 || (cold.includes('dlonie') && t < 7)]];
+  for (const [k, name, f] of kinds) {
+    if (has(k)) continue;
+    const sh = share(f);
+    if (sh > 0.08) acc.push({kind: k, name, color: accColor, why: `Przyda się w około ${Math.round(sh*100)}% dni w tym okresie${(k === 'rekawiczki' && cold.includes('dlonie')) || (k === 'szalik' && cold.includes('szyja')) || (k === 'czapka' && cold.includes('glowa')) ? ', a w ankiecie zaznaczono, że tu marzniesz' : ''}.`});
+  }
+  if (p.rainPref !== 'kaptur' && !has('parasol')) acc.push({kind: 'parasol', name: 'Parasol', color: 'czarny', why: 'W Szczecinie pada mniej więcej co trzeci dzień, a w ankiecie wybrano parasol zamiast kaptura.'});
+  return {top, acc, mineCount: mine.length};
 }
-
 function recReasons(r) {
   const out = [];
   if (r.fixes > 0.15) out.push(`Uzupełnia brak: w szafie nie ma ${r.cand.slot === 'outer' ? (r.cand.rain ? 'okrycia na deszcz' : 'okrycia na takie temperatury') : r.cand.slot === 'shoes' ? 'butów na taką pogodę' : r.cand.slot === 'mid' ? 'ciepłej warstwy' : 'rzeczy tego rodzaju'}.`);
   const tBest = [...r.byT.entries()].sort((a, b) => b[1] - a[1])[0];
   if (tBest) out.push(`Najbardziej przyda się przy około ${fmtT(tBest[0])}° odczuwalnej${r.rainShare > 0.5 ? ' i w deszczowe dni' : ''}.`);
   const tot = [...r.bySt.values()].reduce((a, b) => a + b, 0);
-  const sts = [...r.bySt.entries()].filter(([, v]) => v / tot > 0.25).map(([k]) => (STYLES.find(s => s[0] === k) || [0, k])[1]);
+  const sts = [...r.bySt.entries()].filter(([, v]) => v / tot > 0.25).map(([k]) => styleName(k));
   if (sts.length) out.push(`Lepsze zestawy w stylu: ${sts.join(', ')}.`);
   return out;
 }
-
 function pairsHTML(ids) {
-  const its = ids.map(id => S.items.find(i => i.id === id)).filter(i => i && i.assetId).slice(0, 5);
-  if (!its.length) return '';
-  return `<div class="pairs">Pasuje do: ${its.map(i => `<img src="/_blob/${esc(i.assetId)}" alt="${esc(i.name)}" title="${esc(i.name)}">`).join('')}</div>`;
+  const its = ids.map(id => S.byId.get(id)).filter(i => i && i.assetId).slice(0, 5);
+  return its.length ? `<div class="pairs">Pasuje do: ${its.map(i => imgTag(i)).join('')}</div>` : '';
 }
-
+const onWish = (pid, name, color) => S.wish.some(w => w.pid === pid && !w.done && w.name === name && (w.color || null) === (color || null));
+function wishBtn(idx, pid, name, color) {
+  return onWish(pid, name, color) ? '<span class="badge" style="margin-top:10px">na liście zakupów</span>' : `<button class="btn sm" data-wish="${idx}" style="margin-top:10px" ${S.canWrite ? '' : 'disabled'}>+ Na listę zakupów</button>`;
+}
+function renderWishlist() {
+  const pid = single();
+  const mine = S.wish.filter(w => w.pid === pid).sort((a, b) => (a.done - b.done) || (b.at || '').localeCompare(a.at || ''));
+  $('#wishlist').innerHTML = (mine.length ? mine.map(w => `<div class="wish${w.done ? ' done' : ''}"><input type="checkbox" data-wdone="${esc(w.id)}" ${w.done ? 'checked' : ''} aria-label="Kupione" ${S.canWrite ? '' : 'disabled'}><div><span class="wn">${w.color ? `<i class="sw" style="background:${esc(swatch(w.color))}"></i>` : ''}${esc(w.name)}${w.color ? ', ' + esc(w.color) : ''}</span>${w.why ? `<small>${esc(w.why)}</small>` : ''}</div><button class="btn sm" data-wdel="${esc(w.id)}" aria-label="Usuń z listy" ${S.canWrite ? '' : 'disabled'}>Usuń</button></div>`).join('') : '<p class="muted" style="margin:4px 0">Lista jest pusta. Dodawaj propozycje przyciskiem „+ Na listę zakupów” albo wpisz coś poniżej.</p>')
+    + (mine.some(w => w.done) ? '<button class="btn sm" data-act="wclear" style="margin-top:8px">Usuń kupione</button>' : '');
+}
 let shopRun = 0;
 async function renderShop() {
-  const pid = S.pid === 'razem' ? 'a' : S.pid;
-  S.shopMode = S.shopMode || 'sezon';
+  const pid = single();
   $('#shopTitle').textContent = `Co dokupić: ${pname(pid)}`;
-  $('#shopMode').innerHTML = [['sezon','Najbliższe 3 miesiące'],['rok','Cały rok']].map(([k, n]) => `<button class="chip" data-shop="${k}" aria-pressed="${S.shopMode === k}">${n}</button>`).join('');
-  $('#shopAi').hidden = !S.sample;
+  $('#shopMode').innerHTML = [['sezon','Najbliższe 3 miesiące'],['rok','Cały rok']].map(([k, n]) => `<button class="chip sm" data-shop="${k}" aria-pressed="${S.shopMode === k}">${n}</button>`).join('');
+  $('#shopAi').hidden = !S.sample || S.aiOff;
+  renderWishlist();
   if (!S.loaded) { $('#recs').innerHTML = '<div class="note">Wczytuję szafę…</div>'; return; }
   const mine = S.items.filter(i => i.owner === pid);
-  const key = pid + S.shopMode + JSON.stringify(person(pid)) + mine.map(i => [i.id, i.slot, i.warmth, i.formality, (i.colors || []).join(), (i.styles || []).join(), i.rain].join(':')).join();
-  if (S.shopCache?.key === key) return drawShop(S.shopCache.res);
+  const key = pid + S.shopMode + JSON.stringify(person(pid)) + mine.map(i => [i.id, i.slot, i.warmth, i.formality, (i.colors || []).join(), (i.styles || []).join(), i.rain, i.needsReview, i.type].join(':')).join();
+  if (S.shopCache?.key === key) return drawShop(S.shopCache.res, pid);
   const run = ++shopRun;
-  $('#recs').innerHTML = '';
+  $('#recs').innerHTML = ''; $('#accRecs').innerHTML = '';
   $('#shopStatus').textContent = 'Liczę zestawy…';
   const res = await analyzeShop(pid, S.shopMode, (k, n) => { if (run === shopRun) $('#shopStatus').textContent = `Sprawdzam kandydatów: ${k} z ${n}…`; });
   if (run !== shopRun) return;
   S.shopCache = {key, res};
-  drawShop(res);
+  drawShop(res, pid);
 }
-function drawShop(res) {
+function drawShop(res, pid) {
+  S.recList = [];
   $('#shopStatus').textContent = res.mineCount < 6 ? 'W szafie jest mało rzeczy, więc na razie podpowiadam podstawy. Im więcej ubrań wgrasz, tym trafniejsze sugestie.' : '';
-  if (!res.top.length) { $('#recs').innerHTML = '<div class="note" style="grid-column:1/-1">Twoja szafa jest świetnie skompletowana: żadna typowa rzecz nie poprawiłaby zestawów. Spróbuj zapytać AI o coś mniej oczywistego.</div>'; return; }
-  const max = res.top[0].gain;
-  $('#recs').innerHTML = res.top.map(r => {
-    const pid = [...r.pairs.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
-    const lvl = r.gain / max;
-    return `<article class="rec"><div class="sil">${silhouette(r.cand.slot, r.cand.colors[0])}</div><div>
-      <h3>${esc(r.cand.name)}</h3><div class="col"><i class="sw" style="background:${esc(COLORS[r.cand.colors[0]][0])}"></i>kolor: ${esc(r.cand.colors[0])}</div>
-      <div class="bar" title="Przydatność"><i style="width:${Math.round(20 + 80*lvl)}%"></i></div>
-      <ul>${recReasons(r).map(t => `<li>${esc(t)}</li>`).join('')}</ul>${pairsHTML(pid)}</div></article>`;
+  if (!res.top.length) $('#recs').innerHTML = '<div class="note" style="grid-column:1/-1">Szafa jest świetnie skompletowana: żadna typowa rzecz nie poprawiłaby zestawów. Spróbuj zapytać AI o coś mniej oczywistego.</div>';
+  else {
+    const max = res.top[0].gain;
+    $('#recs').innerHTML = res.top.map(r => {
+      const idx = S.recList.push({pid, name: r.cand.name, color: r.cand.colors[0], slot: r.cand.slot, why: recReasons(r)[0] || ''}) - 1;
+      const ids = [...r.pairs.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+      return `<article class="rec"><div class="sil">${silhouette(r.cand.slot, r.cand.colors[0])}</div><div>
+        <h3>${esc(r.cand.name)}</h3><div class="col"><i class="sw" style="background:${esc(swatch(r.cand.colors[0]))}"></i>kolor: ${esc(r.cand.colors[0])}</div>
+        <div class="bar" title="Przydatność"><i style="width:${Math.round(20 + 80*r.gain/max)}%"></i></div>
+        <ul>${recReasons(r).map(t => `<li>${esc(t)}</li>`).join('')}</ul>${pairsHTML(ids)}${wishBtn(idx, pid, r.cand.name, r.cand.colors[0])}</div></article>`;
+    }).join('');
+  }
+  $('#accTitle').hidden = !res.acc.length;
+  $('#accRecs').innerHTML = res.acc.map(a => {
+    const idx = S.recList.push({pid, name: a.name, color: a.color, slot: 'acc', why: a.why}) - 1;
+    return `<article class="rec"><div class="sil">${silhouette(a.kind, a.color)}</div><div><h3>${esc(a.name)}</h3><div class="col"><i class="sw" style="background:${esc(swatch(a.color))}"></i>kolor: ${esc(a.color)}</div><p style="margin:8px 0 0;font-size:14px">${esc(a.why)}</p>${wishBtn(idx, pid, a.name, a.color)}</div></article>`;
   }).join('');
 }
-
 async function shopAI() {
-  const pid = S.pid === 'razem' ? 'a' : S.pid, p = person(pid);
-  const mine = S.items.filter(i => i.owner === pid);
-  const lines = mine.slice(0, 150).map(i => `${i.id} | ${SLOTS[i.slot]} | ${i.name} | kolory: ${(i.colors || []).join(', ')} | ciepło ${i.warmth}/5 | elegancja ${i.formality}/5 | style: ${(i.styles || []).join(', ')}${i.label?.brand ? ' | marka: ' + i.label.brand : ''}${i.label?.materials ? ' | skład: ' + i.label.materials : ''}${i.wearCount ? ' | założone ' + i.wearCount + ' razy' : ''}`).join('\n') || '(szafa pusta)';
+  const pid = single(), p = person(pid);
+  const mine = S.items.filter(i => i.owner === pid && !i.needsReview);
+  const lines = mine.slice(0, 150).map(i => `${i.id} | ${SLOTS[i.slot]} | ${i.name} | kolory: ${(i.colors || []).join(', ')} | ciepło ${i.warmth}/5 | elegancja ${i.formality}/5 | style: ${(i.styles || []).join(', ')}${i.label?.brand ? ' | marka: ' + i.label.brand : ''}${i.label?.materials ? ' | skład: ' + i.label.materials : ''} | założone ${wearDates(i.id).length}×`).join('\n') || '(szafa pusta)';
   const local = (S.shopCache?.res.top || []).map(r => `${r.cand.name} (${r.cand.colors[0]})`).join('; ');
-  const prompt = `Jesteś doświadczonym stylistą i doradcą zakupowym. Mieszkam w Szczecinie (chłodne, wilgotne zimy, łagodne lata). Na podstawie mojej szafy zaproponuj 4 rzeczy do kupienia, które najbardziej ją uzupełnią: dadzą najwięcej nowych, dobrych zestawów z tym, co już mam, i wypełnią luki (pogoda, okazje, kolory).
+  const wish = S.wish.filter(w => w.pid === pid && !w.done).map(w => w.name + (w.color ? ' (' + w.color + ')' : '')).join('; ');
+  const prompt = `Jesteś doświadczonym stylistą i doradcą zakupowym. Mieszkam w Szczecinie (chłodne, wilgotne zimy, łagodne lata). Na podstawie mojej szafy zaproponuj 4 rzeczy do kupienia, które najbardziej ją uzupełnią: dadzą najwięcej nowych, dobrych zestawów z tym, co już mam, i wypełnią luki (pogoda, okazje, kolory, dodatki).
 Preferencje: ${p.thermal < 0 ? 'zmarzluch' : p.thermal > 0 ? 'szybko mi ciepło' : 'normalnie odczuwam temperaturę'}; ulubione style: ${(p.styles || []).join(', ')}; ulubione kolory: ${(p.fav || []).join(', ') || 'brak'}; nie lubię: ${(p.avoid || []).join(', ') || 'brak'}; odwaga w kolorach ${p.bold}/2.
-Prosty algorytm aplikacji podpowiedział już: ${local || 'brak'}. Możesz się z nim zgodzić albo zaproponować coś lepszego, ale nie powtarzaj rzeczy, które już mam.
+Prosty algorytm aplikacji podpowiedział już: ${local || 'brak'}. Na liście zakupów mam już: ${wish || 'nic'}. Nie powtarzaj rzeczy, które już mam albo mam na liście.
 Moja szafa (id | rodzaj | nazwa | ...):
 ${lines}
 Odpowiedz wyłącznie JSON: {"recs": [{"name": "nazwa rzeczy po polsku", "slot": jedno z ${JSON.stringify(Object.keys(SLOTS))}, "color": kolor z listy ${JSON.stringify(Object.keys(COLORS))}, "why": "1-2 zdania dlaczego", "pairs": ["id rzeczy z mojej szafy, z którymi to zestawisz", "maks. 4"]}]}`;
   const btn = $('#shopAi'); btn.disabled = true; $('#shopAiStatus').textContent = 'AI analizuje szafę…';
-  try {
-    const out = await S.sample.json(prompt, {modelTier: 'default', cache: false});
-    const recs = (Array.isArray(out?.recs) ? out.recs : []).slice(0, 5);
-    if (!recs.length) throw {code: 'empty'};
+  const out = await sampleJson(prompt, {modelTier: 'default', cache: false}, m => { $('#shopAiStatus').textContent = m; });
+  const recs = (Array.isArray(out?.recs) ? out.recs : []).slice(0, 5);
+  if (!recs.length) $('#shopAiStatus').textContent = S.aiOff ? 'AI jest wyłączone dla tej strony.' : 'AI nie odpowiedziało. Spróbuj ponownie za chwilę.';
+  else {
     $('#aiRecs').innerHTML = recs.map(r => {
       const slot = SLOTS[r.slot] ? r.slot : 'top', col = COLORS[r.color] ? r.color : null;
+      const name = String(r.name || '').slice(0, 80), why = String(r.why || '').slice(0, 400);
+      const idx = S.recList.push({pid, name, color: col, slot, why}) - 1;
       const ids = (Array.isArray(r.pairs) ? r.pairs : []).map(String).filter(id => mine.some(i => i.id === id));
-      return `<article class="rec ai"><div class="sil">${silhouette(slot, col)}</div><div><h3>${esc(String(r.name || '').slice(0, 80))}</h3>${col ? `<div class="col"><i class="sw" style="background:${esc(COLORS[col][0])}"></i>kolor: ${esc(col)}</div>` : ''}<p style="margin:8px 0 0;font-size:14px">${esc(String(r.why || '').slice(0, 400))}</p>${pairsHTML(ids)}</div></article>`;
+      return `<article class="rec ai"><div class="sil">${silhouette(slot === 'acc' ? 'acc' : slot, col)}</div><div><h3>${esc(name)}</h3>${col ? `<div class="col"><i class="sw" style="background:${esc(swatch(col))}"></i>kolor: ${esc(col)}</div>` : ''}<p style="margin:8px 0 0;font-size:14px">${esc(why)}</p>${pairsHTML(ids)}${wishBtn(idx, pid, name, col)}</div></article>`;
     }).join('');
     $('#shopAiStatus').textContent = 'Propozycje AI:';
-  } catch (e) {
-    $('#shopAiStatus').textContent = e?.code === 'not_granted' ? 'AI jest wyłączone dla tej strony.' : e?.code === 'rate_limited' ? 'Limit użycia Claude, spróbuj za chwilę.' : 'AI nie odpowiedziało. Spróbuj ponownie.';
   }
   btn.disabled = false;
 }
 
-/* ---------- widoki i zdarzenia ---------- */
-function setView(v) {
-  S.view = v;
-  for (const s of ['dzis','szafa','zakupy','ankieta']) $('#v-' + s).hidden = s !== v;
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
-  renderAll();
-  window.scrollTo(0, 0);
-}
-function renderAll() {
-  renderPeople();
-  if (S.view === 'dzis') { renderStyles(); compute(); renderToday(); }
-  if (S.view === 'szafa') { renderWardrobe(); renderQueue(); }
-  if (S.view === 'ankieta') renderSurvey();
-  if (S.view === 'zakupy') renderShop();
-}
-
-document.addEventListener('click', e => {
-  const b = e.target.closest('button,[data-goto]');
-  if (!b) return;
-  if (b.dataset.view) setView(b.dataset.view);
-  else if (b.dataset.goto) setView(b.dataset.goto);
-  else if (b.dataset.pid) {
-    S.pid = b.dataset.pid; LS.set('pid', S.pid); $('#aiRecs').innerHTML = ''; $('#shopAiStatus').textContent = ''; S.filter = 'all'; S.shown = new Map(); S.reroll = 0; renderAll();
-  }
-  else if (b.dataset.style) { S.style = b.dataset.style; LS.set('style', S.style); refresh(true); renderStyles(); }
-  else if (b.dataset.date) { S.date = b.dataset.date; refresh(true); }
-  else if (b.dataset.shop) { S.shopMode = b.dataset.shop; $('#aiRecs').innerHTML = ''; $('#shopAiStatus').textContent = ''; renderShop(); }
-  else if (b.dataset.filter) { S.filter = b.dataset.filter; renderWardrobe(); }
-  else if (b.dataset.edit) openEdit(b.dataset.edit);
-  else if (b.dataset.swap) {
-    const i = S.result.pids.indexOf(b.dataset.for), slot = b.dataset.swap;
-    const r = S.result.res[i], c = S.result.chosen[i];
-    const list = r.ranked[slot].map(x => x.it);
-    const k = list.findIndex(x => x.id === c.pick[slot]?.id);
-    c.pick[slot] = list[(k + 1) % list.length];
-    c.ci = colorInfo(Object.values(c.pick).filter(Boolean), person(b.dataset.for));
-    S.result.ai = null;
-    renderToday();
-  }
-  else if (b.dataset.q) {
-    const q = b.dataset.q, v = JSON.parse(b.dataset.v);
-    S.surveyDirty = true;
-    if (b.dataset.multi) { const a = S.draft[q] || []; S.draft[q] = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; b.setAttribute('aria-pressed', S.draft[q].includes(v)); }
-    else { S.draft[q] = v; b.parentElement.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); }
-  }
-});
-
-$('#shopAi').onclick = shopAI;
-$('#again').onclick = () => { markShown(); S.reroll++; compute(); renderToday(); };
-
-$('#wear').onclick = async () => {
-  if (!S.result || !S.db) return;
-  const btn = $('#wear'); btn.disabled = true;
-  try {
-    for (let i = 0; i < S.result.pids.length; i++) {
-      const pid = S.result.pids[i], c = S.result.chosen[i];
-      if (!c) continue;
-      const its = [...Object.values(c.pick).filter(Boolean)];
-      const acc = accessories(S.result.res[i].ctx).picks;
-      for (const it of [...its, ...acc]) {
-        if (it.lastWorn === S.date) continue;
-        await S.db.doc('items/' + it.id).update({lastWorn: S.date, wearCount: (Number(it.wearCount) || 0) + 1});
-      }
-      await S.db.doc(`worn/${pid}_${S.date}`).set({pid, date: S.date, style: S.style, items: [...its, ...acc].map(x => x.id), at: new Date().toISOString()});
-    }
-    $('#dzisStatus').textContent = 'Zapisane. Te rzeczy przez kilka dni nie będą proponowane ponownie.';
-  } catch { $('#dzisStatus').textContent = 'Nie udało się zapisać. Spróbuj jeszcze raz.'; }
-  btn.disabled = false;
-};
-
-$('#ai').onclick = async () => {
-  if (!S.sample || !S.result || S.pid === 'razem') return;
-  const pid = S.pid, r = S.result.res[0];
-  const mine = S.items.filter(i => i.owner === pid);
-  if (!mine.length) return;
+/* ================= stylista AI ================= */
+async function askStylist() {
+  const r = (S.result || [])[0]; if (!r || S.pid === 'razem') return;
+  const pool = r.pool; if (!pool.length) return;
   const ctx = r.ctx, p = ctx.p;
-  const lines = mine.slice(0, 150).map(i => `${i.id} | ${SLOTS[i.slot]} | ${i.name} | kolory: ${(i.colors || []).join(', ')} | ciepło ${i.warmth}/5 | elegancja ${i.formality}/5 | style: ${(i.styles || []).join(', ')}${i.rain ? ' | na deszcz' : ''}${i.label?.materials ? ' | skład: ' + i.label.materials : ''}${i.lastWorn ? ' | noszone ' + daysBetween(i.lastWorn, S.date) + ' dni temu' : ''}`).join('\n');
-  const prompt = `Jesteś osobistym stylistą. Dobierz jeden kompletny strój na dzień ${S.date} w Szczecinie z rzeczy z listy (używaj wyłącznie podanych id).
+  const lines = pool.slice(0, 160).map(i => { const lw = lastWornBefore(i.id, S.date); return `${i.id} | ${SLOTS[i.slot]} | ${i.name} | kolory: ${(i.colors || []).join(', ')} | ciepło ${i.warmth}/5 | elegancja ${i.formality}/5 | style: ${(i.styles || []).join(', ')}${i.rain ? ' | na deszcz' : ''}${i.label?.materials ? ' | skład: ' + i.label.materials : ''}${lw ? ' | noszone ' + ago(daysBetween(lw, S.date)) : ''}`; }).join('\n');
+  const prompt = `Jesteś osobistym stylistą. Dobierz jeden kompletny strój na dzień ${S.date} (${({rano:'na rano', popo:'na popołudnie', wieczor:'na wieczór'})[S.when] || 'na cały dzień'}) w Szczecinie z rzeczy z listy (używaj wyłącznie podanych id).
 Pogoda: ${ctx.w.text}, od ${ctx.w.tmin} do ${ctx.w.tmax}°C, odczuwalnie ${ctx.T.toFixed(1)}°C, szansa deszczu ${ctx.w.rainProb ?? '?'}%, wiatr do ${Math.round((ctx.w.windMax || 0)*3.6)} km/h.
-Osoba: ${p.thermal < 0 ? 'zmarzluch' : p.thermal > 0 ? 'szybko jej ciepło' : 'normalnie odczuwa temperaturę'}; osobista odczuwalna ok. ${ctx.Tp.toFixed(0)}°C; marzną: ${(p.cold || []).join(', ') || 'nic szczególnego'}; ${p.layers ? 'lubi warstwy' : 'woli mniej warstw'}; na deszcz woli: ${p.rainPref}; ulubione kolory: ${(p.fav || []).join(', ') || 'brak'}; unika: ${(p.avoid || []).join(', ') || 'brak'}; odwaga w kolorach ${p.bold}/2.
-Styl dnia: ${(STYLES.find(s => s[0] === S.style) || STYLES[0])[1]}.
-Nie proponuj rzeczy noszonych w ostatnich ${p.repeat} dniach, jeśli jest alternatywa. Strój: góra i dół albo sukienka, buty, a do tego warstwa, okrycie i dodatki, jeśli pogoda tego wymaga.
+Osoba: ${p.thermal < 0 ? 'zmarzluch' : p.thermal > 0 ? 'szybko się grzeje' : 'normalnie odczuwa temperaturę'}; osobista odczuwalna ok. ${ctx.Tp.toFixed(0)}°C; marzną: ${(p.cold || []).join(', ') || 'nic szczególnego'}; ${p.layers ? 'lubi warstwy' : 'woli mniej warstw'}; na deszcz woli: ${p.rainPref}; ulubione kolory: ${(p.fav || []).join(', ') || 'brak'}; unika: ${(p.avoid || []).join(', ') || 'brak'}; odwaga w kolorach ${p.bold}/2.
+Styl dnia: ${styleName(S.style)}.
+Nie proponuj rzeczy noszonych w ostatnich ${p.repeat} dniach, jeśli jest alternatywa. Strój: góra i dół albo sukienka, buty, a do tego warstwa, okrycie i dodatki (czapka, szalik, rękawiczki, parasol), jeśli pogoda tego wymaga.
 Rzeczy:
 ${lines}
 Odpowiedz wyłącznie JSON: {"ids": ["id", ...], "why": "2-3 zdania po polsku, dlaczego ten zestaw i jak go nosić"}`;
-  const btn = $('#ai'); btn.disabled = true; $('#dzisStatus').textContent = 'Stylista AI myśli…';
+  const st = $('#dzisStatus');
+  st.textContent = 'Stylista AI myśli…';
+  $$act('ai').forEach(b => b.disabled = true);
+  const out = await sampleJson(prompt, {modelTier: 'default', cache: false}, m => { st.textContent = m; });
+  const ids = (Array.isArray(out?.ids) ? out.ids.map(String) : []).filter(id => pool.some(i => i.id === id));
+  if (!ids.length) { st.textContent = S.aiOff ? 'AI jest wyłączone dla tej strony.' : 'Stylista AI nie odpowiedział. Spróbuj ponownie za chwilę.'; render(); return; }
+  const f = fromIds(ids);
+  const keep = [...ORDER.map(k => f.pick[k]).filter(Boolean), ...f.acc].map(i => i.id);
+  r.st.ai = {ids: keep, why: String(out.why || '').slice(0, 600)};
+  r.st.editing = true;
+  st.textContent = '';
+  render();
+}
+const $$act = a => [...document.querySelectorAll(`[data-act="${a}"]`)];
+
+/* ================= zapis strojów, oceny, ulubione ================= */
+const outfitIds = r => [...ORDER.map(k => r.pick[k]).filter(Boolean), ...r.acc].map(i => i.id);
+async function wearOrPlan() {
+  const res = S.result; if (!res || !S.db) return;
+  const future = S.date > today();
+  const st = $('#dzisStatus');
   try {
-    const out = await S.sample.json(prompt, {modelTier: 'default', cache: false});
-    const ids = new Set(Array.isArray(out?.ids) ? out.ids.map(String) : []);
-    const picked = mine.filter(i => ids.has(i.id));
-    if (!picked.length) throw {code: 'empty'};
-    const pick = Object.fromEntries(ORDER.map(k => [k, picked.find(i => i.slot === k) || null]));
-    const c = S.result.chosen[0];
-    c.pick = pick; c.ci = colorInfo(picked, p);
-    S.result.ai = String(out.why || '').slice(0, 600);
-    $('#dzisStatus').textContent = '';
-    renderToday();
-  } catch (e) {
-    $('#dzisStatus').textContent = e?.code === 'not_granted' ? 'AI jest wyłączone dla tej strony.' : e?.code === 'rate_limited' ? 'Limit użycia Claude, spróbuj za chwilę.' : 'Stylista AI nie odpowiedział. Spróbuj ponownie.';
+    for (const r of res) {
+      if (!r.mineCount) continue;
+      const ids = outfitIds(r);
+      if (!ids.length) continue;
+      const body = {pid: r.pid, date: S.date, style: S.style, items: ids, at: new Date().toISOString()};
+      if (future) await S.db.doc(`plan/${r.pid}_${S.date}`).set(body);
+      else { await S.db.doc(`worn/${r.pid}_${S.date}`).set(body); if (S.plan[r.pid + '_' + S.date]) S.db.doc(`plan/${r.pid}_${S.date}`).delete().catch(() => {}); }
+      r.st.editing = false; resetSt(r.st);
+    }
+    st.textContent = future ? `Zaplanowane na ${dayName(S.date)}. Zobaczysz ten strój tego dnia.` : 'Zapisane. Te rzeczy przez kilka dni nie będą proponowane ponownie.';
+  } catch { st.textContent = 'Nie udało się zapisać. Spróbuj jeszcze raz.'; }
+}
+async function rate(v) {
+  const res = S.result; if (!res || !S.db) return;
+  const key = res.map(r => r.pid).join('+') + '|' + S.date + '|' + res.map(r => sigOf(r.pick)).join('/');
+  try {
+    for (const r of res) {
+      const ids = outfitIds(r); if (!ids.length) continue;
+      await S.db.collection('feedback').doc().set({pid: r.pid, items: ids, rating: v, date: S.date, at: new Date().toISOString()});
+      if (r.source === 'worn') S.db.doc(`worn/${r.pid}_${S.date}`).update({rating: v}).catch(() => {});
+    }
+    S.rated[key] = v;
+    $('#dzisStatus').textContent = v > 0 ? 'Dzięki! Będę częściej proponować takie zestawy.' : 'Zapamiętane. Takie zestawy będą pojawiać się rzadziej.';
+    if (v < 0) for (const r of res) if (r.source !== 'worn' && r.source !== 'plan') { r.st.idx++; r.st.sig = null; r.st.ai = null; if (S.pid === 'razem') { const rs = stOf('razem', S.date); rs.idx++; rs.sig = null; } }
+    render();
+  } catch { $('#dzisStatus').textContent = 'Nie udało się zapisać oceny.'; }
+}
+async function addFav() {
+  const res = S.result; if (!res || !S.db) return;
+  try {
+    for (const r of res) {
+      const ids = outfitIds(r); if (!ids.length) continue;
+      await S.db.collection('favorites').doc().set({pid: r.pid, items: ids, style: S.style, name: `${styleName(S.style)}, ${shortDate(S.date)}`, at: new Date().toISOString()});
+    }
+    $('#dzisStatus').textContent = 'Dodane do ulubionych. Znajdziesz je w zakładce Historia.';
+  } catch { $('#dzisStatus').textContent = 'Nie udało się zapisać.'; }
+}
+function reuse(ids, pid) {
+  const t = today();
+  S.date = t; S.mode = 'day';
+  if (S.pid === 'razem') S.pid = pid;
+  const st = stOf(pid, t);
+  resetSt(st);
+  const f = fromIds(ids);
+  for (const k of ORDER) if (f.pick[k]) st.pins[k] = f.pick[k].id;
+  for (const k of ['mid','outer']) if (!f.pick[k]) st.pins[k] = NONE;
+  st.accAdd = f.acc.map(a => a.id);
+  st.editing = true;
+  setView('dzis');
+  $('#dzisStatus').textContent = 'Wczytany zestaw. Rzeczy w praniu lub schowane zastąpiłem innymi.';
+}
+
+/* ================= widoki i zdarzenia ================= */
+function flash(msg) { const el = S.view === 'dzis' ? $('#dzisStatus') : S.view === 'szafa' ? $('#wardNote') : null; if (el) el.textContent = msg; else alertBanner(msg); }
+function alertBanner(msg) { if (!msg) return; $('#bannerText').textContent = msg; $('#banner').hidden = false; }
+function setView(v) {
+  S.view = v;
+  for (const s of ['dzis','szafa','historia','zakupy','ankieta']) $('#v-' + s).hidden = s !== v;
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.view === v ? 'page' : 'false'));
+  render();
+  window.scrollTo(0, 0);
+}
+function render() {
+  renderPeople();
+  if (S.view === 'dzis') renderToday();
+  if (S.view === 'szafa') { renderWardrobe(); renderQueue(); }
+  if (S.view === 'historia') renderHistory();
+  if (S.view === 'ankieta') renderSurvey();
+  if (S.view === 'zakupy') renderShop();
+}
+let rt = 0;
+const schedule = () => { clearTimeout(rt); rt = setTimeout(render, 40); };
+
+function resetAllSt() { for (const st of Object.values(S.out)) { st.idx = 0; st.sig = null; } }
+
+document.addEventListener('click', async e => {
+  if (e.target.closest('#sheet')) return;
+  const row = e.target.closest('[data-gotoday]');
+  if (row) { S.date = row.dataset.date; S.mode = 'day'; render(); window.scrollTo(0, 0); return; }
+  const b = e.target.closest('button,[data-goto]');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.view) setView(d.view);
+  else if (d.goto) setView(d.goto);
+  else if (d.gofilter) { S.filter = d.gofilter; setView('szafa'); }
+  else if (d.gotodate) { S.date = d.gotodate; S.mode = 'day'; setView('dzis'); }
+  else if (d.pid) { S.pid = d.pid; LS.set('pid', S.pid); $('#aiRecs').innerHTML = ''; $('#shopAiStatus').textContent = ''; S.filter = 'all'; $('#dzisStatus').textContent = ''; render(); }
+  else if (d.style) { S.style = d.style; LS.set('style', S.style); resetAllSt(); $('#dzisStatus').textContent = ''; render(); }
+  else if (d.when) { S.when = d.when; LS.set('when', S.when); resetAllSt(); render(); }
+  else if (d.mode) { S.mode = d.mode; render(); }
+  else if (d.date) { S.date = d.date; $('#dzisStatus').textContent = ''; render(); }
+  else if (d.shop) { S.shopMode = d.shop; $('#aiRecs').innerHTML = ''; $('#shopAiStatus').textContent = ''; renderShop(); }
+  else if (d.filter) { S.filter = d.filter; renderWardrobe(); }
+  else if (d.sort) { S.sort = d.sort; renderWardrobe(); }
+  else if (d.edit) openEdit(d.edit);
+  else if (d.pickslot) openPicker(d.for, d.pickslot);
+  else if (d.swap) {
+    const r = (S.result || []).find(x => x.pid === d.for); if (!r) return;
+    const list = r.ranked[d.swap].map(x => x.it);
+    const k = list.findIndex(x => x.id === r.pick[d.swap]?.id);
+    beginEdit(r);
+    r.st.pins[d.swap] = list[(k + 1) % list.length].id;
+    if (d.swap === 'top' || d.swap === 'bottom') delete r.st.pins.dress;
+    render();
   }
-  btn.disabled = false;
-};
+  else if (d.q) {
+    const dr = draftFor(single()), v = JSON.parse(d.v);
+    dr.dirty = true;
+    if (d.multi) { const a = dr[d.q] || []; dr[d.q] = a.includes(v) ? a.filter(x => x !== v) : [...a, v]; b.setAttribute('aria-pressed', dr[d.q].includes(v)); }
+    else { dr[d.q] = v; b.parentElement.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); }
+    $('#qStatus').textContent = 'Masz niezapisane zmiany.';
+  }
+  else if (b.id === 'qSave') {
+    e.preventDefault();
+    const pid = single(), dr = draftFor(pid);
+    dr.name = ($('#qName').value || '').trim().slice(0, 30) || DEFAULT_PEOPLE[pid].name;
+    const body = Object.fromEntries(['name', ...Q.map(q => q.id)].map(k => [k, dr[k] ?? PDEF[k]]));
+    if (!S.db) { $('#qStatus').textContent = 'Brak połączenia z bazą.'; return; }
+    try { await S.db.doc('people/' + pid).set(body); delete S.drafts[pid]; S.shopCache = null; $('#qStatus').textContent = 'Zapisane ✓'; } catch { $('#qStatus').textContent = 'Nie udało się zapisać.'; }
+  }
+  else if (b.id === 'qReset') { delete S.drafts[single()]; renderSurvey(); }
+  else if (b.id === 'savePlan') {
+    if (!S.weekPlan?.length) return;
+    b.disabled = true;
+    try { for (const p of S.weekPlan) await S.db.doc(`plan/${p.pid}_${p.date}`).set({...p, style: S.style, at: new Date().toISOString()}); $('#weekStatus').textContent = 'Plan zapisany. Każdy dzień możesz jeszcze zmienić.'; }
+    catch { $('#weekStatus').textContent = 'Nie udało się zapisać planu.'; }
+  }
+  else if (d.reuse) reuse(JSON.parse(d.reuse), single());
+  else if (d.delfav) { try { await S.db.doc('favorites/' + d.delfav).delete(); } catch {} }
+  else if (d.delplan) { try { await S.db.doc('plan/' + d.delplan).delete(); } catch {} }
+  else if (d.wrate) { try { const w = S.worn[d.wrate]; const v = Number(d.v); await S.db.doc('worn/' + d.wrate).update({rating: v}); await S.db.collection('feedback').doc().set({pid: w.pid, items: w.items, rating: v, date: w.date, at: new Date().toISOString()}); } catch {} }
+  else if (d.wish != null) {
+    const w = S.recList[Number(d.wish)]; if (!w || !S.db) return;
+    try { await S.db.collection('wishlist').doc().set({pid: w.pid, name: w.name, color: w.color || null, slot: w.slot || null, why: w.why || null, done: false, at: new Date().toISOString()}); } catch {}
+  }
+  else if (d.wdel) { try { await S.db.doc('wishlist/' + d.wdel).delete(); } catch {} }
+  else if (d.act) {
+    const a = d.act;
+    if (a === 'again') {
+      for (const r of S.result || []) if (r.source !== 'worn' && r.source !== 'plan') { r.st.idx++; r.st.sig = null; r.st.ai = null; }
+      if (S.pid === 'razem') { const rs = stOf('razem', S.date); rs.idx++; rs.sig = null; }
+      $('#dzisStatus').textContent = ''; render();
+    }
+    else if (a === 'wear') { if (S.canWrite) { b.disabled = true; await wearOrPlan(); } }
+    else if (a === 'change') { for (const r of S.result || []) { resetSt(r.st); r.st.editing = true; } $('#dzisStatus').textContent = 'Nowa propozycja. Zapisz ją, żeby zastąpić poprzedni strój.'; render(); }
+    else if (a === 'unpin') { for (const r of S.result || []) resetSt(r.st); render(); }
+    else if (a === 'ai') askStylist();
+    else if (a === 'rate') rate(Number(d.v));
+    else if (a === 'fav') addFav();
+    else if (a === 'histMore') { S.histMore = true; renderHistory(); }
+    else if (a === 'wclear') { for (const w of S.wish.filter(x => x.pid === single() && x.done)) S.db.doc('wishlist/' + w.id).delete().catch(() => {}); }
+    else if (a === 'perms') { try { const pm = await window.claude.use('permissions'); await pm?.manage(); } catch { alertBanner('Otwórz menu uprawnień tej strony (ikona strony na claude.ai) i włącz dostęp do Claude.'); } }
+    else if (a === 'retagAll') retagAll(b);
+    else if (a === 'thumbs') makeThumbs(b);
+    else if (a === 'unstoreAll') { for (const i of S.items.filter(x => x.owner === single() && x.stored)) S.db.doc('items/' + i.id).update({stored: false}).catch(() => {}); }
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#sheet .sheet')) { if (SH.onClose) SH.onClose(); else closeSheet(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset?.gotoday) { e.preventDefault(); e.target.click(); }
+});
+document.addEventListener('change', async e => {
+  if (e.target.dataset?.wdone) { try { await S.db.doc('wishlist/' + e.target.dataset.wdone).update({done: e.target.checked}); } catch {} }
+});
 
-$('#pick').onchange = e => { const f = e.target.files; if (f?.length) addFiles(f); e.target.value = ''; };
+async function retagAll(btn) {
+  const list = S.items.filter(i => i.owner === single() && i.needsReview && i.assetId);
+  btn.disabled = true;
+  let ok = 0;
+  for (let k = 0; k < list.length; k++) {
+    if (S.aiOff) break;
+    btn.textContent = `Rozpoznaję ${k + 1} z ${list.length}…`;
+    try { const tags = await aiTag(await fetchBlob(list[k].assetId)); if (tags) { await S.db.doc('items/' + list[k].id).update({...tags, needsReview: false}); ok++; } } catch {}
+  }
+  alertBanner(`Rozpoznano ${ok} z ${list.length}.`); setTimeout(() => { $('#banner').hidden = !S.bannerFixed; if (S.bannerFixed) $('#bannerText').textContent = S.bannerFixed; }, 5000);
+}
+async function makeThumbs(btn) {
+  const list = S.items.filter(i => i.assetId && !i.thumbId);
+  btn.disabled = true;
+  for (let k = 0; k < list.length; k++) {
+    btn.textContent = `Tworzę miniatury ${k + 1} z ${list.length}…`;
+    try {
+      const src = await decode(await fetchBlob(list[k].assetId));
+      const th = await toJpeg(src, 360, 0.75); src.close?.();
+      const up = await S.assets.upload(th);
+      await S.db.doc('items/' + list[k].id).update({thumbId: up.id});
+    } catch {}
+  }
+}
 
-document.addEventListener('submit', e => {
+document.addEventListener('submit', async e => {
   e.preventDefault();
   if (e.target.id === 'mform') {
-    LS.set('manual_' + S.date, {t: $('#mTemp').value === '' ? 10 : Number($('#mTemp').value), rain: $('#mRain').checked});
-    refresh(true);
+    const v = $('#mTemp').value.trim();
+    if (v === '' || isNaN(Number(v))) { $('#mMsg').textContent = 'Wpisz temperaturę.'; return; }
+    if (!S.db || !S.canWrite) { $('#mMsg').textContent = 'Brak uprawnień do zapisu.'; return; }
+    try { await S.db.doc('manual/' + S.date).set({t: Math.max(-30, Math.min(45, Number(v))), rain: $('#mRain').checked, at: new Date().toISOString()}); } catch { $('#mMsg').textContent = 'Nie udało się zapisać.'; }
+  } else if (e.target.id === 'wishForm') {
+    const v = $('#wishText').value.trim();
+    if (!v || !S.db) return;
+    try { await S.db.collection('wishlist').doc().set({pid: single(), name: v.slice(0, 80), color: null, slot: null, why: null, done: false, at: new Date().toISOString()}); $('#wishText').value = ''; } catch {}
   }
 });
 document.addEventListener('input', e => {
-  if (e.target.closest?.('#qform')) S.surveyDirty = true;
-  const n = e.target.dataset?.num;
-  if (n) { S.surveyDirty = true; S.draft[n] = Number(e.target.value); e.target.nextElementSibling.textContent = e.target.value + '°C'; }
+  if (e.target.closest?.('#qform')) {
+    const dr = draftFor(single());
+    dr.dirty = true;
+    if (e.target.id === 'qName') dr.name = e.target.value;
+    const n = e.target.dataset?.num;
+    if (n) { dr[n] = Number(e.target.value); e.target.nextElementSibling.textContent = e.target.value + '°C'; }
+    $('#qStatus').textContent = 'Masz niezapisane zmiany.';
+  }
 });
-document.addEventListener('click', async e => {
-  if (e.target.id !== 'qSave') return;
-  e.preventDefault();
-  const pid = S.pid === 'razem' ? 'a' : S.pid;
-  const d = {...S.draft, name: ($('#qName').value || '').trim().slice(0, 30) || DEFAULT_PEOPLE[pid].name};
-  const body = Object.fromEntries(['name', ...Q.map(q => q.id)].map(k => [k, d[k] ?? PDEF[k]]));
-  if (!S.db) { $('#qStatus').textContent = 'Brak połączenia z bazą.'; return; }
-  try { await S.db.doc('people/' + pid).set(body); S.surveyDirty = false; $('#qStatus').textContent = 'Zapisane ✓'; } catch { $('#qStatus').textContent = 'Nie udało się zapisać.'; }
-});
+$('#shopAi').onclick = shopAI;
+$('#pick').onchange = e => { const f = e.target.files; if (f?.length) addFiles(f); e.target.value = ''; };
 
-/* ---------- start ---------- */
-renderAll();
+/* ================= start ================= */
+render();
 
 (async () => {
   const cl = window.claude;
-  if (!cl?.use) { S.loaded = true; $('#dzisStatus').textContent = 'Otwórz tę stronę na claude.ai, żeby korzystać z szafy.'; renderAll(); return; }
-  const [db, assets, sample] = await Promise.all([cl.use('db'), cl.use('assets'), cl.use('sample')]);
-  S.db = db; S.assets = assets; S.sample = sample;
+  if (!cl?.use) { S.loaded = true; $('#dzisStatus').textContent = 'Otwórz tę stronę na claude.ai, żeby korzystać z szafy.'; render(); return; }
+  const [db, assets, sample, user] = await Promise.all([cl.use('db'), cl.use('assets'), cl.use('sample'), cl.use('user')]);
+  S.db = db; S.assets = assets; S.sample = sample; S.user = user;
   if (sample) { try { S.imgLimits = (await sample.limits())?.images || null; } catch {} }
-  if (!db) { S.loaded = true; $('#dzisStatus').textContent = 'Zaloguj się na claude.ai, żeby zobaczyć szafę.'; renderAll(); return; }
-  const timer = setTimeout(() => { if (!S.loaded) { S.loaded = true; $('#dzisStatus').textContent = 'Nie mogę połączyć się z bazą. Dane mogą być nieaktualne.'; renderAll(); } }, 10000);
-  let got = {items:false, people:false};
-  const ready = () => { if (got.items && got.people) { clearTimeout(timer); if (!S.loaded) { S.loaded = true; } } };
-  db.collection('items').onSnapshot(snap => {
-    S.items = snap.docs.map(d => ({id: d.id, ...d.data()}));
-    got.items = true; ready();
-    if (S.view === 'dzis') { compute(); renderToday(); } else if (S.view === 'szafa') renderWardrobe(); else if (S.view === 'zakupy') renderShop();
-  }, () => { got.items = true; ready(); renderAll(); });
-  db.collection('people').onSnapshot(snap => {
-    S.people = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
-    got.people = true; ready();
-    renderPeople();
-    if (S.view === 'dzis') { compute(); renderToday(); }
-    else if (S.view === 'ankieta' && !S.surveyDirty) renderSurvey();
-    else if (S.view === 'szafa') renderWardrobe();
-  }, () => { got.people = true; ready(); renderAll(); });
-  db.doc('weather/szczecin').onSnapshot(snap => {
-    S.weather = snap.exists ? snap.data() : null;
-    if (S.view === 'dzis') { compute(); renderToday(); }
-  }, () => {});
-  db.collection('worn').orderBy('date', 'desc').limit(60).onSnapshot(snap => {
-    S.worn = Object.fromEntries(snap.docs.map(d => [d.id, d.data()]));
-    if (S.view === 'dzis') renderToday();
-  }, () => {});
+  if (user) {
+    try { const w = await user.can('data.write'); if (w === false) S.canWrite = false; } catch {}
+    try { const a = await user.can('assets.write'); S.canUpload = a ?? await user.canEdit(); } catch {}
+  }
+  if (!assets) S.canUpload = false;
+  if (!S.canWrite) { S.bannerFixed = 'Masz dostęp tylko do podglądu. Poproś właściciela o prawo edycji, żeby zapisywać stroje i dodawać ubrania.'; alertBanner(S.bannerFixed); }
+  if (!db) { S.loaded = true; $('#dzisStatus').textContent = 'Zaloguj się na claude.ai, żeby zobaczyć szafę.'; render(); return; }
+  const timer = setTimeout(() => { if (!S.loaded) { S.loaded = true; alertBanner('Nie mogę połączyć się z bazą. Dane mogą być nieaktualne.'); render(); } }, 10000);
+  const got = {items:false, people:false, worn:false};
+  const ready = () => { if (got.items && got.people && got.worn) { clearTimeout(timer); S.loaded = true; } };
+  const sub = (q, fn, flag) => q.onSnapshot(snap => { fn(snap); if (flag) { got[flag] = true; ready(); } schedule(); }, () => { if (flag) { got[flag] = true; ready(); } schedule(); });
+  sub(db.collection('items'), snap => { S.items = snap.docs.map(d => ({id: d.id, ...d.data()})); S.byId = new Map(S.items.map(i => [i.id, i])); }, 'items');
+  sub(db.collection('people'), snap => { S.people = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); for (const pid of Object.keys(S.drafts)) if (!S.drafts[pid].dirty) delete S.drafts[pid]; }, 'people');
+  sub(db.collection('worn').orderBy('date', 'desc').limit(1000), snap => { S.worn = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); rebuildWorn(); }, 'worn');
+  sub(db.collection('plan').orderBy('date', 'desc').limit(200), snap => { S.plan = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); });
+  sub(db.collection('feedback').orderBy('at', 'desc').limit(1000), snap => { S.feedback = snap.docs.map(d => d.data()); rebuildAff(); });
+  sub(db.collection('favorites'), snap => { S.favs = snap.docs.map(d => ({id: d.id, ...d.data()})); });
+  sub(db.collection('wishlist'), snap => { S.wish = snap.docs.map(d => ({id: d.id, ...d.data()})); });
+  sub(db.collection('manual'), snap => { S.manual = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); });
+  db.doc('weather/szczecin').onSnapshot(snap => { S.weather = snap.exists ? snap.data() : null; schedule(); }, () => {});
 })();
 }
 </script>
