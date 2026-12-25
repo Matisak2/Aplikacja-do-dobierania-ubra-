@@ -1,10 +1,17 @@
 # Szafa we dwoje
 
-Aplikacja do dobierania ubrań dla dwóch osób. Działa w telefonie, w przeglądarce albo w aplikacji Claude.
+Domowa aplikacja dla dwóch osób z trzema pokojami: **Szafa** (dobieranie ubrań), **Dom** (sprzedaż rzeczy, pudła, zapasy, druk 3D, porządki w telefonie) i **Plany** (wyjazdy, imprezy, trasy, cele). Działa w telefonie, w przeglądarce albo w aplikacji Claude.
 
 **Aplikacja:** https://claude.ai/artifact/8zRe2MZNgDGThE5nSYFtxg
 
-## Co robi
+## Ekran startowy
+
+- Po otwarciu zawsze trzy kafelki: 👕 Szafa (z temperaturą, tylko gdy prognoza jest z dzisiaj albo pogoda wpisana na dziś), 🏠 Dom (liczba spraw na dziś), 🧭 Plany (najbliższy wyjazd lub impreza).
+- Powitanie i rysunek Bailey i Ivo (z Budżetu M&W, plik `cats.js`). Rysunek zmienia się z porą roku i w urodziny kotków.
+- W każdym pokoju przycisk „‹ Start”. Działa też przycisk wstecz. Link `…#pudlo-7` (z kodu QR na pudle) otwiera od razu pudło nr 7.
+- ⚙️ w Domu i Planach: kto używa tego telefonu, kotki (dużo / mało / wyłączone), kto sprzedaje na którym portalu, kopia wszystkich danych do pliku JSON.
+
+## Szafa: co robi
 
 - **Szafa:** wgrywasz zdjęcia ubrań (kilkadziesiąt naraz). Claude rozpoznaje na nich rodzaj, kolory, ciepłotę (1–5), elegancję i styl. Wszystko można poprawić ręcznie.
 - **Metki:** do każdego ubrania można dodać zdjęcie metki. AI odczyta markę, model, rozmiar, skład, instrukcję prania i kod produktu, a na podstawie składu poprawi ocenę ciepła i odporności na deszcz. Przyciski „Szukaj w Google” i „Szukaj w sklepach” otwierają wyszukiwanie po marce, modelu i kodzie.
@@ -35,7 +42,14 @@ AI korzysta z planu Claude osoby, która używa aplikacji. Nie jest potrzebny os
 
 ## Pliki
 
-- `app/szafa.html`: cała aplikacja (artefakt claude.ai: baza `db`, zdjęcia `assets`, AI `sample`).
+Artefakt claude.ai z kilku plików (możliwości: baza `db`, zdjęcia `assets`, AI `sample`, `user`, zapisywanie plików `downloads`). Pliki z `app/` publikowane są pod tymi samymi nazwami.
+
+- `app/index.html`: strona. Zawiera całą Szafę (kod bez zmian, poza przyciskiem „Start”), ekran startowy i mały skrypt przełączający pokoje.
+- `app/nowe.css`: wygląd ekranu startowego, „Domu” i „Planów” (styl Budżetu M&W, klasy `dom-*` i `pl-*`).
+- `app/start.js`: kafelki, powitanie, wczytywanie pokoi dopiero po wejściu.
+- `app/wspolne.js`: wspólne narzędzia: baza (jedna subskrypcja na kolekcję, zapisy pojedynczych pól, usuwanie z „Cofnij”), kwoty, daty, okienka, kotki, ustawienia, kopia danych.
+- `app/dom.js`, `app/plany.js`: pokoje „Dom” i „Plany” (na początku każdego krótki opis danych).
+- `app/cats.js`: rysunki Bailey i Ivo, skopiowane bez zmian z repozytorium Budżetu M&W.
 - `scripts/tlo.py`: usuwa tło ze zdjęć ubrań (onnxruntime, numpy, pillow). Używa go nocne zadanie: pobiera zdjęcia z `bgQueue: true`, wycina tło, wgrywa wyniki i podmienia `assetId` i `thumbId`.
 - `scripts/pogoda.py`: pobiera prognozę i tworzy dokument `weather/szczecin`. Zaplanowane zadanie w Claude Code uruchamia go codziennie o 4:47 (czasu polskiego) i zapisuje wynik do bazy aplikacji. Gdy prognozy brakuje, pogodę można wpisać ręcznie i widzą ją obie osoby.
 
@@ -52,3 +66,41 @@ AI korzysta z planu Claude osoby, która używa aplikacji. Nie jest potrzebny os
 | `feedback` | oceny 👍/👎 zestawów |
 | `favorites` | ulubione zestawy |
 | `wishlist` | lista zakupów |
+
+## Dane w bazie: Dom i Plany
+
+Zasady wspólne dla wszystkich nowych kolekcji:
+
+- Każdy dokument ma `createdAt`, `updatedAt` (ISO), `by` (`a` Mati, `b` Wercia), `deleted` (`true` = usunięte, w aplikacji jest „Cofnij”) i `deletedAt`. Niczego nie kasujemy na stałe.
+- **Kwoty zawsze w groszach** (liczby całkowite): 4500 = 45,00 zł. Uwaga: `items.price` w Szafie jest w złotych.
+- Daty dni jako `RRRR-MM-DD` (czas lokalny).
+- Osoby: `a` Mati, `b` Wercia, `ab` wspólne, `fam:<imię>` ktoś z rodziny.
+- Zdjęcia: `{assetId, thumbId}` (duża wersja i miniatura w `assets`), w bazie tylko identyfikatory.
+- Zmiany zapisywane są jako pojedyncze pola (`update`), żeby dwa telefony nie nadpisywały sobie danych.
+- Aplikacja działa na **jednym koncie Claude** dla obojga, więc wszystko, także `data/users/{id}`, widzą oboje. Pole `who` mówi, czyje to jest.
+- Nie zapisujemy haseł w kodzie, numerów ani skanów dokumentów. Hasło do Wi-Fi dla gości żyje tylko w bazie.
+
+| Kolekcja | Zawartość | Etap |
+|---|---|---|
+| `dom_settings` | dokument `main`: `kotki` (`lots`/`few`/`off`), `sellers` (`{vinted, olx, allegro}` → `a`/`b`: kto ma konto sprzedawcy, domyślnie Vinted = Wercia, OLX i Allegro = Mati). Kolejne ustawienia (obniżki, druk 3D, stawka za godzinę) dochodzą w następnych etapach. | 1 |
+| `dom_items` | rzeczy: nazwa, zdjęcia, rodzaj, marka, rozmiar, wymiary, stan, wady, właściciel, pudło, zakup | 2 |
+| `dom_boxes` | pudła: numer, nazwa, miejsce, zdjęcie | 2 |
+| `dom_sales` | ogłoszenia i sprzedaż: etap tablicy, portal, link, ceny, polubienia, historia cen, wysyłka, zysk, sprzedający | 3 |
+| `dom_ideas` | „Czy to się opłaca?”: pomysły na zarobek i tani test | 3 |
+| `dom_stock` | zapasy, w tym karma Bailey i Ivo | 5 |
+| `dom_docs` | terminy dokumentów (bez numerów i skanów) | 5 |
+| `dom_coupons` | kody, cashback, kalendarz wyprzedaży | 5 |
+| `dom_repairs` | drobne naprawy | 5 |
+| `dom_cards` | poradnik: lampy MiLight, Siri i Skróty, instrukcja dla opiekuna kotów | 5 |
+| `dom_prints` | wydruki 3D | 6 |
+| `dom_filaments` | szpule filamentu | 6 |
+| `dom_models` | moje modele 3D | 6 |
+| `dom_phone` | porządki w telefonie, osobno `a` i `b` | 7 |
+| `pl_trips` | wyjazdy | 8 |
+| `pl_parties` | imprezy | 8 |
+| `pl_routes` | trasy wokół Szczecina ze źródłem i datą sprawdzenia | 9 |
+| `pl_goals` | wspólne cele | 9 |
+| `pl_game` | rekordy z gry | 10 |
+| `data/users/{id}` | prywatna część konta: cele osobiste i treningi z polem `who` | 9 |
+
+Dokładne pola każdej kolekcji opisuję w tej tabeli i na początku `dom.js` / `plany.js` w etapie, w którym powstaje.

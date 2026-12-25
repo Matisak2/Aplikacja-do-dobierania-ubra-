@@ -1,4 +1,6 @@
+<!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Szafa we dwoje</title>
+<meta name="claude:search" content="Domowa aplikacja dla dwojga z trzema pokojami: Szafa dobiera codzienny strój do pogody, Dom pilnuje sprzedaży rzeczy, pudeł w piwnicy, zapasów i druku 3D, a Plany zbierają wyjazdy, imprezy, trasy i cele. Na starcie trzy duże kafelki i rysunek dwóch kotów. Pastelowe karty, dolny pasek zakładek, okienka od dołu.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
@@ -186,10 +188,50 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;color:var(--in
 @media(max-width:600px){.board{gap:8px}.tile .cap{padding:6px 8px 8px}.tile .cap b{font-size:13px}.tile .cap span{font-size:12px}.swap{width:34px;height:34px;top:5px;right:5px;font-size:16px}.wx{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){.tile{animation:pop .35s ease both}@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap">
+<link rel="stylesheet" href="nowe.css">
+</head><body data-room="start">
+<script>
+/* przełączanie pokoi: działa od razu, zanim wczyta się reszta; #szafa, #dom, #plany, #pudlo-7 (link z kodu QR) */
+(function () {
+  var b = document.body, R = {start: 1, szafa: 1, dom: 1, plany: 1}, fromStart = false;
+  function roomOf(h) { h = (h || '').replace(/^#/, ''); return R[h] ? h : /^pudlo-\d+$/.test(h) ? 'dom' : 'start'; }
+  function show(r) { if (b.dataset.room === r) return; b.dataset.room = r; window.scrollTo(0, 0); document.dispatchEvent(new CustomEvent('dom:room', {detail: r})); }
+  function clearHash() { try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {} }
+  function go(r) {
+    if (r === 'start') { if (fromStart) { fromStart = false; history.back(); setTimeout(function () { if (b.dataset.room !== 'start') { clearHash(); show('start'); } }, 400); return; } clearHash(); show('start'); return; }
+    fromStart = b.dataset.room === 'start';
+    if (location.hash === '#' + r) show(r); else location.hash = r;
+  }
+  window.domGo = go;
+  addEventListener('hashchange', function () { var r = roomOf(location.hash); if (r === 'start') fromStart = false; show(r); });
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-go]'); if (t) { e.preventDefault(); go(t.getAttribute('data-go')); } });
+  var h = location.hash.replace('#', '');
+  if (/^pudlo-\d+$/.test(h)) b.dataset.room = 'dom'; else if (h) clearHash();
+})();
+</script>
+
+<div id="dom-start" class="dom-root">
+  <div class="dom-start">
+    <div class="dom-hello">
+      <b id="dom-hi">Dzień dobry</b>
+      <span class="dom-mini" id="dom-date"></span>
+      <button type="button" class="dom-catbox" id="dom-cats" aria-label="Bailey i Ivo: mała gra"></button>
+      <button type="button" class="dom-btn sm" id="dom-catsoff" hidden>🐟 Gra z Bailey i Ivo</button>
+    </div>
+    <button type="button" class="dom-tile t-sz" data-go="szafa"><span class="ic">👕</span><span><b>Szafa</b><span class="s">W co się dziś ubrać?</span><span class="x" id="dom-tSz"></span></span><span class="go" aria-hidden="true">›</span></button>
+    <button type="button" class="dom-tile t-dom" data-go="dom"><span class="ic">🏠</span><span><b>Dom</b><span class="s">Sprzedaż, pudła, zapasy, druk 3D</span><span class="x" id="dom-tDom"></span></span><span class="go" aria-hidden="true">›</span></button>
+    <button type="button" class="dom-tile t-pl" data-go="plany"><span class="ic">🧭</span><span><b>Plany</b><span class="s">Wyjazdy, imprezy, trasy, cele</span><span class="x" id="dom-tPl"></span></span><span class="go" aria-hidden="true">›</span></button>
+  </div>
+</div>
+<div id="dom-app"></div>
+<div id="pl-app"></div>
+
+<div id="dom-szafa">
 
 <div id="banner" class="banner" hidden><div class="wrap" id="bannerText"></div></div>
 <header class="wrap top">
-  <h1>Szafa we dwoje</h1>
+  <div class="dom-szhead"><button type="button" class="dom-szstart" data-go="start">‹ Start</button><h1>Szafa we dwoje</h1></div>
   <div class="chips" id="people" role="group" aria-label="Dla kogo"></div>
 </header>
 
@@ -2117,3 +2159,6 @@ render();
 })();
 }
 </script>
+</div>
+<script type="module" src="start.js"></script>
+</body></html>
