@@ -70,9 +70,10 @@ idle(async () => {
   try { (await load('plany')).watchNearest(s => { $('#dom-tPl').textContent = s || 'Nic zaplanowanego'; }); } catch {}
 });
 
-/* kotki: gra przyjdzie w ostatnim etapie */
-$('#dom-cats')?.addEventListener('click', () => toast('Gra z Bailey i Ivo dojdzie w ostatnim etapie 🐟'));
-$('#dom-catsoff')?.addEventListener('click', () => toast('Gra z Bailey i Ivo dojdzie w ostatnim etapie 🐟'));
+/* kotki: mała gra, kod wczytuje się dopiero po stuknięciu */
+const game = () => import('./pl-gra.js').then(m => m.open()).catch(() => toast('Nie udało się otworzyć gry.', {bad: true}));
+$('#dom-cats')?.addEventListener('click', game);
+$('#dom-catsoff')?.addEventListener('click', game);
 
 /* nowa wersja strony przeładowuje ją wszystkim: wracamy tam, gdzie ktoś był */
 let hotData = {};

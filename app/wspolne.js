@@ -116,6 +116,24 @@ export async function patch(path, id, fields) {
     }
   });
 }
+/* dwa telefony naraz: zapisuję tylko pola zmienione w tej karcie (w porównaniu z tym, co było przy otwarciu: orig),
+   a listy elementów z id łączę z tym, co jest teraz w bazie (cur): moje dodane i zmienione + cudze, bez tych, które usunąłem */
+export function merge3(base = [], mine = [], theirs = []) {
+  const B = new Map(base.map(x => [x.id, x])), M = new Map(mine.map(x => [x.id, x]));
+  const out = theirs.filter(x => !(B.has(x.id) && !M.has(x.id))).map(x => M.has(x.id) && JSON.stringify(M.get(x.id)) !== JSON.stringify(B.get(x.id)) ? M.get(x.id) : x);
+  for (const x of mine) if (!B.has(x.id) && !out.some(y => y.id === x.id)) out.push(x);
+  return out;
+}
+const idList = v => Array.isArray(v) && v.length > 0 && v.every(x => x && typeof x === 'object' && x.id);
+export function changes(orig = {}, data = {}, cur = null) {
+  const out = {};
+  for (const [k, v] of Object.entries(data)) {
+    const o = orig?.[k] ?? (Array.isArray(v) ? [] : null);
+    if (JSON.stringify(v ?? null) === JSON.stringify(o)) continue;
+    out[k] = Array.isArray(v) && Array.isArray(cur?.[k]) && (idList(v) || idList(o)) ? merge3(o || [], v, cur[k]) : v;
+  }
+  return out;
+}
 /* usuwanie: deleted:true i komunikat z „Cofnij” */
 export async function remove(path, id, label = 'Usunięto') {
   await patch(path, id, {deleted: true, deletedAt: nowIso()});

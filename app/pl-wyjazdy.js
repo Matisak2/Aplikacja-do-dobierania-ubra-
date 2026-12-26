@@ -7,7 +7,7 @@
           plane {ticket (grosze za osobę), baggage (grosze w jedną stronę, razem), toAirport (grosze w jedną stronę), parking (grosze: parking albo transfer, razem), toAirportH, beforeH (czas przed odlotem), hours, transfers}},
      src [{title, url}], srcAt (RRRR-MM-DD: kiedy AI szukało cen), stays [{id, name, from, to, price (grosze), link}], todo [{id, text, due, done}], note
    Pakowanie zostaje w Szafie (przycisk otwiera jej tryb „Wyjazd”), instrukcja dla opiekuna kotów w Domu › Zapasy › Poradnik. */
-import {esc, live, one, on, add, patch, remove, toast, success, sheet, closeSheet, empty, pname, zl, parseZl, fmtD, today, addDays, daysBetween, plural, safeUrl, uid, norm} from './wspolne.js';
+import {esc, live, one, on, add, patch, remove, toast, success, sheet, closeSheet, empty, pname, zl, parseZl, fmtD, today, addDays, daysBetween, plural, safeUrl, uid, norm, changes} from './wspolne.js';
 
 export const COLS = ['pl_trips', 'dom_docs', 'dom_settings'];
 export const MODES = [['car', '🚗', 'Auto'], ['train', '🚆', 'Pociąg'], ['plane', '✈️', 'Samolot']];
@@ -87,7 +87,7 @@ const dIn = v => v != null && v !== '' ? String(v).replace('.', ',') : '';
 /* pole porównania: m = tryb, k = klucz, typ 'zl' (grosze) albo 'n' (liczba) */
 const cf = (t, m, k, label, typ = 'zl', ph = '') => fld(label, `<input data-c="${m}.${k}" data-t="${typ}" inputmode="decimal" value="${esc(typ === 'zl' ? zIn(t.cmp?.[m]?.[k]) : dIn(t.cmp?.[m]?.[k] ?? (m === 'car' && k === 'l100' ? L100 : '')))}" placeholder="${esc(ph)}">`);
 export function tripSheet(t0) {
-  const isNew = !t0?.id; let t = JSON.parse(JSON.stringify(t0 || {who: {a: true, b: true}, others: 0, round: true, cmp: {car: {l100: L100}}, todo: [], stays: []}));
+  const isNew = !t0?.id, orig = JSON.parse(JSON.stringify(t0 || {})); let t = JSON.parse(JSON.stringify(t0 || {who: {a: true, b: true}, others: 0, round: true, cmp: {car: {l100: L100}}, todo: [], stays: []}));
   const el = sheet({title: isNew ? 'Nowy wyjazd' : (t.name || 'Wyjazd'), body: '<div data-tb style="display:flex;flex-direction:column;gap:12px"></div>',
     foot: `<button type="button" class="dom-btn" data-close>Anuluj</button><button type="button" class="dom-btn pri" data-ok>Zapisz</button>`});
   const body = el.querySelector('[data-tb]');
@@ -161,7 +161,7 @@ export function tripSheet(t0) {
       t.stays = (t.stays || []).map(s => ({...s, link: safeUrl(s.link) || ''}));
       const data = {name: t.name || t.to || 'Wyjazd', from: t.from || '', to: t.to || '', start: t.start || null, end: t.end || t.start || null, who: t.who || {}, others: t.others || 0, transport: t.transport || null,
         round: t.round !== false, cmp: t.cmp || {}, src: t.src || [], srcAt: t.srcAt || null, stays: t.stays, todo: t.todo || [], note: t.note || ''};
-      try { if (isNew) await add('pl_trips', data); else { const cur = one('pl_trips', t.id) || {}; const df = Object.fromEntries(Object.entries(data).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(cur[k] ?? (Array.isArray(v) ? [] : null)))); if (Object.keys(df).length) await patch('pl_trips', t.id, df); }
+      try { if (isNew) await add('pl_trips', data); else { const df = changes(orig, data, one('pl_trips', t.id)); if (Object.keys(df).length) await patch('pl_trips', t.id, df); }
         closeSheet(); success(isNew ? 'Dodano wyjazd' : 'Zapisano'); } catch { toast('Nie udało się zapisać.', {bad: true}); }
     }
   });

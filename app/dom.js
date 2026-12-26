@@ -12,7 +12,7 @@
    - dom_prints, dom_filaments, dom_models  wydruki 3D, szpule, moje modele 3D: opis w dom-druk.js
    - dom_phone            porządki w telefonie, osobno 'a' i 'b': opis w dom-telefon.js (kontakty i pliki NIE trafiają do bazy)
    Kod tego pokoju nie zmienia kolekcji Szafy, poza opcjonalnymi nowymi polami w items (etap 4). */
-import {esc, shell, empty, on, openSettings, seasonVars, markTab, sheet, closeSheet, toast} from './wspolne.js';
+import {esc, shell, empty, on, openSettings, seasonVars, markTab, sheet, closeSheet, toast, live, matches, pname} from './wspolne.js';
 import * as pudla from './dom-pudla.js';
 import * as sprzedaz from './dom-sprzedaz.js';
 import * as zapasy from './dom-zapasy.js';
@@ -33,19 +33,23 @@ let root = null, main = null, tab = 'sprzedaz', offs = [], ctx = null, cur = nul
 /* sprawy „Na dziś”: zbierane z zakładek (każda ma tasks(): [{id, icon, text, act, run, snooze}]) */
 /* sprawy przed wyjazdem i imprezą (pokój Plany) też trafiają do „Na dziś” */
 const PLANS = {wyjazdy, imprezy, trasy, cele};
-export function todayTasks() { return [...Object.values(READY), ...Object.values(PLANS)].flatMap(m => { try { return m.tasks?.() || []; } catch { return []; } }); }
+/* ubrania z Szafy w szukaniu (tylko odczyt kolekcji items, nic w niej nie zmieniam) */
+const szafa = {search: q => live('items').filter(i => !i.soldHidden && matches(q, i.name, i.type, (i.colors || []).join(' '), i.label?.brand, i.label?.model)).slice(0, 20)
+  .map(i => ({icon: '👕', title: i.name || 'Ubranie', sub: ['Szafa', i.owner === 'a' || i.owner === 'b' ? pname(i.owner) : '', i.label?.brand].filter(Boolean).join(' · '), open: () => { closeSheet(); window.domGo?.('szafa'); setTimeout(() => window.domOpenItem?.(i.id), 350); }}))};
+const AREA = {sprzedaz: '🏷️ Sprzedaż', pudla: '📦 Pudła', zapasy: '🗓️ Zapasy i terminy', druk: '🖨️ Druk 3D', telefon: '📱 Telefon', wyjazdy: '✈️ Wyjazdy', imprezy: '🎉 Imprezy', trasy: '🥾 Trasy', cele: '🎯 Cele'};
+export function todayTasks() { return Object.entries({...READY, ...PLANS}).flatMap(([k, m]) => { try { return (m.tasks?.() || []).map(t => ({...t, area: AREA[k]})); } catch { return []; } }); }
 /* liczba spraw na dziś dla kafelka na ekranie startowym */
 export function count(cb) { const f = () => cb(todayTasks().length); const offs = ['dom_settings', 'dom_sales', 'dom_items', 'dom_stock', 'dom_docs', 'dom_coupons', 'dom_cards', 'dom_prints', 'dom_filaments', 'dom_phone', 'pl_trips', 'pl_parties', 'pl_goals'].map(c => on(c, f)).concat(cele.watchPriv(f)); return () => offs.forEach(o => o()); }
 function todaySheet() {
   const el = sheet({title: '☀️ Na dziś', body: '<div data-tl style="display:flex;flex-direction:column;gap:8px"></div>', foot: `<button type="button" class="dom-btn" data-copyl>📋 Skopiuj listę</button><button type="button" class="dom-btn pri" data-close>Zamknij</button>`});
   let list = [];
-  const fill = () => { list = todayTasks(); el.querySelector('[data-tl]').innerHTML = list.length ? list.map((t, i) => `<div class="dom-card"><div class="dom-r1" style="align-items:flex-start"><span style="font-size:20px">${t.icon}</span><span style="flex:1">${esc(t.text)}</span></div><div class="dom-g2"><button type="button" class="dom-btn sm" data-sn="${i}">Przypomnij później</button><button type="button" class="dom-btn sm pri" data-run="${i}">${esc(t.act)}</button></div></div>`).join('') : empty('Nic pilnego', 'Wszystko załatwione. Bailey i Ivo mogą spać spokojnie.', 'sleep'); };
+  const fill = () => { list = todayTasks(); el.querySelector('[data-tl]').innerHTML = list.length ? list.map((t, i) => `${t.area !== list[i - 1]?.area ? `<div class="dom-h2">${esc(t.area || '')}</div>` : ''}<div class="dom-card"><div class="dom-r1" style="align-items:flex-start"><span style="font-size:20px">${t.icon}</span><span style="flex:1">${esc(t.text)}</span></div><div class="dom-g2"><button type="button" class="dom-btn sm" data-sn="${i}">Przypomnij później</button><button type="button" class="dom-btn sm pri" data-run="${i}">${esc(t.act)}</button></div></div>`).join('') : empty('Nic pilnego', 'Wszystko załatwione. Bailey i Ivo mogą spać spokojnie.', 'sleep'); };
   fill();
   el.addEventListener('click', async e => {
     const r = e.target.closest('[data-run]'), n = e.target.closest('[data-sn]');
     if (r) { const t = list[Number(r.dataset.run)]; closeSheet(); await t?.run?.(); }
     else if (n) { await list[Number(n.dataset.sn)]?.snooze?.(); setTimeout(fill, 150); }
-    else if (e.target.closest('[data-copyl]')) { const txt = list.length ? 'Na dziś:\n' + list.map(t => '• ' + t.text).join('\n') : 'Na dziś: nic pilnego.'; try { await navigator.clipboard.writeText(txt); toast('Lista skopiowana. Wklej ją do Przypomnień albo do rozmowy z Claude.'); } catch { toast('Nie udało się skopiować.', {bad: true}); } }
+    else if (e.target.closest('[data-copyl]')) { const txt = list.length ? 'Na dziś:' + list.map((t, i) => (t.area !== list[i - 1]?.area ? `\n\n${t.area}` : '') + '\n• ' + t.text).join('') : 'Na dziś: nic pilnego.'; try { await navigator.clipboard.writeText(txt); toast('Lista skopiowana. Wklej ją do Przypomnień albo do rozmowy z Claude.'); } catch { toast('Nie udało się skopiować.', {bad: true}); } }
   });
 }
 
@@ -82,8 +86,8 @@ function searchSheet() {
   const el = sheet({title: '🔍 Szukaj w Domu', body: `<label class="dom-fld"><span>Czego szukasz?</span><input type="search" data-q placeholder="np. narty, ładowarka, pudło 3" enterkeyhint="search" autocomplete="off"></label><div class="dom-sres" data-res></div>`});
   const q = el.querySelector('[data-q]'), res = el.querySelector('[data-res]'); let hits = [];
   const run = () => {
-    const v = q.value.trim(); hits = v ? [...Object.values(READY), ...Object.values(PLANS)].flatMap(m => m.search?.(v) || []).slice(0, 60) : [];
-    res.innerHTML = !v ? '<p class="dom-mini">Szuka w pudłach, rzeczach, sprzedaży, zapasach, terminach, naprawach, poradniku, wydrukach, filamentach, modelach 3D, porządkach w telefonie, wyjazdach, imprezach, trasach, celach i planach treningów.</p>'
+    const v = q.value.trim(); hits = v ? [...Object.values(READY), ...Object.values(PLANS), szafa].flatMap(m => m.search?.(v) || []).slice(0, 60) : [];
+    res.innerHTML = !v ? '<p class="dom-mini">Szuka w pudłach, rzeczach, sprzedaży, zapasach, terminach, naprawach, poradniku, wydrukach, filamentach, modelach 3D, porządkach w telefonie, wyjazdach, imprezach, trasach, celach, planach treningów i ubraniach w Szafie.</p>'
       : hits.length ? hits.map((h, i) => `<button type="button" class="dom-row" data-hit="${i}" style="width:100%;text-align:left"><span style="font-size:22px">${h.icon}</span><span class="t"><b>${esc(h.title)}</b><span class="dom-mini">${esc(h.sub)}</span></span>${h.badge ? `<span class="dom-num" style="font-size:22px">${esc(h.badge)}</span>` : ''}</button>`).join('')
       : empty('Nic nie znalazłem', 'Spróbuj innego słowa.', 'lupa');
   };

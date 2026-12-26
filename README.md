@@ -10,6 +10,15 @@ Domowa aplikacja dla dwóch osób z trzema pokojami: **Szafa** (dobieranie ubra�
 - Powitanie i rysunek Bailey i Ivo (z Budżetu M&W, plik `cats.js`). Rysunek zmienia się z porą roku i w urodziny kotków.
 - W każdym pokoju przycisk „‹ Start”. Działa też przycisk wstecz. Link `…#pudlo-7` (z kodu QR na pudle) otwiera od razu pudło nr 7.
 - ⚙️ w Domu i Planach: kto używa tego telefonu, kotki (dużo / mało / wyłączone), kto sprzedaje na którym portalu, kopia wszystkich danych do pliku JSON.
+- Stuknięcie w kotki otwiera małą grę (przy wyłączonych kotkach przycisk „🐟 Gra z Bailey i Ivo”).
+
+## Dom i Plany: co robią
+
+- **🏠 Dom:** 🏷️ Sprzedaż (Vinted i OLX), 📦 Pudła w piwnicy z kodami QR, 🗓️ Zapasy, karma, terminy, kody i naprawy, 🖨️ Druk 3D, 📱 porządki w Telefonie.
+- **☀️ Na dziś** (w Domu): co wysłać, przecenić albo odświeżyć, co się kończy, terminy dokumentów, gotowe wydruki, sesja porządków w telefonie, sprawy przed wyjazdem i imprezą, przegląd celów. Pogrupowane według działów; przy każdej sprawie przycisk akcji i „Przypomnij później”, na dole „Skopiuj listę”.
+- **🔍 Szukaj** (w Domu): pudła, rzeczy, sprzedaż, zapasy, terminy, naprawy, poradnik, druk 3D, telefon, wyjazdy, imprezy, trasy, cele, plany treningów i ubrania w Szafie.
+- **🧭 Plany:** ✈️ Wyjazdy (auto, pociąg czy samolot od drzwi do drzwi, karta wyjazdu), 🎉 Imprezy, 🥾 Trasy wokół Szczecina, 🎯 Cele na 2027 i treningi.
+- AI tylko po stuknięciu przycisku. Wynik zawsze najpierw do poprawienia, niepewne rzeczy są zaznaczone. Bez AI przyciski znikają.
 
 ## Szafa: co robi
 
@@ -44,9 +53,9 @@ AI korzysta z planu Claude osoby, która używa aplikacji. Nie jest potrzebny os
 
 Artefakt claude.ai z kilku plików (możliwości: baza `db`, zdjęcia `assets`, AI `sample`, `user`, zapisywanie plików `downloads`). Pliki z `app/` publikowane są pod tymi samymi nazwami.
 
-- `app/index.html`: strona. Zawiera całą Szafę (kod bez zmian, poza przyciskami „Start” i „🏷️ Sprzedaj”, znaczkiem „na sprzedaż”, pominięciem w propozycjach ubrań wystawionych na sprzedaż lub ukrytych po sprzedaży i wejściem do pakowania z karty wyjazdu w Planach), ekran startowy i mały skrypt przełączający pokoje.
+- `app/index.html`: strona. Zawiera całą Szafę (kod bez zmian, poza przyciskami „Start” i „🏷️ Sprzedaj”, znaczkiem „na sprzedaż”, pominięciem w propozycjach ubrań wystawionych na sprzedaż lub ukrytych po sprzedaży i wejściem do pakowania z karty wyjazdu w Planach i otwieraniem karty ubrania z szukania w Domu), ekran startowy i mały skrypt przełączający pokoje.
 - `app/nowe.css`: wygląd ekranu startowego, „Domu” i „Planów” (styl Budżetu M&W, klasy `dom-*` i `pl-*`).
-- `app/start.js`: kafelki, powitanie, wczytywanie pokoi dopiero po wejściu.
+- `app/start.js`: kafelki, powitanie, wczytywanie pokoi dopiero po wejściu, otwieranie gry po stuknięciu w kotki.
 - `app/wspolne.js`: wspólne narzędzia: baza (jedna subskrypcja na kolekcję, zapisy pojedynczych pól, usuwanie z „Cofnij”), kwoty, daty, okienka, kotki, ustawienia, kopia danych.
 - `app/dom.js`, `app/plany.js`: pokoje „Dom” i „Plany” (na początku każdego krótki opis danych).
 - `app/dom-pudla.js`: zakładka 📦 Pudła (pudła, rzeczy, tryb pakowania, etykiety PDF z kodem QR).
@@ -63,6 +72,7 @@ Artefakt claude.ai z kilku plików (możliwości: baza `db`, zdjęcia `assets`, 
 - `app/pl-imprezy.js`: Plany › 🎉 Imprezy: goście z potwierdzeniem, dietą i alergiami, menu i zakupy przeliczone na liczbę osób (kto co kupuje albo przynosi), zadania z terminem i osobą, plan godzinowy, koszty z rozliczeniem przy składce, szablony (domówka, urodziny, sylwester, grill, kolacja), zaproszenie i „kto co przynosi” jako tekst, notatka po imprezie.
 - `app/pl-trasy.js`: Plany › 🥾 Trasy: trasy piesze i rowerowe (długość, czas, trudność, nawierzchnia, start, dojazd, najlepsza pora, link do przebiegu), filtry pieszo/rower, do ilu km, ile mam czasu, „Losuj na dziś”, pogoda (tylko aktualna prognoza), przejścia z datą, osobami, zdjęciem i oceną, kilometry w roku. 8 tras startowych z mapa-turystyczna.pl i rowery.wzp.pl (w `dom-zasady.js`, ze źródłem i datą).
 - `app/pl-cele.js`: Plany › 🎯 Cele i treningi: cele na 2027 (moje, Werci, wspólne; mierzalny wynik, termin, małe kroki, postęp; najwyżej 5 aktywnych na osobę), przegląd co kwartał (idzie, zmienić, odpuścić), plany treningów, szybkie zapisywanie serii, ciężaru, dystansu i czasu z podpowiedzią poprzedniego wyniku, rekordy i wykres postępów.
+- `app/pl-gra.js`: mała gra (stuknij w kotki na ekranie startowym): wybierz Bailey albo Ivo, 60 sekund łapania smakołyków i rybek, unikanie odkurzacza, sterowanie jednym palcem; rekordy Matiego i Werci obok siebie, dźwięk domyślnie wyłączony, pauza po wyjściu z ekranu, spokojna wersja przy ograniczonym ruchu. Kod wczytuje się dopiero po stuknięciu.
 - `app/qr.js`: generator kodów QR (biblioteka qrcode-generator 1.4.4, Kazuhiko Arase, licencja MIT), wczytywany dopiero przy etykietach.
 - `app/cats.js`: rysunki Bailey i Ivo, skopiowane bez zmian z repozytorium Budżetu M&W.
 - `scripts/tlo.py`: usuwa tło ze zdjęć (onnxruntime, numpy, pillow). Używa go nocne zadanie: pobiera zdjęcia z `bgQueue: true`, wycina tło, wgrywa wyniki i podmienia `assetId` i `thumbId`. Ubrania z Szafy dostają przezroczyste tło (`.webp`), rzeczy do sprzedaży (`dom_items`) białe albo jasnoszare tło (`.jpg`), bo portale nie przyjmują przezroczystości. Oryginał zawsze zostaje (`origId`).
@@ -91,7 +101,7 @@ Zasady wspólne dla wszystkich nowych kolekcji:
 - Daty dni jako `RRRR-MM-DD` (czas lokalny).
 - Osoby: `a` Mati, `b` Wercia, `ab` wspólne, `fam:<imię>` ktoś z rodziny.
 - Zdjęcia: `{assetId, thumbId, sha}` (duża wersja do 1600 px i miniatura 360 px w `assets`, w bazie tylko identyfikatory). `sha` to skrót pliku: to samo zdjęcie dodane drugi raz nie jest wgrywane ponownie.
-- Zmiany zapisywane są jako pojedyncze pola (`update`), żeby dwa telefony nie nadpisywały sobie danych.
+- Zmiany zapisywane są jako pojedyncze pola (`update`), żeby dwa telefony nie nadpisywały sobie danych. Karta zapisuje tylko pola zmienione od jej otwarcia, a listy z `id` (sprawy, noclegi, goście, menu, zadania, wydatki, kroki) łączy element po elemencie z tym, co jest w bazie: gdy dwie osoby dopiszą coś naraz, nic nie ginie. Jeśli obie zmienią to samo pole tego samego elementu, zostaje zapis późniejszy.
 - Aplikacja działa na **jednym koncie Claude** dla obojga, więc wszystko, także `data/users/{id}`, widzą oboje. Pole `who` mówi, czyje to jest.
 - Nie zapisujemy haseł w kodzie, numerów ani skanów dokumentów. Hasło do Wi-Fi dla gości żyje tylko w bazie.
 
@@ -115,7 +125,7 @@ Zasady wspólne dla wszystkich nowych kolekcji:
 | `pl_parties` | imprezy: `name`, `kind` (szablon), `date`, `time`, `place`, `hosts`, `budget`, `maybe`, `guests` [{name, rsvp, diet, allergy}], `menu` [{name, kind, perPerson, unit, who, done}], `tasks` [{text, due, who, done}], `timeline` [{time, text}], `costs` [{text, amount, paidBy}], `split`, `splitWho`, `after` {good, tooMuch}, `invite`, `snoozeUntil` | 8 |
 | `pl_routes` | trasy wokół Szczecina: `name`, `mode` (pieszo, rower), `km`, `min` (czas ze źródła albo wpisany; pusty = szacunek „ok.” w widoku), `up`, `difficulty`, `surface`, `start`, `access`, `best`, `note`, `link` (tylko https), `source`, `checked` (data sprawdzenia), `starter` (trasa startowa, id `start-<klucz>`), `walks` [{date, with, km, rating, note, photo {assetId, thumbId, sha}}] | 9 |
 | `pl_goals` | wspólne cele (`who: 'ab'`): `title`, `unit`, `start`, `target`, `current`, `deadline`, `steps` [{text, done}], `log` [{date, value}], `status` (active, done, dropped), `reviews` [{q, verdict, note, date}] | 9 |
-| `pl_game` | rekordy z gry | 10 |
+| `pl_game` | gra z Bailey i Ivo, dokument na osobę (`a`, `b`): `who`, `best` {bailey, ivo}, `bestAt` {bailey, ivo}, `games`, `last` | 10 |
 | `data/users/{id}` | prywatna część konta, każdy dokument z polem `who`: cele osobiste (`kind: 'goal'`, pola jak w `pl_goals`), plany treningów (`kind: 'tplan'`: `name`, `type`, `exercises` [{name, kind: sila, dystans, czas}]), treningi (`kind: 'tlog'`: `date`, `planId`, `items` [{name, kind, sets [{reps, kg}], km, min}], `note`). Bez kalorii | 9 |
 
 Dokładne pola każdej kolekcji opisuję w tej tabeli i na początku `dom.js` / `plany.js` w etapie, w którym powstaje.

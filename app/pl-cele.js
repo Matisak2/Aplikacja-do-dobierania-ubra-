@@ -8,7 +8,7 @@
    Prywatne wpisy widzi tylko osoba z pola who (wybrana w ⚙️ „Kto używa tego telefonu”). Aplikacja działa na jednym koncie Claude,
    więc technicznie obie osoby mogą je zobaczyć, zmieniając to ustawienie. Bez kalorii i bez porad zdrowotnych.
    Najwyżej 5 aktywnych celów na osobę (osobiste + wspólne). */
-import {esc, live, one, on, add, patch, remove, toast, success, sheet, closeSheet, empty, pname, fmtD, today, addDays, plural, uid, norm, me, userId} from './wspolne.js';
+import {esc, live, one, on, add, patch, remove, toast, success, sheet, closeSheet, empty, pname, fmtD, today, addDays, plural, uid, norm, me, userId, changes} from './wspolne.js';
 
 export const COLS = ['pl_goals', 'dom_settings'];
 export const MAX_ACTIVE = 5;
@@ -122,7 +122,7 @@ const numIn = v => v != null && v !== '' ? String(v).replace('.', ',') : '';
 const toNum = v => { const s = String(v ?? '').trim().replace(',', '.'); return s === '' ? null : Number(s); };
 export function goalSheet(g0) {
   const who = me(); if (!who) { toast('Wybierz w ⚙️, kto używa tego telefonu.', {bad: true}); return; }
-  const isNew = !g0?.id; const g = JSON.parse(JSON.stringify(g0 || {who: privOk ? who : 'ab', status: 'active', steps: [], log: [], reviews: [], deadline: '2027-12-31'}));
+  const isNew = !g0?.id, orig = JSON.parse(JSON.stringify(g0 || {})); const g = JSON.parse(JSON.stringify(g0 || {who: privOk ? who : 'ab', status: 'active', steps: [], log: [], reviews: [], deadline: '2027-12-31'}));
   g.steps = g.steps || []; g.log = g.log || [];
   const el = sheet({title: isNew ? 'Nowy cel' : g.title, body: '<div data-gb style="display:flex;flex-direction:column;gap:12px"></div>', foot: `<button type="button" class="dom-btn" data-close>Anuluj</button><button type="button" class="dom-btn pri" data-ok>Zapisz</button>`});
   const body = el.querySelector('[data-gb]');
@@ -157,12 +157,11 @@ export function goalSheet(g0) {
       const bad = ['start', 'target', 'current'].find(k => g[k] != null && !Number.isFinite(g[k])); if (bad) { toast('Wpisz liczbę, np. 10 albo 2,5.', {bad: true}); return; }
       if (g.target == null && !g.steps.length) { toast('Dodaj liczbę do osiągnięcia albo małe kroki, żeby było widać postęp.', {bad: true}); return; }
       if (g.who !== 'ab' && !PRIV) { toast('Prywatna część konta nie działa. Zapisz cel jako wspólny.', {bad: true}); return; }
-      const cur = isNew ? {} : (one(pathOf(g), g.id) || {});
-      if (!isNew && g.current != null && g.current !== cur.current) g.log = [...g.log, {date: today(), value: g.current}].slice(-60);
+      if (!isNew && g.current != null && g.current !== orig.current) g.log = [...g.log, {date: today(), value: g.current}].slice(-60);
       if (isNew && g.current != null) g.log = [{date: today(), value: g.current}];
       const data = {title: g.title.slice(0, 120), who: g.who, unit: g.unit || '', start: g.start, target: g.target, current: g.current ?? g.start ?? null, deadline: g.deadline || null, steps: g.steps.filter(s => s.text), log: g.log, status: g.status || 'active', reviews: g.reviews || [], ...(g.who !== 'ab' ? {kind: 'goal'} : {})};
       if (isNew && !limitOk(g.who)) { toast(`Najwyżej ${MAX_ACTIVE} aktywnych celów na osobę. Zakończ albo odpuść któryś.`, {bad: true}); return; }
-      try { if (isNew) await add(pathOf(g), data); else { const df = Object.fromEntries(Object.entries(data).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(cur[k] ?? null))); if (Object.keys(df).length) await patch(pathOf(g), g.id, df); }
+      try { if (isNew) await add(pathOf(g), data); else { const df = changes(orig, data, one(pathOf(g), g.id)); if (Object.keys(df).length) await patch(pathOf(g), g.id, df); }
         closeSheet(); success(isNew ? 'Dodano cel' : 'Zapisano'); } catch { toast('Nie udało się zapisać.', {bad: true}); }
     }
   });

@@ -7,7 +7,7 @@
      costs [{id, text, amount (grosze), paidBy ('a'|'b'|id gościa)}], split (true: składamy się), splitWho [kto się składa: 'a','b', id gości],
      after {good, tooMuch} (notatka po imprezie), invite (dopisek do zaproszenia)
    Imiona gości nie trafiają do AI: pomysły na menu dostają tylko liczbę osób, okazję, diety i alergie. */
-import {esc, live, one, on, add, patch, remove, toast, success, sheet, closeSheet, empty, pname, zl, parseZl, fmtD, fmtLong, parseYmd, today, addDays, daysBetween, plural, uid, norm} from './wspolne.js';
+import {esc, live, one, on, add, patch, remove, toast, success, sheet, closeSheet, empty, pname, zl, parseZl, fmtD, fmtLong, parseYmd, today, addDays, daysBetween, plural, uid, norm, changes} from './wspolne.js';
 
 export const COLS = ['pl_parties', 'dom_settings'];
 /* szablony: propozycje do zmiany (ilości na osobę to punkt wyjścia, nie przepis) */
@@ -102,7 +102,7 @@ export function newFromTemplate(k) {
 const fld = (label, inner) => `<label class="dom-fld"><span>${label}</span>${inner}</label>`;
 const zIn = gr => gr != null && gr !== '' ? (gr / 100).toFixed(2).replace('.', ',') : '';
 export function partySheet(p0) {
-  const isNew = !p0?.id; const p = JSON.parse(JSON.stringify(p0 || {hosts: 2, guests: [], menu: [], tasks: [], timeline: [], costs: []}));
+  const isNew = !p0?.id, orig = JSON.parse(JSON.stringify(p0 || {})); const p = JSON.parse(JSON.stringify(p0 || {hosts: 2, guests: [], menu: [], tasks: [], timeline: [], costs: []}));
   for (const k of ['guests', 'menu', 'tasks', 'timeline', 'costs']) p[k] = p[k] || [];
   let tab = 'goscie';
   const el = sheet({title: isNew ? 'Nowa impreza' : (p.name || 'Impreza'), body: '<div data-pb style="display:flex;flex-direction:column;gap:12px"></div>',
@@ -190,7 +190,7 @@ export function partySheet(p0) {
       if (bad) { toast('Wpisz liczbę, np. 45 albo 0,5.', {bad: true}); bad.focus(); return; }
       const data = {name: p.name || TEMPLATES[p.kind]?.name || 'Impreza', kind: p.kind || null, date: p.date || null, time: p.time || '', place: p.place || '', hosts: p.hosts ?? 2, budget: p.budget ?? null, maybe: !!p.maybe,
         guests: p.guests, menu: p.menu.filter(m => m.name), tasks: p.tasks.filter(x => x.text), timeline: p.timeline.filter(x => x.text || x.time), costs: p.costs.filter(c => c.text || c.amount), split: !!p.split, splitWho: p.splitWho || [], after: p.after || {}, invite: p.invite || ''};
-      try { if (isNew) await add('pl_parties', data); else { const cur = one('pl_parties', p.id) || {}; const df = Object.fromEntries(Object.entries(data).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(cur[k] ?? null))); if (Object.keys(df).length) await patch('pl_parties', p.id, df); }
+      try { if (isNew) await add('pl_parties', data); else { const df = changes(orig, data, one('pl_parties', p.id)); if (Object.keys(df).length) await patch('pl_parties', p.id, df); }
         closeSheet(); success(isNew ? 'Dodano imprezę' : 'Zapisano'); } catch { toast('Nie udało się zapisać.', {bad: true}); }
     }
   });

@@ -360,6 +360,6 @@ export function modelSheet(m) {
     if (val(el, 'link') && !safeUrl(val(el, 'link'))) { toast('Link musi zaczynać się od https://', {bad: true}); return; }
     const ch = {name: val(el, 'name') || 'Model', status: d.status, photos: d.photos, version: val(el, 'version'), filament: val(el, 'filament'), settings: val(el, 'settings'), portal: d.portal,
       link: safeUrl(val(el, 'link')) || '', price: parseZl(val(el, 'price')), fee, license: val(el, 'license'), downloads: ints[0], sales: ints[1], revenue: parseZl(val(el, 'revenue')), checks: d.checks};
-    try { if (isNew) await add('dom_models', ch); else { const df = diff(ch, one('dom_models', m.id)); if (Object.keys(df).length) await patch('dom_models', m.id, df); } closeSheet(); success(isNew ? 'Dodano model' : 'Zapisano'); } catch { toast('Nie udało się zapisać.', {bad: true}); }
+    try { if (isNew) await add('dom_models', ch); else { const df = diff(ch, m); /* tylko to, co zmieniono w tej karcie (drugi telefon mógł w tym czasie zmienić inne pola) */ if (Object.keys(df).length) await patch('dom_models', m.id, df); } closeSheet(); success(isNew ? 'Dodano model' : 'Zapisano'); } catch { toast('Nie udało się zapisać.', {bad: true}); }
   });
 }

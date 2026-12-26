@@ -5,7 +5,7 @@
      starter (klucz trasy startowej z dom-zasady.js; dokument ma wtedy id 'start-<klucz>', więc dwa telefony nie dodadzą jej dwa razy),
      walks [{id, date, with ['a','b', inne imiona], km, rating (1–5), note, photo {assetId, thumbId, sha}}]
    Przebieg trasy: tylko link, bez map w aplikacji. Pogoda: z dokumentu weather/szczecin, tylko gdy prognoza jest aktualna. */
-import {esc, live, one, on, add, patch, remove, toast, success, sheet, closeSheet, empty, pname, fmtD, today, plural, safeUrl, uid, norm, pickFiles, uploadPhoto, blob, me} from './wspolne.js';
+import {esc, live, one, on, add, patch, remove, toast, success, sheet, closeSheet, empty, pname, fmtD, today, plural, safeUrl, uid, norm, pickFiles, uploadPhoto, blob, me, changes} from './wspolne.js';
 import {ROUTES, ROUTES_CHECKED, PACE_KMH} from './dom-zasady.js';
 
 export const COLS = ['pl_routes', 'weather', 'dom_settings'];
@@ -97,7 +97,7 @@ function randomSheet() {
 const fld = (label, inner) => `<label class="dom-fld"><span>${label}</span>${inner}</label>`;
 const inp = (k, v, extra = '') => `<input data-f="${k}" value="${esc(v ?? '')}" ${extra}>`;
 export function routeSheet(r0) {
-  const isNew = !r0?.id; const r = JSON.parse(JSON.stringify(r0 || {mode: 'pieszo', walks: []})); r.walks = r.walks || [];
+  const isNew = !r0?.id, orig = JSON.parse(JSON.stringify(r0 || {})); const r = JSON.parse(JSON.stringify(r0 || {mode: 'pieszo', walks: []})); r.walks = r.walks || [];
   const el = sheet({title: isNew ? 'Nowa trasa' : r.name, body: '<div data-rt style="display:flex;flex-direction:column;gap:12px"></div>',
     foot: `<button type="button" class="dom-btn" data-close>Anuluj</button><button type="button" class="dom-btn pri" data-ok>Zapisz</button>`});
   const body = el.querySelector('[data-rt]');
@@ -136,7 +136,7 @@ export function routeSheet(r0) {
       const bad = [...body.querySelectorAll('[data-f=km],[data-f=min],[data-f=up]')].find(i => i.value.trim() && !(Number(i.value.replace(',', '.')) >= 0)); if (bad) { toast('Wpisz liczbę, np. 7,5.', {bad: true}); bad.focus(); return; }
       if (r.link && !safeUrl(r.link)) { toast('Link musi zaczynać się od https://', {bad: true}); return; }
       const data = {name: r.name, mode: r.mode, km: r.km ?? null, min: r.min ?? null, up: r.up ?? null, difficulty: r.difficulty, surface: r.surface, start: r.start, access: r.access, best: r.best, link: r.link ? safeUrl(r.link) : null, note: r.note};
-      try { if (isNew) await add('pl_routes', {...data, walks: []}); else { const cur = one('pl_routes', r.id) || {}; const df = Object.fromEntries(Object.entries(data).filter(([k, v]) => (v ?? null) !== (cur[k] ?? null))); if (Object.keys(df).length) await patch('pl_routes', r.id, df); }
+      try { if (isNew) await add('pl_routes', {...data, walks: []}); else { const df = changes(orig, data, one('pl_routes', r.id)); if (Object.keys(df).length) await patch('pl_routes', r.id, df); }
         closeSheet(); success(isNew ? 'Dodano trasę' : 'Zapisano'); } catch { toast('Nie udało się zapisać.', {bad: true}); }
     }
   });
