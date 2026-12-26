@@ -141,3 +141,38 @@ export const SHORTCUT_STEPS = [
   '„Zmień nazwę pliku” (Rename File) na ten tekst. Skrót zmienia nazwę samego pliku, więc jeśli chcesz zostawić oryginał, najpierw go skopiuj.',
   'Użycie: w Plikach zaznacz pliki › Udostępnij › „Nazwy plików”.'
 ];
+
+/* ---------- Plany › Trasy: trasy startowe wokół Szczecina (etap 9) ----------
+   Tylko to, co podają źródła: długość, czas przejścia (jeśli podany), przewyższenie, start i nawierzchnia (jeśli opisana).
+   Czego źródło nie podaje, zostaje puste (null) do uzupełnienia po przejściu. Przebieg: tylko link do źródła, bez map w aplikacji.
+   km: długość ze źródła; min: czas ze źródła (minuty) albo null; up: suma podejść (m). */
+export const ROUTES_CHECKED = '2026-12-26';
+export const ROUTES = [
+  {key: 'gronski', mode: 'pieszo', name: 'Szlak im. Stanisława Grońskiego (niebieski)', km: 35, min: 597, up: 529, difficulty: null, surface: null,
+    start: 'Szczecin Zdunowo (stacja kolejowa) → Szczecin Zdroje', access: 'Oba końce przy stacjach kolejowych: Szczecin Zdunowo i Szczecin Zdroje.', best: null,
+    note: 'Przez Puszczę Bukową, m.in. Kołowo, Królewski Bruk i Dęby Krzywoustego. Szlak w jedną stronę.',
+    source: 'mapa-turystyczna.pl', link: 'https://mapa-turystyczna.pl/trail/szlak-im-stanislawa-gronskiego-szlak-gorski-cy3'},
+  {key: 'zdunowo', mode: 'pieszo', name: 'Szczecin Zdunowo – Szosa Stargardzka (odcinek szlaku niebieskiego)', km: 4.3, min: 70, up: null, difficulty: null, surface: null,
+    start: 'Szczecin Zdunowo', access: 'Start przy stacji kolejowej Szczecin Zdunowo.', best: null,
+    note: 'Pierwszy odcinek Szlaku im. Grońskiego. W jedną stronę.', source: 'mapa-turystyczna.pl', link: 'https://mapa-turystyczna.pl/trail/26139'},
+  {key: 'arkonski', mode: 'pieszo', name: 'Szlak przez Las Arkoński i Wzgórza Warszewskie (zielony)', km: 14.3, min: 245, up: 242, difficulty: null, surface: null,
+    start: 'Szczecin Skolwin → Las Arkoński', access: null, best: null,
+    note: 'Przez Wielecką Górę, najwyższy punkt Wzgórz Warszewskich. W jedną stronę.', source: 'mapa-turystyczna.pl', link: 'https://mapa-turystyczna.pl/trail/szlak-przez-las-arkonski-i-wzgorza-warszewskie-c6t'},
+  {key: 'wkrzanska', mode: 'pieszo', name: 'Szlak Puszczy Wkrzańskiej im. Stefana „Taty” Kaczmarka (czerwony)', km: 43.4, min: 678, up: null, difficulty: null, surface: null,
+    start: 'Trzebież → Szczecin Głębokie', access: null, best: null,
+    note: 'Przez całą Puszczę Wkrzańską z północy na południe. W jedną stronę; można przejść fragment.', source: 'mapa-turystyczna.pl', link: 'https://mapa-turystyczna.pl/trail/szlak-puszczy-wkrzanskiej-im-stefana-taty-kaczmarka-ci4'},
+  {key: 'bukowa-petla', mode: 'rower', name: 'Pętla Szczecin Prawobrzeże – Kołbacz – Puszcza Bukowa', km: 40, min: null, up: 328, difficulty: 'średnia', surface: 'wydzielona droga rowerowa na dawnym nasypie kolejowym, w puszczy droga szutrowa',
+    start: 'Szczecin Prawobrzeże (pętla)', access: null, best: null,
+    note: 'Część po Trasie Pojezierzy Zachodnich. Pod koniec prawie cały czas z górki.', source: 'rowery.wzp.pl (Pomorze Zachodnie)', link: 'https://rowery.wzp.pl/8797-pomorze-zachodnie-petla-szczecin-prawobrzeze-kolbacz-puszcza-bukowa'},
+  {key: 'plonia', mode: 'rower', name: 'Doliną Płoni przez Pojezierza Zachodnie', km: 45, min: null, up: null, difficulty: 'średnia', surface: null,
+    start: 'Szczecin (pętla przez Kołbacz i Kobylankę)', access: null, best: null,
+    note: 'Strona trasy podaje ok. 45 km; na innych stronach portalu widnieje 38,4 km. Sprawdź licznikiem.', source: 'rowery.wzp.pl (Pomorze Zachodnie)', link: 'https://rowery.wzp.pl/11618-pomorze-zachodnie-dolina-ploni-przez-pojezierza-zachodnie'},
+  {key: 'hintersee', mode: 'rower', name: 'Przygraniczna pętla Szczecin – Hintersee', km: 58.8, min: null, up: 204, difficulty: null, surface: null,
+    start: 'Szczecin (pętla)', access: 'Na stronie trasy jest opis dojazdu autobusem.', best: null,
+    note: 'Pętla przez granicę z Niemcami. Weź dowód osobisty.', source: 'rowery.wzp.pl (Pomorze Zachodnie)', link: 'https://rowery.wzp.pl/12981-pomorze-zachodnie-przygraniczna-petla-szczecin-hintersee'},
+  {key: 'trzebiez', mode: 'rower', name: 'Wokół Zalewu Szczecińskiego, etap VII: Trzebież – Szczecin', km: 37, min: null, up: null, difficulty: null, surface: 'wydzielone drogi rowerowe wzdłuż drogi wojewódzkiej',
+    start: 'Trzebież → Szczecin', access: null, best: null,
+    note: 'Przez Police i Puszczę Wkrzańską. W jedną stronę.', source: 'rowery.wzp.pl (Pomorze Zachodnie)', link: 'https://rowery.wzp.pl/4518-pomorze-zachodnie-wokol-zalewu-szczecinskiego-etap-vii-trzebiez-szczecin'}
+];
+/* szacunek czasu, gdy źródło go nie podaje (wyraźnie oznaczony w aplikacji jako „ok.”) */
+export const PACE_KMH = {pieszo: 4, rower: 15};

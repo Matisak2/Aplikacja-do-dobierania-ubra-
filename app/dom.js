@@ -20,6 +20,8 @@ import * as druk from './dom-druk.js';
 import * as telefon from './dom-telefon.js';
 import * as wyjazdy from './pl-wyjazdy.js';
 import * as imprezy from './pl-imprezy.js';
+import * as trasy from './pl-trasy.js';
+import * as cele from './pl-cele.js';
 
 /* zakładki gotowe: moduł z render(el, ctx), leave(), click(e), fab(), search(q) */
 const READY = {sprzedaz, pudla, zapasy, druk, telefon};
@@ -30,10 +32,10 @@ let root = null, main = null, tab = 'sprzedaz', offs = [], ctx = null, cur = nul
 
 /* sprawy „Na dziś”: zbierane z zakładek (każda ma tasks(): [{id, icon, text, act, run, snooze}]) */
 /* sprawy przed wyjazdem i imprezą (pokój Plany) też trafiają do „Na dziś” */
-const PLANS = {wyjazdy, imprezy};
+const PLANS = {wyjazdy, imprezy, trasy, cele};
 export function todayTasks() { return [...Object.values(READY), ...Object.values(PLANS)].flatMap(m => { try { return m.tasks?.() || []; } catch { return []; } }); }
 /* liczba spraw na dziś dla kafelka na ekranie startowym */
-export function count(cb) { const f = () => cb(todayTasks().length); const offs = ['dom_settings', 'dom_sales', 'dom_items', 'dom_stock', 'dom_docs', 'dom_coupons', 'dom_cards', 'dom_prints', 'dom_filaments', 'dom_phone', 'pl_trips', 'pl_parties'].map(c => on(c, f)); return () => offs.forEach(o => o()); }
+export function count(cb) { const f = () => cb(todayTasks().length); const offs = ['dom_settings', 'dom_sales', 'dom_items', 'dom_stock', 'dom_docs', 'dom_coupons', 'dom_cards', 'dom_prints', 'dom_filaments', 'dom_phone', 'pl_trips', 'pl_parties', 'pl_goals'].map(c => on(c, f)).concat(cele.watchPriv(f)); return () => offs.forEach(o => o()); }
 function todaySheet() {
   const el = sheet({title: '☀️ Na dziś', body: '<div data-tl style="display:flex;flex-direction:column;gap:8px"></div>', foot: `<button type="button" class="dom-btn" data-copyl>📋 Skopiuj listę</button><button type="button" class="dom-btn pri" data-close>Zamknij</button>`});
   let list = [];
@@ -66,7 +68,7 @@ export function mount(el, opt = {}) {
       if (cur?.click?.(e)) return;
     });
   }
-  offs.push(on('dom_settings', draw), ...['dom_sales', 'dom_items', 'dom_stock', 'dom_docs', 'dom_coupons', 'dom_cards', 'dom_prints', 'dom_filaments', 'dom_phone', 'pl_trips', 'pl_parties'].map(c => on(c, drawToday)));
+  offs.push(on('dom_settings', draw), ...['dom_sales', 'dom_items', 'dom_stock', 'dom_docs', 'dom_coupons', 'dom_cards', 'dom_prints', 'dom_filaments', 'dom_phone', 'pl_trips', 'pl_parties', 'pl_goals'].map(c => on(c, drawToday)), cele.watchPriv(drawToday));
   draw();
 }
 export function unmount() { for (const f of offs) f(); offs = []; cur?.leave?.(); cur = null; }
@@ -81,7 +83,7 @@ function searchSheet() {
   const q = el.querySelector('[data-q]'), res = el.querySelector('[data-res]'); let hits = [];
   const run = () => {
     const v = q.value.trim(); hits = v ? [...Object.values(READY), ...Object.values(PLANS)].flatMap(m => m.search?.(v) || []).slice(0, 60) : [];
-    res.innerHTML = !v ? '<p class="dom-mini">Szuka w pudłach, rzeczach, sprzedaży, zapasach, terminach, naprawach, poradniku, wydrukach, filamentach, modelach 3D, porządkach w telefonie, wyjazdach i imprezach.</p>'
+    res.innerHTML = !v ? '<p class="dom-mini">Szuka w pudłach, rzeczach, sprzedaży, zapasach, terminach, naprawach, poradniku, wydrukach, filamentach, modelach 3D, porządkach w telefonie, wyjazdach, imprezach, trasach, celach i planach treningów.</p>'
       : hits.length ? hits.map((h, i) => `<button type="button" class="dom-row" data-hit="${i}" style="width:100%;text-align:left"><span style="font-size:22px">${h.icon}</span><span class="t"><b>${esc(h.title)}</b><span class="dom-mini">${esc(h.sub)}</span></span>${h.badge ? `<span class="dom-num" style="font-size:22px">${esc(h.badge)}</span>` : ''}</button>`).join('')
       : empty('Nic nie znalazłem', 'Spróbuj innego słowa.', 'lupa');
   };
