@@ -53,7 +53,9 @@ Artefakt claude.ai z kilku plików (możliwości: baza `db`, zdjęcia `assets`, 
 - `app/dom-sprzedaz.js`: zakładka 🏷️ Sprzedaż (tablica, karta ogłoszenia, ceny i obniżki, odpowiedzi dla kupujących, wysyłka, zysk, rodzina, licznik podatkowy, zestawy, sesja i poprawa zdjęć, „Czy to się opłaca?”).
 - `app/dom-szafa.js`: most Szafa ↔ Sprzedaż: „🏷️ Sprzedaj” i „🎁 Oddaj” z karty ubrania, pytanie o ukrycie po sprzedaży, przywracanie.
 - `app/dom-znajdz.js`: Sprzedaż › Znajdź: dawno nienoszone, „Przejrzyj szafę”, obchód mieszkania, lista rzeczy, o których się zapomina, kreator „sprzedać, oddać czy wyrzucić”, wycena półki.
-- `app/dom-ai.js`: funkcje AI (wbudowane `sample`, tylko po stuknięciu): opis ogłoszenia ze zdjęcia, ceny z sieci ze źródłami, odpowiedź do kupującego, wycena półki, słabe punkty pomysłu. Wynik zawsze najpierw do poprawienia; bez AI przyciski znikają, a wszystko da się wpisać ręcznie.
+- `app/dom-ai.js`: funkcje AI (wbudowane `sample`, tylko po stuknięciu): opis ogłoszenia ze zdjęcia, ceny z sieci ze źródłami, odpowiedź do kupującego, wycena półki, słabe punkty pomysłu, kroki drobnej naprawy. Wynik zawsze najpierw do poprawienia; bez AI przyciski znikają, a wszystko da się wpisać ręcznie.
+- `app/dom-zapasy.js`: zakładka 🗓️ Zapasy: karma (kiedy się skończy, kiedy zamówić, ostrzeżenie przed zapasem starej karmy po zmianie), zapasy domowe z „kup więcej”, terminy dokumentów, kody i wyprzedaże, drobne naprawy.
+- `app/dom-poradnik.js`: Zapasy › Poradnik: karty Siri i Skrótów (lampy MiLight), Wi-Fi dla gości z kodem QR, instrukcja dla opiekuna kotów (obraz, PDF z listą na każdy dzień, tekst).
 - `app/dom-zasady.js`: jedyne miejsce z przepisami i liczbami z zewnątrz (zasada 6 miesięcy dla PIT, progi DAC7, gabaryty InPost i ORLEN Paczka), każde ze źródłem i datą sprawdzenia.
 - `app/qr.js`: generator kodów QR (biblioteka qrcode-generator 1.4.4, Kazuhiko Arase, licencja MIT), wczytywany dopiero przy etykietach.
 - `app/cats.js`: rysunki Bailey i Ivo, skopiowane bez zmian z repozytorium Budżetu M&W.
@@ -94,11 +96,11 @@ Zasady wspólne dla wszystkich nowych kolekcji:
 | `dom_boxes` | pudła: `no` (numer, unikalny), `name`, `place`, `photo` `{assetId, thumbId, sha}`, `note`. Kod QR na etykiecie prowadzi do `…#pudlo-<no>` | 2 |
 | `dom_sales` | ogłoszenia i sprzedaż: `itemIds` (rzeczy z `dom_items`; więcej niż jedna = zestaw), `title`, `desc`, `keywords`, `stage` (pomysl, zdjecia, gotowe, wystawione, wyslac, sprzedane, oddane, wyrzucone), `portal` (vinted, olx, allegro), `url`, `price`, `minPrice`, `comps` (ceny podobnych ofert), `likes`, `listedAt`, `refreshedAt`, `priceChangedAt`, `priceHistory` [`{d, price}`], `shots`, `fragile`, `soldAt`, `soldPrice`, `packCost`, `otherCost`, `seller` (a/b), `taxKind` (private, resale, print), `famShare` (% zysku dla rodziny), `settled`, `settledAt`, `setId`, `snoozeUntil`, `source` (szafa, mail), `fromItem`, `giveAway` (do oddania) | 3, 4 |
 | `dom_ideas` | „Czy to się opłaca?”: `name`, `type` (usluga, produkt, plik, odsprzedaz), `price`, `cost`, `startCost`, `goal`, `hours`, `test` `{plan, success, until, result, resultAt}` | 3 |
-| `dom_stock` | zapasy, w tym karma Bailey i Ivo | 5 |
-| `dom_docs` | terminy dokumentów (bez numerów i skanów) | 5 |
-| `dom_coupons` | kody, cashback, kalendarz wyprzedaży | 5 |
-| `dom_repairs` | drobne naprawy | 5 |
-| `dom_cards` | poradnik: lampy MiLight, Siri i Skróty, instrukcja dla opiekuna kotów | 5 |
+| `dom_stock` | karma Bailey i Ivo w dokumentach `karma-mokra` i `karma-sucha` (stałe id): `qty` (mokra w puszkach, sucha w gramach), `qtyAt` (data policzenia; dalej aplikacja odejmuje dzienne zużycie), `cats` (2), `meals` (3), `times`, `perMealG`, `perDayG`, `canG` (400), `containerG` (pojemnik 7500 g), `leadDays` (7), `switchDate` (2027-03-15: karma dla dorosłych po sterylizacji), `newFood`; zapasy domowe (`kind: 'item'`): `name`, `cat`, `qty`, `unit`, `min`, `usualPrice`, `seenPrice`, `seenAt`, `lastGoodPrice`, `lastGoodAt` (grosze), `perishable`, `shop` | 5 |
+| `dom_docs` | terminy dokumentów: `who`, `type` (dowod, paszport, prawojazdy, probny, inne), `name`, `until`, `remindDays`. Bez numerów i skanów | 5 |
+| `dom_coupons` | `type` (code, cashback, sale), `shop`, `code`, `what`, `until` (kod znika po terminie), `date` i `remindDays` (wyprzedaż) | 5 |
+| `dom_repairs` | `title`, `area` (inne, prad, gaz, woda: przy trzech ostatnich karta mówi, kiedy wezwać fachowca), `steps`, `tools`, `parts`, `cost` (grosze), `before`, `after` (zdjęcia), `status` (todo, done), `doneAt` | 5 |
+| `dom_cards` | poradnik: karty `type: 'scene'` (`icon`, `title`, `when`, `steps`, `siri`); `wifi` (`ssid`, `pass`, `enc`, `hidden`; hasło żyje tylko w bazie, kod QR rysuje telefon); `opiekun` (instrukcja dla opiekuna kotów: `from`, `to`, `food`, `litter`, `water`, `play`, `habits`, `avoid`, `keys`, `extra`, `phoneUs`, `vetName`, `phoneVet`, `clinic`, `alarm`, `withWifi`, `withAlarm`) | 5 |
 | `dom_prints` | wydruki 3D | 6 |
 | `dom_filaments` | szpule filamentu | 6 |
 | `dom_models` | moje modele 3D | 6 |

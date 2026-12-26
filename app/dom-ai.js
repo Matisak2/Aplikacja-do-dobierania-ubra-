@@ -99,6 +99,20 @@ NIE podawaj zmyślonych liczb o rynku ani statystyk. Jeśli coś zależy od prze
   catch (e) { done(); toast(why(e), {bad: true}); }
 }
 
+/* ---------- instrukcja drobnej naprawy ---------- */
+export async function repair(d, el, onOk) {
+  const btn = el.querySelector('[data-ai]'), done = busy(btn, 'AI myśli…');
+  const area = {prad: 'instalacja elektryczna', gaz: 'gaz', woda: 'woda / hydraulika'}[d.area] || 'zwykła naprawa domowa';
+  const prompt = `Napisz krótką instrukcję drobnej naprawy w mieszkaniu w Polsce, dla osoby bez doświadczenia: „${String(d.title).slice(0, 200)}” (rodzaj: ${area}).
+Zasady: po polsku, 4–10 krótkich kroków, każdy w osobnej linii, zaczynając od zabezpieczenia (np. zakręć wodę, wyłącz bezpiecznik). Jeśli naprawa wymaga fachowca (gaz, praca przy instalacji elektrycznej, przeciek w ścianie), NIE podawaj kroków naprawy, tylko kroki bezpieczeństwa i „wezwij fachowca”. Nie podawaj cen ani marek. Zaznacz, czego nie jesteś pewien.
+JSON: {"steps": "krok 1\nkrok 2", "tools": "narzędzia po przecinku", "parts": "części po przecinku albo pusto", "pro": true/false (czy lepiej wezwać fachowca), "unsure": ["…"]}`;
+  try {
+    const r = await call('json', prompt, {modelTier: 'default'}); done();
+    review('✨ Propozycja instrukcji', [['steps', 'Kroki', str(r?.steps, 2000), 7], ['tools', 'Narzędzia', str(r?.tools, 300)], ['parts', 'Części', str(r?.parts, 300)]],
+      [r?.pro ? 'AI radzi wezwać fachowca przy tej naprawie.' : '', ...(r?.unsure || []).map(x => 'Niepewne: ' + str(x, 120)), 'To podpowiedź AI. Jeśli coś budzi wątpliwości, zapytaj fachowca.'].filter(Boolean), onOk);
+  } catch (e) { done(); toast(why(e), {bad: true}); }
+}
+
 /* okienko nad bieżącym okienkiem (nie zamyka karty pod spodem) */
 function over(title, body, foot) {
   const ov = document.createElement('div'); ov.className = 'dom-ov dom-root'; ov.style.zIndex = 70;
@@ -115,4 +129,4 @@ function review(title, fields, notes, onOk) {
     '<button type="button" class="dom-btn" data-no>Odrzuć</button><button type="button" class="dom-btn pri" data-yes>Wstaw do karty</button>');
   ov.addEventListener('click', e => { if (!e.target.closest('[data-yes]')) return; const vals = Object.fromEntries([...ov.querySelectorAll('[data-r]')].map(f => [f.dataset.r, f.value.trim()])); ov.remove(); onOk(vals); });
 }
-window.domAI = {describe, prices, reply, shelf, weak, limits};
+window.domAI = {describe, prices, reply, shelf, weak, repair, limits};

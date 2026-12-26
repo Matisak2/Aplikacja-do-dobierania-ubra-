@@ -7,32 +7,32 @@
    - dom_items, dom_boxes rzeczy i pudła: opis pól na początku dom-pudla.js
    - dom_sales, dom_ideas sprzedaż i „Czy to się opłaca?”: opis pól na początku dom-sprzedaz.js; zasady i progi w dom-zasady.js
    - items (Szafa)        tylko nowe, opcjonalne pola forSale, saleId, soldHidden: opis w dom-szafa.js; Znajdź (walk, found, reviewed): dom-znajdz.js
-   - dom_stock            zapasy i karma (5)         - dom_docs       terminy dokumentów, bez numerów i skanów (5)
-   - dom_coupons          kody, cashback, wyprzedaże (5)   - dom_repairs  drobne naprawy (5)   - dom_cards  poradnik: Siri, Skróty, opiekun kotów (5)
+   - dom_stock, dom_docs, dom_coupons, dom_repairs  zapasy i karma, terminy (bez numerów i skanów), kody i wyprzedaże, naprawy: opis w dom-zapasy.js
+   - dom_cards            poradnik: Siri i Skróty, Wi-Fi dla gości, opiekun kotów: opis w dom-poradnik.js
    - dom_prints           wydruki 3D (6)             - dom_filaments  szpule (6)   - dom_models  moje modele 3D (6)
    - dom_phone            porządki w telefonie, osobno 'a' i 'b' (7)
    Kod tego pokoju nie zmienia kolekcji Szafy, poza opcjonalnymi nowymi polami w items (etap 4). */
 import {esc, shell, empty, on, openSettings, seasonVars, markTab, sheet, closeSheet, toast} from './wspolne.js';
 import * as pudla from './dom-pudla.js';
 import * as sprzedaz from './dom-sprzedaz.js';
+import * as zapasy from './dom-zapasy.js';
 
 /* zakładki gotowe: moduł z render(el, ctx), leave(), click(e), fab(), search(q) */
-const READY = {sprzedaz, pudla};
+const READY = {sprzedaz, pudla, zapasy};
 
 export const TABS = [['sprzedaz', '🏷️', 'Sprzedaż'], ['pudla', '📦', 'Pudła'], ['zapasy', '🗓️', 'Zapasy'], ['druk', '🖨️', 'Druk 3D'], ['telefon', '📱', 'Telefon']];
 const SOON = {
-      zapasy: ['Karma Bailey i Ivo: kiedy się skończy i kiedy zamówić', 'Zapasy domowe, terminy dokumentów, kody rabatowe, wyprzedaże', 'Drobne naprawy i poradnik: lampy MiLight, Siri, Skróty', 'Instrukcja dla opiekuna kotów na wyjazd 11 lutego'],
   druk: ['Kolejka wydruków na Creality K1 Max i koszt każdego wydruku', 'Filamenty, które same ubywają po wydruku', 'Kocie gadżety, części zamienne, moje modele 3D'],
   telefon: ['Porządki w zdjęciach: sesje po 10 minut', 'Rok w 100 zdjęciach', 'Nazwy plików, kontakty (.vcf), przegląd uprawnień']
 };
-const STAGE = {sprzedaz: 'etapach 3 i 4', pudla: 'etapie 2', zapasy: 'etapie 5', druk: 'etapie 6', telefon: 'etapie 7'};
+const STAGE = {sprzedaz: 'etapach 3 i 4', pudla: 'etapie 2', druk: 'etapie 6', telefon: 'etapie 7'};
 
 let root = null, main = null, tab = 'sprzedaz', offs = [], ctx = null, cur = null;
 
 /* sprawy „Na dziś”: zbierane z zakładek (każda ma tasks(): [{id, icon, text, act, run, snooze}]) */
 export function todayTasks() { return Object.values(READY).flatMap(m => { try { return m.tasks?.() || []; } catch { return []; } }); }
 /* liczba spraw na dziś dla kafelka na ekranie startowym */
-export function count(cb) { const f = () => cb(todayTasks().length); const offs = ['dom_settings', 'dom_sales', 'dom_items'].map(c => on(c, f)); return () => offs.forEach(o => o()); }
+export function count(cb) { const f = () => cb(todayTasks().length); const offs = ['dom_settings', 'dom_sales', 'dom_items', 'dom_stock', 'dom_docs', 'dom_coupons', 'dom_cards'].map(c => on(c, f)); return () => offs.forEach(o => o()); }
 function todaySheet() {
   const el = sheet({title: '☀️ Na dziś', body: '<div data-tl style="display:flex;flex-direction:column;gap:8px"></div>', foot: `<button type="button" class="dom-btn" data-copyl>📋 Skopiuj listę</button><button type="button" class="dom-btn pri" data-close>Zamknij</button>`});
   let list = [];
@@ -65,7 +65,7 @@ export function mount(el, opt = {}) {
       if (cur?.click?.(e)) return;
     });
   }
-  offs.push(on('dom_settings', draw), on('dom_sales', drawToday), on('dom_items', drawToday));
+  offs.push(on('dom_settings', draw), ...['dom_sales', 'dom_items', 'dom_stock', 'dom_docs', 'dom_coupons', 'dom_cards'].map(c => on(c, drawToday)));
   draw();
 }
 export function unmount() { for (const f of offs) f(); offs = []; cur?.leave?.(); cur = null; }
@@ -80,7 +80,7 @@ function searchSheet() {
   const q = el.querySelector('[data-q]'), res = el.querySelector('[data-res]'); let hits = [];
   const run = () => {
     const v = q.value.trim(); hits = v ? Object.values(READY).flatMap(m => m.search?.(v) || []).slice(0, 60) : [];
-    res.innerHTML = !v ? '<p class="dom-mini">Szuka w pudłach i rzeczach. Kolejne zakładki dochodzą w następnych etapach.</p>'
+    res.innerHTML = !v ? '<p class="dom-mini">Szuka w pudłach, rzeczach, sprzedaży, zapasach, terminach, naprawach i poradniku.</p>'
       : hits.length ? hits.map((h, i) => `<button type="button" class="dom-row" data-hit="${i}" style="width:100%;text-align:left"><span style="font-size:22px">${h.icon}</span><span class="t"><b>${esc(h.title)}</b><span class="dom-mini">${esc(h.sub)}</span></span>${h.badge ? `<span class="dom-num" style="font-size:22px">${esc(h.badge)}</span>` : ''}</button>`).join('')
       : empty('Nic nie znalazłem', 'Spróbuj innego słowa.', 'lupa');
   };
