@@ -4,26 +4,29 @@
    deleted (true = usunięte, da się cofnąć), deletedAt. Kwoty zawsze w groszach (4500 = 45,00 zł). Daty RRRR-MM-DD.
    Zdjęcia: {assetId, thumbId} z assets, w bazie tylko identyfikatory. Osoby: 'a' Mati, 'b' Wercia, 'ab' wspólne, 'fam:<imię>' rodzina.
    - dom_settings/main   kotki ('lots'|'few'|'off'), sellers {vinted,olx,allegro: 'a'|'b'}   (kolejne ustawienia w następnych etapach)
-   - dom_items            rzeczy (etap 2)            - dom_boxes      pudła (etap 2)
+   - dom_items, dom_boxes rzeczy i pudła: opis pól na początku dom-pudla.js
    - dom_sales            ogłoszenia i sprzedaż (3)  - dom_ideas      „Czy to się opłaca?” (3)
    - dom_stock            zapasy i karma (5)         - dom_docs       terminy dokumentów, bez numerów i skanów (5)
    - dom_coupons          kody, cashback, wyprzedaże (5)   - dom_repairs  drobne naprawy (5)   - dom_cards  poradnik: Siri, Skróty, opiekun kotów (5)
    - dom_prints           wydruki 3D (6)             - dom_filaments  szpule (6)   - dom_models  moje modele 3D (6)
    - dom_phone            porządki w telefonie, osobno 'a' i 'b' (7)
    Kod tego pokoju nie zmienia kolekcji Szafy, poza opcjonalnymi nowymi polami w items (etap 4). */
-import {esc, shell, empty, on, openSettings, seasonVars, markTab} from './wspolne.js';
+import {esc, shell, empty, on, openSettings, seasonVars, markTab, sheet, closeSheet} from './wspolne.js';
+import * as pudla from './dom-pudla.js';
+
+/* zakładki gotowe: moduł z render(el, ctx), leave(), click(e), fab(), search(q) */
+const READY = {pudla};
 
 export const TABS = [['sprzedaz', '🏷️', 'Sprzedaż'], ['pudla', '📦', 'Pudła'], ['zapasy', '🗓️', 'Zapasy'], ['druk', '🖨️', 'Druk 3D'], ['telefon', '📱', 'Telefon']];
 const SOON = {
   sprzedaz: ['Tablica: Pomysł → Do zdjęć → Gotowe → Wystawione → Do wysłania → Sprzedane', 'Karta rzeczy, ogłoszenie, ceny, wysyłka, zysk i licznik podatkowy', '„Czy to się opłaca?” dla pomysłów na zarobek', 'Przycisk „🏷️ Sprzedaj” w Szafie i szukanie rzeczy do sprzedania'],
-  pudla: ['Pudła z dużym numerem, miejscem, zdjęciem i zawartością', 'Szukanie: wpisujesz „narty” i widzisz numer pudła', 'Etykiety A4 z kodem QR', 'Tryb pakowania'],
-  zapasy: ['Karma Bailey i Ivo: kiedy się skończy i kiedy zamówić', 'Zapasy domowe, terminy dokumentów, kody rabatowe, wyprzedaże', 'Drobne naprawy i poradnik: lampy MiLight, Siri, Skróty', 'Instrukcja dla opiekuna kotów na wyjazd 11 lutego'],
+    zapasy: ['Karma Bailey i Ivo: kiedy się skończy i kiedy zamówić', 'Zapasy domowe, terminy dokumentów, kody rabatowe, wyprzedaże', 'Drobne naprawy i poradnik: lampy MiLight, Siri, Skróty', 'Instrukcja dla opiekuna kotów na wyjazd 11 lutego'],
   druk: ['Kolejka wydruków na Creality K1 Max i koszt każdego wydruku', 'Filamenty, które same ubywają po wydruku', 'Kocie gadżety, części zamienne, moje modele 3D'],
   telefon: ['Porządki w zdjęciach: sesje po 10 minut', 'Rok w 100 zdjęciach', 'Nazwy plików, kontakty (.vcf), przegląd uprawnień']
 };
 const STAGE = {sprzedaz: 'etapach 3 i 4', pudla: 'etapie 2', zapasy: 'etapie 5', druk: 'etapie 6', telefon: 'etapie 7'};
 
-let root = null, main = null, tab = 'sprzedaz', offs = [];
+let root = null, main = null, tab = 'sprzedaz', offs = [], ctx = null, cur = null;
 
 /* sprawy „Na dziś”: z każdej zakładki; na razie żadnych, bo nie ma jeszcze danych (kolejne etapy dopisują źródła) */
 export function todayTasks() { return []; }
@@ -32,27 +35,61 @@ export function count(cb) { const f = () => cb(todayTasks().length); return on('
 
 export function mount(el, opt = {}) {
   root = el; if (opt.tab && TABS.some(t => t[0] === opt.tab)) tab = opt.tab;
+  ctx = opt.box != null ? {box: opt.box} : null;
   main = shell(root, {title: 'Dom', tabs: TABS, tab});
+  root.querySelector('[data-act=search]').hidden = false;
+  window.domOpen = open;
   if (!root.dataset.bound) {
     root.dataset.bound = '1';
     root.addEventListener('click', e => {
       const t = e.target.closest('[data-tab]');
       if (t) { tab = t.dataset.tab; markTab(root, t); draw(); window.scrollTo(0, 0); return; }
       const a = e.target.closest('[data-act]')?.dataset.act;
-      if (a === 'settings') openSettings(draw);
+      if (a === 'settings') return openSettings(draw);
+      if (a === 'search') return searchSheet();
+      if (a === 'add') return READY[tab]?.fab?.();
+      if (cur?.click?.(e)) return;
     });
   }
   offs.push(on('dom_settings', draw));
   draw();
 }
-export function unmount() { for (const f of offs) f(); offs = []; }
+export function unmount() { for (const f of offs) f(); offs = []; cur?.leave?.(); cur = null; }
 export const state = () => ({tab});
+/* otwórz zakładkę (np. z kodu QR: open('pudla', {box: 7})) */
+export function open(t, c) { tab = t; ctx = c || null; const b = root?.querySelector(`[data-tab="${t}"]`); if (b) markTab(root, b); draw(); window.scrollTo(0, 0); }
+export function openBox(n) { if (tab === 'pudla' && cur === pudla) pudla.openBox(n); else open('pudla', {box: n}); }
+
+/* 🔍 szukanie po całym Domu */
+function searchSheet() {
+  const el = sheet({title: '🔍 Szukaj w Domu', body: `<label class="dom-fld"><span>Czego szukasz?</span><input type="search" data-q placeholder="np. narty, ładowarka, pudło 3" enterkeyhint="search" autocomplete="off"></label><div class="dom-sres" data-res></div>`});
+  const q = el.querySelector('[data-q]'), res = el.querySelector('[data-res]'); let hits = [];
+  const run = () => {
+    const v = q.value.trim(); hits = v ? Object.values(READY).flatMap(m => m.search?.(v) || []).slice(0, 60) : [];
+    res.innerHTML = !v ? '<p class="dom-mini">Szuka w pudłach i rzeczach. Kolejne zakładki dochodzą w następnych etapach.</p>'
+      : hits.length ? hits.map((h, i) => `<button type="button" class="dom-row" data-hit="${i}" style="width:100%;text-align:left"><span style="font-size:22px">${h.icon}</span><span class="t"><b>${esc(h.title)}</b><span class="dom-mini">${esc(h.sub)}</span></span>${h.badge ? `<span class="dom-num" style="font-size:22px">${esc(h.badge)}</span>` : ''}</button>`).join('')
+      : empty('Nic nie znalazłem', 'Spróbuj innego słowa.', 'lupa');
+  };
+  q.addEventListener('input', run); run();
+  res.addEventListener('click', e => { const b = e.target.closest('[data-hit]'); if (b) hits[Number(b.dataset.hit)]?.open(); });
+  setTimeout(() => q.focus(), 50);
+}
 
 function draw() {
   if (!main) return;
   seasonVars(root);
   const tasks = todayTasks();
+  const mod = READY[tab];
+  if (cur && cur !== mod) cur.leave?.();
+  cur = mod || null;
+  root.querySelector('[data-act=add]').hidden = !mod?.fab;
   const today = `<button type="button" class="dom-today" data-act="today"><span style="font-size:20px">☀️</span><b>Na dziś</b><span>${tasks.length ? tasks.length + ' ›' : 'nic pilnego ✓'}</span></button>`;
+  if (mod) {
+    let wrap = main.querySelector('[data-tabbody]');
+    if (!wrap || wrap.dataset.tabbody !== tab) { main.innerHTML = today + `<div data-tabbody="${tab}" style="display:flex;flex-direction:column;gap:12px"></div>`; wrap = main.querySelector('[data-tabbody]'); mod.render(wrap, ctx); }
+    else { main.querySelector('.dom-today').outerHTML = today; if (ctx) mod.render(wrap, ctx); }
+    ctx = null; return;
+  }
   main.innerHTML = today + `<div class="dom-card">${empty(TABS.find(t => t[0] === tab)[2] + ': już wkrótce', `Ta zakładka powstanie w ${STAGE[tab]}.`, tab === 'pudla' ? 'box' : tab === 'druk' ? 'calc' : tab === 'telefon' ? 'lupa' : tab === 'zapasy' ? 'churu' : 'coin')}
     <ul class="dom-soon">${SOON[tab].map(s => `<li>${esc(s)}</li>`).join('')}</ul></div>`;
 }

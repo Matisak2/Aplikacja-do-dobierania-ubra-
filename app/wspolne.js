@@ -269,3 +269,54 @@ export function shell(root, {title, tabs, tab, accent}) {
   return root.querySelector('main');
 }
 export function markTab(root, t) { for (const b of root.querySelectorAll('[data-tab]')) { if (b === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); } }
+
+/* ---------- zdjęcia: duża wersja i miniatura w assets, w bazie tylko identyfikatory; to samo zdjęcie nie jest wgrywane drugi raz ---------- */
+export async function fileHash(file) {
+  const buf = await file.arrayBuffer();
+  try { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].slice(0, 16).map(b => b.toString(16).padStart(2, '0')).join(''); }
+  catch { let h = 2166136261; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 7) { h ^= u[i]; h = Math.imul(h, 16777619); } return 'f' + (h >>> 0).toString(16) + u.length.toString(16); }
+}
+export async function decodeImg(file) {
+  try { return await createImageBitmap(file, {imageOrientation: 'from-image'}); } catch {}
+  const url = URL.createObjectURL(file);
+  try { const im = new Image(); im.src = url; await im.decode(); return im; } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+}
+export function toJpeg(src, max, q) {
+  const w0 = src.width || src.naturalWidth, h0 = src.height || src.naturalHeight, k = Math.min(1, max / Math.max(w0, h0));
+  const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('jpeg')), 'image/jpeg', q));
+}
+/* wszystkie znane zdjęcia z bazy (pole sha) – żeby nie wgrywać ponownie tego samego pliku */
+export const PHOTO_COLS = ['dom_items', 'dom_boxes'];
+export function knownPhoto(sha) {
+  for (const c of PHOTO_COLS) for (const d of watch(c).docs) for (const p of (d.photos || (d.photo ? [d.photo] : []))) if (p?.sha === sha && p.assetId) return {assetId: p.assetId, thumbId: p.thumbId || p.assetId, sha};
+  return null;
+}
+export async function uploadPhoto(file) {
+  const assets = await use('assets'); if (!assets) throw {code: 'noassets'};
+  const sha = await fileHash(file);
+  const known = knownPhoto(sha); if (known) return {...known, reused: true};
+  const src = await decodeImg(file);
+  const big = await toJpeg(src, 1600, 0.85), th = await toJpeg(src, 360, 0.75); src.close?.();
+  const a = await assets.upload(big), t = await assets.upload(th);
+  return {assetId: a.id, thumbId: t.id, sha};
+}
+export const blob = id => id ? '/_blob/' + encodeURIComponent(id) : '';
+/* przycisk wyboru zdjęć: aparat (capture) albo galeria */
+export function pickFiles({camera = false, multiple = false} = {}) {
+  return new Promise(res => {
+    const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if (camera) i.capture = 'environment'; if (multiple) i.multiple = true;
+    i.style.display = 'none'; document.body.append(i);
+    i.onchange = () => { res([...(i.files || [])]); i.remove(); };
+    i.click();
+  });
+}
+
+/* ---------- szukanie: bez wielkości liter i polskich znaków, każde słowo musi pasować ---------- */
+export const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l');
+export const matches = (q, ...fields) => { const words = norm(q).split(/\s+/).filter(Boolean); if (!words.length) return false; const hay = norm(fields.flat().filter(Boolean).join(' ')); return words.every(w => hay.includes(w)); };
+
+/* skrypt z plików strony, wczytywany na żądanie (np. qr.js) */
+const scripts = {};
+export const loadScript = src => scripts[src] || (scripts[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); }));

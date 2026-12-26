@@ -49,6 +49,8 @@ Artefakt claude.ai z kilku plików (możliwości: baza `db`, zdjęcia `assets`, 
 - `app/start.js`: kafelki, powitanie, wczytywanie pokoi dopiero po wejściu.
 - `app/wspolne.js`: wspólne narzędzia: baza (jedna subskrypcja na kolekcję, zapisy pojedynczych pól, usuwanie z „Cofnij”), kwoty, daty, okienka, kotki, ustawienia, kopia danych.
 - `app/dom.js`, `app/plany.js`: pokoje „Dom” i „Plany” (na początku każdego krótki opis danych).
+- `app/dom-pudla.js`: zakładka 📦 Pudła (pudła, rzeczy, tryb pakowania, etykiety PDF z kodem QR).
+- `app/qr.js`: generator kodów QR (biblioteka qrcode-generator 1.4.4, Kazuhiko Arase, licencja MIT), wczytywany dopiero przy etykietach.
 - `app/cats.js`: rysunki Bailey i Ivo, skopiowane bez zmian z repozytorium Budżetu M&W.
 - `scripts/tlo.py`: usuwa tło ze zdjęć ubrań (onnxruntime, numpy, pillow). Używa go nocne zadanie: pobiera zdjęcia z `bgQueue: true`, wycina tło, wgrywa wyniki i podmienia `assetId` i `thumbId`.
 - `scripts/pogoda.py`: pobiera prognozę i tworzy dokument `weather/szczecin`. Zaplanowane zadanie w Claude Code uruchamia go codziennie o 4:47 (czasu polskiego) i zapisuje wynik do bazy aplikacji. Gdy prognozy brakuje, pogodę można wpisać ręcznie i widzą ją obie osoby.
@@ -75,16 +77,16 @@ Zasady wspólne dla wszystkich nowych kolekcji:
 - **Kwoty zawsze w groszach** (liczby całkowite): 4500 = 45,00 zł. Uwaga: `items.price` w Szafie jest w złotych.
 - Daty dni jako `RRRR-MM-DD` (czas lokalny).
 - Osoby: `a` Mati, `b` Wercia, `ab` wspólne, `fam:<imię>` ktoś z rodziny.
-- Zdjęcia: `{assetId, thumbId}` (duża wersja i miniatura w `assets`), w bazie tylko identyfikatory.
+- Zdjęcia: `{assetId, thumbId, sha}` (duża wersja do 1600 px i miniatura 360 px w `assets`, w bazie tylko identyfikatory). `sha` to skrót pliku: to samo zdjęcie dodane drugi raz nie jest wgrywane ponownie.
 - Zmiany zapisywane są jako pojedyncze pola (`update`), żeby dwa telefony nie nadpisywały sobie danych.
 - Aplikacja działa na **jednym koncie Claude** dla obojga, więc wszystko, także `data/users/{id}`, widzą oboje. Pole `who` mówi, czyje to jest.
 - Nie zapisujemy haseł w kodzie, numerów ani skanów dokumentów. Hasło do Wi-Fi dla gości żyje tylko w bazie.
 
 | Kolekcja | Zawartość | Etap |
 |---|---|---|
-| `dom_settings` | dokument `main`: `kotki` (`lots`/`few`/`off`), `sellers` (`{vinted, olx, allegro}` → `a`/`b`: kto ma konto sprzedawcy, domyślnie Vinted = Wercia, OLX i Allegro = Mati). Kolejne ustawienia (obniżki, druk 3D, stawka za godzinę) dochodzą w następnych etapach. | 1 |
-| `dom_items` | rzeczy: nazwa, zdjęcia, rodzaj, marka, rozmiar, wymiary, stan, wady, właściciel, pudło, zakup | 2 |
-| `dom_boxes` | pudła: numer, nazwa, miejsce, zdjęcie | 2 |
+| `dom_settings` | dokument `main`: `kotki` (`lots`/`few`/`off`), `sellers` (`{vinted, olx, allegro}` → `a`/`b`: kto ma konto sprzedawcy, domyślnie Vinted = Wercia, OLX i Allegro = Mati), `labelQr` (kod QR na etykietach, domyślnie tak), opcjonalnie `family` (lista imion), `appUrl` (adres w kodach QR). Kolejne ustawienia (obniżki, druk 3D, stawka za godzinę) dochodzą w następnych etapach. | 1–2 |
+| `dom_items` | rzeczy: `name`, `photos` [`{assetId, thumbId, sha}`], `kind` (ubranie, buty, ksiazka, gra, zabawka, elektronika, kable, sport, dom, dekoracja, narzedzia, kot, kosmetyki, wydruk, inne), `brand`, `size`, `dims` `{l, w, h}` w cm, `weightG` w gramach, `condition` (nowy, jaknowy, dobry, slady, naprawa, czesci), `flaws`, `owner`, `boxId`, `boughtAt`, `buyPrice` (grosze), `note` | 2 |
+| `dom_boxes` | pudła: `no` (numer, unikalny), `name`, `place`, `photo` `{assetId, thumbId, sha}`, `note`. Kod QR na etykiecie prowadzi do `…#pudlo-<no>` | 2 |
 | `dom_sales` | ogłoszenia i sprzedaż: etap tablicy, portal, link, ceny, polubienia, historia cen, wysyłka, zysk, sprzedający | 3 |
 | `dom_ideas` | „Czy to się opłaca?”: pomysły na zarobek i tani test | 3 |
 | `dom_stock` | zapasy, w tym karma Bailey i Ivo | 5 |

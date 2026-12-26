@@ -11,7 +11,8 @@ async function enter(r) {
   if (r === 'start') { drawStart(); return; }
   if (r !== 'dom' && r !== 'plany') return;
   const el = document.getElementById(r === 'dom' ? 'dom-app' : 'pl-app');
-  if (el.dataset.mounted) return;
+  const bx = /^pudlo-(\d+)$/.exec(location.hash.slice(1));
+  if (el.dataset.mounted) { if (bx && r === 'dom') mods.domM?.openBox?.(Number(bx[1])); return; }
   if (!el.innerHTML) el.innerHTML = '<p class="dom-mini" style="padding:24px;text-align:center">Wczytuję…</p>';
   try {
     const m = await load(r);
@@ -24,6 +25,8 @@ async function enter(r) {
   }
 }
 document.addEventListener('dom:room', e => enter(e.detail));
+/* link do pudła, gdy Dom jest już otwarty (np. #dom → #pudlo-3) */
+addEventListener('hashchange', () => { if (/^#pudlo-\d+$/.test(location.hash) && body.dataset.room === 'dom') enter('dom'); });
 
 /* ---------- ekran startowy ---------- */
 let catsDrawn = '';

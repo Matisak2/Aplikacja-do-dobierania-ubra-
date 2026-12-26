@@ -62,6 +62,8 @@ body[data-room=start],body[data-room=dom],body[data-room=plany]{padding-bottom:0
 .dom-seg button{padding:9px 4px;font-weight:700;font-size:14px;min-height:44px}
 .dom-seg button[aria-pressed=true]{background:var(--a-seg);color:var(--a-ink)}
 .dom-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:11px 14px;font-weight:800;font-size:14px;text-align:center;background:#f1f5f9;min-height:44px;text-decoration:none;color:var(--fg)}
+.dom-main .dom-btn:not(.pri):not(.bad){background:#fff;box-shadow:inset 0 0 0 1px var(--ln)}
+.dom-main .dom-card .dom-btn:not(.pri):not(.bad){background:#f1f5f9;box-shadow:none}
 .dom-btn.pri{background:var(--a-btn);color:var(--a-ink)}
 .dom-btn.bad{background:#ffd5dc;color:#9f1239}
 .dom-btn.sm{padding:8px 12px;font-size:13px;border-radius:10px;min-height:40px}
@@ -112,7 +114,7 @@ body[data-room=start],body[data-room=dom],body[data-room=plany]{padding-bottom:0
 .dom-fld>span{font-size:12.5px;font-weight:700;color:var(--mu)}
 .dom-fld input,.dom-fld select,.dom-fld textarea{width:100%;border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:10px;min-height:44px}
 .dom-g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.dom-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:60;background:#334155;color:#fff;padding:10px 14px;border-radius:12px;font-size:13.5px;font-weight:600;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgb(0 0 0 / .25)}
+.dom-toast{position:fixed;left:50%;transform:translateX(-50%);width:max-content;bottom:calc(140px + env(safe-area-inset-bottom,0px));z-index:60;background:#334155;color:#fff;padding:10px 14px;border-radius:12px;font-size:13.5px;font-weight:600;display:flex;gap:14px;align-items:center;max-width:calc(100% - 32px);box-shadow:0 6px 20px rgb(0 0 0 / .25)}
 .dom-toast[data-kind=bad]{background:#9f1239}
 .dom-ov.dom-root{min-height:0;background:rgb(2 6 23 / .5)}
 .dom-toast.dom-root{min-height:0;background:#334155;color:#fff}.dom-toast.dom-root[data-kind=bad]{background:#9f1239}
@@ -138,3 +140,16 @@ body[data-room=start],body[data-room=dom],body[data-room=plany]{padding-bottom:0
 @media (min-width:700px){.dom-start{max-width:620px}}
 @media (prefers-reduced-motion:reduce){.dom-root *,.dom-root{transition:none!important;animation:none!important}.dom-tile:active,.dom-btn:active,.dom-catbox:active{transform:none}}
 .dom-top .dom-back{justify-self:start}
+/* etap 2: pudła i rzeczy */
+.dom-ph{width:48px;height:48px;flex:none;border-radius:12px;background:var(--c,#e0f2fe);display:grid;place-items:center;font-size:24px;overflow:hidden}
+.dom-boxno{min-width:52px;height:52px;padding:0 6px;border-radius:14px;background:#fef3c7;border:1.5px solid #fcd34d;color:#78350f;display:grid;place-items:center;font-size:26px;font-weight:900;line-height:1}
+.dom-phs{display:flex;gap:8px;overflow-x:auto;padding:2px 0}
+.dom-phx{position:relative;flex:none}
+.dom-phx img{width:84px;height:84px;object-fit:cover;border-radius:12px;display:block;border:1px solid var(--ln)}
+.dom-phx button{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;background:#334155;color:#fff;font-size:16px;line-height:1;display:grid;place-items:center}
+.dom-phadd{flex:none;width:84px;height:84px;border-radius:12px;border:1.5px dashed #94a3b8;background:#f8fafc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:24px;color:var(--mu)}
+.dom-phadd span{font-size:11.5px;font-weight:700}
+.dom-g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dom-g4 input{width:100%;border:1px solid #cbd5e1;background:#fff;border-radius:12px;padding:10px 6px;min-height:44px;text-align:center}
+.dom-row[data-box],.dom-row[data-item],.dom-row[data-hit]{cursor:pointer}
+.dom-sres{display:flex;flex-direction:column}
