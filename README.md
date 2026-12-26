@@ -50,6 +50,8 @@ Artefakt claude.ai z kilku plików (możliwości: baza `db`, zdjęcia `assets`, 
 - `app/wspolne.js`: wspólne narzędzia: baza (jedna subskrypcja na kolekcję, zapisy pojedynczych pól, usuwanie z „Cofnij”), kwoty, daty, okienka, kotki, ustawienia, kopia danych.
 - `app/dom.js`, `app/plany.js`: pokoje „Dom” i „Plany” (na początku każdego krótki opis danych).
 - `app/dom-pudla.js`: zakładka 📦 Pudła (pudła, rzeczy, tryb pakowania, etykiety PDF z kodem QR).
+- `app/dom-sprzedaz.js`: zakładka 🏷️ Sprzedaż (tablica, karta ogłoszenia, ceny i obniżki, odpowiedzi dla kupujących, wysyłka, zysk, rodzina, licznik podatkowy, zestawy, sesja i poprawa zdjęć, „Czy to się opłaca?”).
+- `app/dom-zasady.js`: jedyne miejsce z przepisami i liczbami z zewnątrz (zasada 6 miesięcy dla PIT, progi DAC7, gabaryty InPost i ORLEN Paczka), każde ze źródłem i datą sprawdzenia.
 - `app/qr.js`: generator kodów QR (biblioteka qrcode-generator 1.4.4, Kazuhiko Arase, licencja MIT), wczytywany dopiero przy etykietach.
 - `app/cats.js`: rysunki Bailey i Ivo, skopiowane bez zmian z repozytorium Budżetu M&W.
 - `scripts/tlo.py`: usuwa tło ze zdjęć ubrań (onnxruntime, numpy, pillow). Używa go nocne zadanie: pobiera zdjęcia z `bgQueue: true`, wycina tło, wgrywa wyniki i podmienia `assetId` i `thumbId`.
@@ -84,11 +86,11 @@ Zasady wspólne dla wszystkich nowych kolekcji:
 
 | Kolekcja | Zawartość | Etap |
 |---|---|---|
-| `dom_settings` | dokument `main`: `kotki` (`lots`/`few`/`off`), `sellers` (`{vinted, olx, allegro}` → `a`/`b`: kto ma konto sprzedawcy, domyślnie Vinted = Wercia, OLX i Allegro = Mati), `labelQr` (kod QR na etykietach, domyślnie tak), opcjonalnie `family` (lista imion), `appUrl` (adres w kodach QR). Kolejne ustawienia (obniżki, druk 3D, stawka za godzinę) dochodzą w następnych etapach. | 1–2 |
+| `dom_settings` | dokument `main`: `kotki` (`lots`/`few`/`off`), `sellers` (`{vinted, olx, allegro}` → `a`/`b`: kto ma konto sprzedawcy, domyślnie Vinted = Wercia, OLX i Allegro = Mati), `labelQr` (kod QR na etykietach, domyślnie tak), `family` (imiona rodziny), opcjonalnie `appUrl` (adres w kodach QR); sprzedaż: `discDays` (14), `discPct` (10), `relistDays` (30), `startPct` (110), `minPct` (80), `famShare` (50), `myRate` (grosze/h), `eurRate` (zł za 1 €, wpisywany ręcznie). Kolejne ustawienia (obniżki, druk 3D, stawka za godzinę) dochodzą w następnych etapach. | 1–3 |
 | `dom_items` | rzeczy: `name`, `photos` [`{assetId, thumbId, sha}`], `kind` (ubranie, buty, ksiazka, gra, zabawka, elektronika, kable, sport, dom, dekoracja, narzedzia, kot, kosmetyki, wydruk, inne), `brand`, `size`, `dims` `{l, w, h}` w cm, `weightG` w gramach, `condition` (nowy, jaknowy, dobry, slady, naprawa, czesci), `flaws`, `owner`, `boxId`, `boughtAt`, `buyPrice` (grosze), `note` | 2 |
 | `dom_boxes` | pudła: `no` (numer, unikalny), `name`, `place`, `photo` `{assetId, thumbId, sha}`, `note`. Kod QR na etykiecie prowadzi do `…#pudlo-<no>` | 2 |
-| `dom_sales` | ogłoszenia i sprzedaż: etap tablicy, portal, link, ceny, polubienia, historia cen, wysyłka, zysk, sprzedający | 3 |
-| `dom_ideas` | „Czy to się opłaca?”: pomysły na zarobek i tani test | 3 |
+| `dom_sales` | ogłoszenia i sprzedaż: `itemIds` (rzeczy z `dom_items`; więcej niż jedna = zestaw), `title`, `desc`, `keywords`, `stage` (pomysl, zdjecia, gotowe, wystawione, wyslac, sprzedane, oddane, wyrzucone), `portal` (vinted, olx, allegro), `url`, `price`, `minPrice`, `comps` (ceny podobnych ofert), `likes`, `listedAt`, `refreshedAt`, `priceChangedAt`, `priceHistory` [`{d, price}`], `shots`, `fragile`, `soldAt`, `soldPrice`, `packCost`, `otherCost`, `seller` (a/b), `taxKind` (private, resale, print), `famShare` (% zysku dla rodziny), `settled`, `settledAt`, `setId`, `snoozeUntil`, `source` (szafa, mail), `fromItem` | 3 |
+| `dom_ideas` | „Czy to się opłaca?”: `name`, `type` (usluga, produkt, plik, odsprzedaz), `price`, `cost`, `startCost`, `goal`, `hours`, `test` `{plan, success, until, result, resultAt}` | 3 |
 | `dom_stock` | zapasy, w tym karma Bailey i Ivo | 5 |
 | `dom_docs` | terminy dokumentów (bez numerów i skanów) | 5 |
 | `dom_coupons` | kody, cashback, kalendarz wyprzedaży | 5 |
@@ -106,3 +108,12 @@ Zasady wspólne dla wszystkich nowych kolekcji:
 | `data/users/{id}` | prywatna część konta: cele osobiste i treningi z polem `who` | 9 |
 
 Dokładne pola każdej kolekcji opisuję w tej tabeli i na początku `dom.js` / `plany.js` w etapie, w którym powstaje.
+
+### Sprzedaż: jak liczy aplikacja
+
+- Zysk = cena sprzedaży − opakowanie − inne koszty. Przy rzeczy rodziny część zysku (domyślnie 50%) jest dla nich, a przycisk „Rozliczone” to odhacza.
+- Cena: mediana wpisanych cen podobnych ofert; start = 110% mediany, minimum = 80% (zaokrąglone do złotych, zmienisz w ⚙️).
+- Obniżka: po 14 dniach bez zmian −10%, zaokrąglone w dół do złotych, nigdy poniżej ceny minimalnej. Rzeczy bez polubień po 30 dniach: „wystaw od nowa”.
+- PIT: rzecz wolna od podatku od pierwszego dnia 7. miesiąca po miesiącu zakupu (zakup 10.01.2026 → 1.08.2026).
+- Licznik DAC7: osobno dla każdej osoby, portalu i roku; liczy tylko rzeczy prywatne, odsprzedaż i wydruki pokazuje osobno. To informacja, nie porada podatkowa.
+- Aplikacja nie loguje się na Vinted ani OLX: przyciski tylko otwierają ich wyszukiwarkę, ceny wpisujesz sam.

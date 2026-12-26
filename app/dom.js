@@ -5,22 +5,22 @@
    Zdjęcia: {assetId, thumbId} z assets, w bazie tylko identyfikatory. Osoby: 'a' Mati, 'b' Wercia, 'ab' wspólne, 'fam:<imię>' rodzina.
    - dom_settings/main   kotki ('lots'|'few'|'off'), sellers {vinted,olx,allegro: 'a'|'b'}   (kolejne ustawienia w następnych etapach)
    - dom_items, dom_boxes rzeczy i pudła: opis pól na początku dom-pudla.js
-   - dom_sales            ogłoszenia i sprzedaż (3)  - dom_ideas      „Czy to się opłaca?” (3)
+   - dom_sales, dom_ideas sprzedaż i „Czy to się opłaca?”: opis pól na początku dom-sprzedaz.js; zasady i progi w dom-zasady.js
    - dom_stock            zapasy i karma (5)         - dom_docs       terminy dokumentów, bez numerów i skanów (5)
    - dom_coupons          kody, cashback, wyprzedaże (5)   - dom_repairs  drobne naprawy (5)   - dom_cards  poradnik: Siri, Skróty, opiekun kotów (5)
    - dom_prints           wydruki 3D (6)             - dom_filaments  szpule (6)   - dom_models  moje modele 3D (6)
    - dom_phone            porządki w telefonie, osobno 'a' i 'b' (7)
    Kod tego pokoju nie zmienia kolekcji Szafy, poza opcjonalnymi nowymi polami w items (etap 4). */
-import {esc, shell, empty, on, openSettings, seasonVars, markTab, sheet, closeSheet} from './wspolne.js';
+import {esc, shell, empty, on, openSettings, seasonVars, markTab, sheet, closeSheet, toast} from './wspolne.js';
 import * as pudla from './dom-pudla.js';
+import * as sprzedaz from './dom-sprzedaz.js';
 
 /* zakładki gotowe: moduł z render(el, ctx), leave(), click(e), fab(), search(q) */
-const READY = {pudla};
+const READY = {sprzedaz, pudla};
 
 export const TABS = [['sprzedaz', '🏷️', 'Sprzedaż'], ['pudla', '📦', 'Pudła'], ['zapasy', '🗓️', 'Zapasy'], ['druk', '🖨️', 'Druk 3D'], ['telefon', '📱', 'Telefon']];
 const SOON = {
-  sprzedaz: ['Tablica: Pomysł → Do zdjęć → Gotowe → Wystawione → Do wysłania → Sprzedane', 'Karta rzeczy, ogłoszenie, ceny, wysyłka, zysk i licznik podatkowy', '„Czy to się opłaca?” dla pomysłów na zarobek', 'Przycisk „🏷️ Sprzedaj” w Szafie i szukanie rzeczy do sprzedania'],
-    zapasy: ['Karma Bailey i Ivo: kiedy się skończy i kiedy zamówić', 'Zapasy domowe, terminy dokumentów, kody rabatowe, wyprzedaże', 'Drobne naprawy i poradnik: lampy MiLight, Siri, Skróty', 'Instrukcja dla opiekuna kotów na wyjazd 11 lutego'],
+      zapasy: ['Karma Bailey i Ivo: kiedy się skończy i kiedy zamówić', 'Zapasy domowe, terminy dokumentów, kody rabatowe, wyprzedaże', 'Drobne naprawy i poradnik: lampy MiLight, Siri, Skróty', 'Instrukcja dla opiekuna kotów na wyjazd 11 lutego'],
   druk: ['Kolejka wydruków na Creality K1 Max i koszt każdego wydruku', 'Filamenty, które same ubywają po wydruku', 'Kocie gadżety, części zamienne, moje modele 3D'],
   telefon: ['Porządki w zdjęciach: sesje po 10 minut', 'Rok w 100 zdjęciach', 'Nazwy plików, kontakty (.vcf), przegląd uprawnień']
 };
@@ -28,10 +28,22 @@ const STAGE = {sprzedaz: 'etapach 3 i 4', pudla: 'etapie 2', zapasy: 'etapie 5',
 
 let root = null, main = null, tab = 'sprzedaz', offs = [], ctx = null, cur = null;
 
-/* sprawy „Na dziś”: z każdej zakładki; na razie żadnych, bo nie ma jeszcze danych (kolejne etapy dopisują źródła) */
-export function todayTasks() { return []; }
+/* sprawy „Na dziś”: zbierane z zakładek (każda ma tasks(): [{id, icon, text, act, run, snooze}]) */
+export function todayTasks() { return Object.values(READY).flatMap(m => { try { return m.tasks?.() || []; } catch { return []; } }); }
 /* liczba spraw na dziś dla kafelka na ekranie startowym */
-export function count(cb) { const f = () => cb(todayTasks().length); return on('dom_settings', f); }
+export function count(cb) { const f = () => cb(todayTasks().length); const offs = ['dom_settings', 'dom_sales', 'dom_items'].map(c => on(c, f)); return () => offs.forEach(o => o()); }
+function todaySheet() {
+  const el = sheet({title: '☀️ Na dziś', body: '<div data-tl style="display:flex;flex-direction:column;gap:8px"></div>', foot: `<button type="button" class="dom-btn" data-copyl>📋 Skopiuj listę</button><button type="button" class="dom-btn pri" data-close>Zamknij</button>`});
+  let list = [];
+  const fill = () => { list = todayTasks(); el.querySelector('[data-tl]').innerHTML = list.length ? list.map((t, i) => `<div class="dom-card"><div class="dom-r1" style="align-items:flex-start"><span style="font-size:20px">${t.icon}</span><span style="flex:1">${esc(t.text)}</span></div><div class="dom-g2"><button type="button" class="dom-btn sm" data-sn="${i}">Przypomnij później</button><button type="button" class="dom-btn sm pri" data-run="${i}">${esc(t.act)}</button></div></div>`).join('') : empty('Nic pilnego', 'Wszystko załatwione. Bailey i Ivo mogą spać spokojnie.', 'sleep'); };
+  fill();
+  el.addEventListener('click', async e => {
+    const r = e.target.closest('[data-run]'), n = e.target.closest('[data-sn]');
+    if (r) { const t = list[Number(r.dataset.run)]; closeSheet(); await t?.run?.(); }
+    else if (n) { await list[Number(n.dataset.sn)]?.snooze?.(); setTimeout(fill, 150); }
+    else if (e.target.closest('[data-copyl]')) { const txt = list.length ? 'Na dziś:\n' + list.map(t => '• ' + t.text).join('\n') : 'Na dziś: nic pilnego.'; try { await navigator.clipboard.writeText(txt); toast('Lista skopiowana. Wklej ją do Przypomnień albo do rozmowy z Claude.'); } catch { toast('Nie udało się skopiować.', {bad: true}); } }
+  });
+}
 
 export function mount(el, opt = {}) {
   root = el; if (opt.tab && TABS.some(t => t[0] === opt.tab)) tab = opt.tab;
@@ -47,11 +59,12 @@ export function mount(el, opt = {}) {
       const a = e.target.closest('[data-act]')?.dataset.act;
       if (a === 'settings') return openSettings(draw);
       if (a === 'search') return searchSheet();
+      if (a === 'today') return todaySheet();
       if (a === 'add') return READY[tab]?.fab?.();
       if (cur?.click?.(e)) return;
     });
   }
-  offs.push(on('dom_settings', draw));
+  offs.push(on('dom_settings', draw), on('dom_sales', drawToday), on('dom_items', drawToday));
   draw();
 }
 export function unmount() { for (const f of offs) f(); offs = []; cur?.leave?.(); cur = null; }
@@ -75,6 +88,7 @@ function searchSheet() {
   setTimeout(() => q.focus(), 50);
 }
 
+function drawToday() { const b = main?.querySelector('.dom-today'); if (!b) return; const n = todayTasks().length; b.querySelector('span:last-child').textContent = n ? n + ' ›' : 'nic pilnego ✓'; }
 function draw() {
   if (!main) return;
   seasonVars(root);

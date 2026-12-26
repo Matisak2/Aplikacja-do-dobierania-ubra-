@@ -155,7 +155,7 @@ export function addItemSheet(pre = {}) {
     if (e.target.closest('[data-save]')) {
       const v = f => el.querySelector(`[data-f=${f}]`).value.trim();
       if (!v('name') && !photos.length) { toast('Wpisz nazwę albo dodaj zdjęcie.', {bad: true}); return; }
-      try { await add('dom_items', {name: v('name'), photos, owner: v('owner') || null, boxId: v('boxId') || null, kind: v('kind') || null}); closeSheet(); success('Dodano rzecz'); }
+      try { const id = await add('dom_items', {name: v('name'), photos, owner: v('owner') || null, boxId: v('boxId') || null, kind: v('kind') || null}); closeSheet(); success('Dodano rzecz'); pre.onSaved?.(id); }
       catch { toast('Nie udało się zapisać.', {bad: true}); }
     }
   });
@@ -179,10 +179,13 @@ export function itemSheet(it) {
     <div class="dom-g2">${fld('Data zakupu', inp('boughtAt', it.boughtAt, 'type="date"'))}${fld('Cena zakupu (zł)', inp('buyPrice', it.buyPrice != null ? (it.buyPrice / 100).toFixed(2).replace('.', ',') : '', 'inputmode="decimal" placeholder="0,00"'))}</div>
     ${fld('Notatka', `<textarea data-f="note" rows="2">${esc(it.note || '')}</textarea>`)}
     <p class="dom-mini" style="margin:0">${b ? `📦 W pudle nr ${esc(b.no)}${b.place ? ', ' + esc(b.place) : ''}. ` : ''}Dodane ${esc(fmtD((it.createdAt || '').slice(0, 10)))}${it.by ? ' przez ' + esc(pname(it.by)) : ''}.</p>
+    <button type="button" class="dom-btn" data-sell>🏷️ Sprzedaj</button>
     <button type="button" class="dom-btn bad sm" data-del style="align-self:center">Usuń rzecz</button>`,
     foot: `<button type="button" class="dom-btn" data-close>Anuluj</button><button type="button" class="dom-btn pri" data-save>Zapisz</button>`});
   const redraw = () => { el.querySelector('#dom-nph').innerHTML = photoStrip(photos); };
+  import('./dom-sprzedaz.js').then(m => { const s = m.saleOfItem(it.id), b = el.querySelector('[data-sell]'); if (s && b) b.textContent = `🏷️ W sprzedaży: ${(m.STAGES.find(x => x[0] === s.stage) || [, , ''])[2]} ›`; }).catch(() => {});
   el.addEventListener('click', async e => {
+    if (e.target.closest('[data-sell]')) { const m = await import('./dom-sprzedaz.js'); closeSheet(); const sid = await m.sellItem(it.id); window.domOpen?.('sprzedaz'); m.saleSheet(sid); return; }
     const a = e.target.closest('[data-phadd]'); if (a) return addPhotos(a.dataset.phadd === 'cam', photos, redraw);
     const dd = e.target.closest('[data-phdel]'); if (dd) { photos.splice(Number(dd.dataset.phdel), 1); redraw(); return; }
     if (e.target.closest('[data-del]')) { closeSheet(); remove('dom_items', it.id, `Usunięto: ${it.name || 'rzecz'}`); return; }

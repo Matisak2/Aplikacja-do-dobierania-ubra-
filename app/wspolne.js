@@ -131,7 +131,9 @@ watch('people');
 /* ---------- ustawienia: dom_settings/main ---------- */
 export const DEF = {
   kotki: 'lots',                                   // lots | few | off
-  sellers: {vinted: 'b', olx: 'a', allegro: 'a'}   // kto ma konto sprzedawcy na portalu
+  sellers: {vinted: 'b', olx: 'a', allegro: 'a'},  // kto ma konto sprzedawcy na portalu
+  family: []                                       // imiona rodziny (właściciele rzeczy)
+  /* sprzedaż (domyślne w dom-sprzedaz.js): discDays, discPct, relistDays, startPct, minPct, famShare, myRate, eurRate */
 };
 export const settings = () => { const d = watch('dom_settings').byId.get('main') || {}; return {...DEF, ...d, sellers: {...DEF.sellers, ...(d.sellers || {})}}; };
 export const setSetting = fields => patch('dom_settings', 'main', fields);
@@ -231,6 +233,12 @@ export async function openSettings(onChange) {
       <div class="dom-fld"><span>Bailey i Ivo</span>${seg('kotki', s.kotki, [['lots', 'Dużo'], ['few', 'Mało'], ['off', 'Wyłączone']])}</div>
       <div class="dom-fld"><span>Kto sprzedaje na portalach (licznik podatkowy)</span>
         ${[['vinted', 'Vinted'], ['olx', 'OLX'], ['allegro', 'Allegro Lokalnie']].map(([k, l]) => `<div class="dom-r1"><span>${l}</span><div style="width:190px">${seg('seller:' + k, s.sellers[k], [['a', pname('a') || 'Mati'], ['b', pname('b') || 'Wercia']])}</div></div>`).join('')}</div>
+      <div class="dom-fld"><span>Rodzina (imiona, oddzielone przecinkiem), np. właściciele rzeczy do sprzedania</span><input data-num="family" value="${esc((s.family || []).join(', '))}" autocomplete="off" placeholder="np. Mama, Tata"></div>
+      <div class="dom-fld"><span>Sprzedaż: obniżki i ceny</span>
+        <div class="dom-g2">${[['discDays', 'Obniżka po ilu dniach', 14], ['discPct', 'Obniżka o ile %', 10], ['relistDays', 'Bez polubień: wystaw od nowa po dniach', 30], ['startPct', 'Cena startowa: % mediany', 110], ['minPct', 'Cena minimalna: % mediany', 80], ['famShare', 'Podział z rodziną: % dla nich', 50]].map(([k, l, d]) => `<label class="dom-fld"><span>${l}</span><input data-num="${k}" inputmode="numeric" value="${esc(s[k] ?? d)}"></label>`).join('')}
+        <label class="dom-fld"><span>Moja stawka (zł/h)</span><input data-num="myRate" inputmode="decimal" value="${s.myRate ? String(s.myRate / 100).replace('.', ',') : ''}" placeholder="np. 40"></label>
+        <label class="dom-fld"><span>Kurs euro (zł za 1 €)</span><input data-num="eurRate" inputmode="decimal" value="${s.eurRate ? String(s.eurRate).replace('.', ',') : ''}" placeholder="np. 4,25"></label></div>
+        <span class="dom-mini">Kurs euro wpisujesz sam (np. z NBP), służy tylko do licznika progu 2000 €.</span></div>
       <div class="dom-card info"><b>Kopia danych</b><span class="dom-mini">Wszystko z Szafy, Domu i Planów w jednym pliku JSON. Zdjęcia zostają w aplikacji (w pliku są ich numery).</span>
         ${dl ? '<button type="button" class="dom-btn pri" data-backup>💾 Zapisz kopię do pliku</button>' : '<span class="dom-mini">Zapisywanie plików nie działa w tym widoku.</span>'}</div>`;
   };
@@ -249,6 +257,16 @@ export async function openSettings(onChange) {
       } catch { toast('Nie udało się zapisać ustawienia.', {bad: true}); }
     }
     if (e.target.closest('[data-backup]')) backup(e.target.closest('[data-backup]'));
+  });
+  el.addEventListener('change', async e => {
+    const k = e.target.dataset.num; if (!k) return;
+    const raw = e.target.value.trim();
+    let val;
+    if (k === 'family') val = raw.split(',').map(x => x.trim()).filter(Boolean).slice(0, 12);
+    else if (k === 'myRate') { val = raw === '' ? null : parseZl(raw); if (raw && val == null) { toast('Stawka: wpisz liczbę, np. 40.', {bad: true}); return; } }
+    else if (k === 'eurRate') { val = raw === '' ? null : Number(raw.replace(',', '.')); if (raw && !(val > 0)) { toast('Kurs: wpisz liczbę, np. 4,25.', {bad: true}); return; } }
+    else { val = Number(raw); if (!Number.isInteger(val) || val < 0 || val > 365) { toast('Wpisz liczbę całkowitą.', {bad: true}); return; } }
+    try { await setSetting({[k]: val}); toast('Zapisano.'); onChange?.(); } catch { toast('Nie udało się zapisać ustawienia.', {bad: true}); }
   });
   const obs = new MutationObserver(() => { if (!el.isConnected) { off(); obs.disconnect(); } });
   obs.observe(document.body, {childList: true});
