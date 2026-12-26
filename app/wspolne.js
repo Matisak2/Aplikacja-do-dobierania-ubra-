@@ -316,7 +316,7 @@ export function toJpeg(src, max, q) {
 export const PHOTO_COLS = ['dom_items', 'dom_boxes', 'dom_repairs', 'dom_prints', 'dom_models', 'pl_routes', 'pl_trips', 'pl_parties', 'dom_phone'];
 /* to samo zdjęcie (ten sam skrót sha) nie trafia do assets drugi raz */
 export function knownPhoto(sha) {
-  for (const c of PHOTO_COLS) for (const d of watch(c).docs) for (const p of [...(d.photos || []), d.photo, d.broken, ...(d.before || []), ...(d.after || []), ...(d.walks || []).map(w => w.photo)]) if (p?.sha === sha && p.assetId) return {assetId: p.assetId, thumbId: p.thumbId || p.assetId, sha};
+  for (const c of PHOTO_COLS) for (const d of watch(c).docs) for (const p of [...(d.photos || []), d.photo, d.broken, ...(d.before || []), ...(d.after || []), ...(d.walks || []).map(w => w.photo), d]) if (p?.sha === sha && p.assetId) return {assetId: p.assetId, thumbId: p.thumbId || p.assetId, sha};
   return null;
 }
 export async function uploadPhoto(file) {
@@ -330,9 +330,9 @@ export async function uploadPhoto(file) {
 }
 export const blob = id => id ? '/_blob/' + encodeURIComponent(id) : '';
 /* przycisk wyboru zdjęć: aparat (capture) albo galeria */
-export function pickFiles({camera = false, multiple = false} = {}) {
+export function pickFiles({camera = false, multiple = false, accept = 'image/*'} = {}) {
   return new Promise(res => {
-    const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if (camera) i.capture = 'environment'; if (multiple) i.multiple = true;
+    const i = document.createElement('input'); i.type = 'file'; if (accept) i.accept = accept; if (camera) i.capture = 'environment'; if (multiple) i.multiple = true;
     i.style.display = 'none'; document.body.append(i);
     i.onchange = () => { res([...(i.files || [])]); i.remove(); };
     i.click();

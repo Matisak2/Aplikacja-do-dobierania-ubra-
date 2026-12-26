@@ -113,6 +113,19 @@ JSON: {"steps": "krok 1\nkrok 2", "tools": "narzędzia po przecinku", "parts": "
   } catch (e) { done(); toast(why(e), {bad: true}); }
 }
 
+/* ---------- nazwy plików: AI widzi tylko obecne nazwy, daty i (dla zdjęć) mały podgląd; wynik trafia do pól do poprawienia ---------- */
+export async function fileNames(list, types) {
+  const prompt = `Proponujesz krótkie nazwy plików według wzoru RRRR-MM-DD_typ_opis. Typ wybierz z listy: ${types.join(', ')}.
+Pliki (numer, obecna nazwa, data zmiany): ${JSON.stringify(list.map((f, i) => [i, String(f.name).slice(0, 120), f.date]))}.
+Opis: 1–3 słowa po polsku, małymi literami, bez polskich znaków, słowa oddziel podkreśleniem (np. ikea, prad_grudzien). Gdy na podglądzie widać sklep albo firmę, użyj jej nazwy. Nie wpisuj imion, nazwisk, numerów dokumentów ani adresów.
+Nie zgaduj: gdy nie wiesz, daj typ "inne" i opis z obecnej nazwy, a numer pliku dopisz do "unsure".
+JSON: {"files": [{"i": 0, "type": "faktura", "desc": "ikea"}], "unsure": [0]}`;
+  const imgs = (await limits()).images ? list.map(f => f.preview).filter(Boolean).slice(0, 6) : [];
+  const r = await call('json', prompt, {images: imgs.length ? imgs : undefined, modelTier: 'default'});
+  return {files: (r?.files || []).map(f => ({i: Number(f.i), type: types.includes(f.type) ? f.type : 'inne', desc: str(f.desc, 40)})), unsure: (r?.unsure || []).map(Number)};
+}
+export const aiWhy = why;
+
 /* okienko nad bieżącym okienkiem (nie zamyka karty pod spodem) */
 function over(title, body, foot) {
   const ov = document.createElement('div'); ov.className = 'dom-ov dom-root'; ov.style.zIndex = 70;
@@ -129,4 +142,4 @@ function review(title, fields, notes, onOk) {
     '<button type="button" class="dom-btn" data-no>Odrzuć</button><button type="button" class="dom-btn pri" data-yes>Wstaw do karty</button>');
   ov.addEventListener('click', e => { if (!e.target.closest('[data-yes]')) return; const vals = Object.fromEntries([...ov.querySelectorAll('[data-r]')].map(f => [f.dataset.r, f.value.trim()])); ov.remove(); onOk(vals); });
 }
-window.domAI = {describe, prices, reply, shelf, weak, repair, limits};
+window.domAI = {describe, prices, reply, shelf, weak, repair, fileNames, limits};

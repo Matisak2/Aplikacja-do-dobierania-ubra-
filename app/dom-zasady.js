@@ -95,3 +95,49 @@ export const NIEREJ = {checked: CHECKED, url: 'https://direct.money.pl/artykuly/
   text: 'Sprzedaż własnych wydruków to sprzedaż rzeczy zrobionych na sprzedaż, więc zasada 6 miesięcy dla prywatnych rzeczy nie działa. Przy małej skali możesz prowadzić działalność nierejestrowaną: przychód do 225% płacy minimalnej na kwartał (w 2026 r. 10 813,50 zł), bez firmy i ZUS, ale z PIT za rok i ewidencją sprzedaży. Po przekroczeniu limitu masz 7 dni na wpis do CEIDG.'};
 export const LICENSE_NOTE = 'Sprzedajesz wydruk cudzego modelu? Sprawdź licencję: CC BY-NC i podobne zabraniają sprzedaży. Własny model: nie używaj cudzych znaków towarowych, logo ani postaci z filmów i gier.';
 export const LICENSES = ['CC BY', 'CC BY-SA', 'CC BY-NC', 'CC BY-NC-SA', 'CC0', 'Licencja portalu (standardowa)', 'Własna'];
+
+/* ---------- Porządki w telefonie (etap 7): nazwy ekranów iPhone'a ----------
+   Sprawdzone dla iOS 27 w instrukcjach Apple (po angielsku). Polskie nazwy w telefonie mogą się nieznacznie różnić, dlatego
+   w nawiasie zostawiam nazwę angielską. Przy nowej wersji iOS: sprawdź źródła i zmień datę. */
+export const IOS = {version: 'iOS 27', checked: CHECKED, sources: [
+  {name: 'Apple: scalanie duplikatów', url: 'https://support.apple.com/guide/iphone/merge-duplicate-photos-and-videos-iph1978d9c23/ios'},
+  {name: 'Apple: albumy i kolekcje w Zdjęciach', url: 'https://support.apple.com/121870'},
+  {name: 'Apple: miejsce na zdjęcia i wideo', url: 'https://support.apple.com/105061'},
+  {name: 'Apple: eksport kontaktów (iOS 27)', url: 'https://support.apple.com/en-hk/guide/iphone/export-contacts-iph075ddebf2/27/ios/27'},
+  {name: 'Apple: gdy aplikacja prosi o śledzenie', url: 'https://support.apple.com/102420'}
+]};
+export const BACKUP_NOTE = 'Zanim cokolwiek skasujesz, sprawdź kopię: Ustawienia › Twoje imię › iCloud › Zdjęcia (Photos) mają być włączone i zsynchronizowane, albo zrób kopię na komputerze. Skasowane zdjęcia leżą 30 dni w „Ostatnio usuniętych” i dalej zajmują miejsce.';
+/* sesje po 10 minut: [klucz, ikona, nazwa, gdzie znaleźć, jak to zrobić] */
+export const PH_SESSIONS = [
+  ['zrzuty', '📸', 'Zrzuty ekranu', 'Zdjęcia › Kolekcje › Rodzaje multimediów › Zrzuty ekranu (Collections › Media Types › Screenshots).', 'Zaznaczaj kilka naraz, przesuwając palcem po miniaturach. Zostaw tylko te, które jeszcze do czegoś służą.'],
+  ['duplikaty', '👯', 'Duplikaty', 'Zdjęcia › Kolekcje › Narzędzia › Duplikaty (Collections › Utilities › Duplicates). Album jest tylko wtedy, gdy telefon znalazł duplikaty.', 'Przycisk „Scal” (Merge) zostawia jedną, najlepszą kopię, a resztę przenosi do „Ostatnio usuniętych”.'],
+  ['filmy', '🎬', 'Długie filmy', 'Ustawienia › Ogólne › Pamięć iPhone\'a (General › iPhone Storage): w poleceniach jest przegląd największych filmów. Wszystkie filmy: Zdjęcia › Kolekcje › Rodzaje multimediów › Wideo.', 'Zacznij od największych. Z długiego filmu możesz zostawić najlepszy fragment: Edycja › przytnij › Zachowaj jako nowe wideo.'],
+  ['serie', '🎞️', 'Serie i podobne ujęcia', 'Zdjęcia › Kolekcje › Rodzaje multimediów › Serie (Bursts), jeśli ich używasz. Podobne ujęcia: Biblioteka, widok dni.', 'Z każdej serii zostaw jedno albo dwa najlepsze zdjęcia. Przy pięciu prawie takich samych ujęciach wybierz jedno.'],
+  ['dokumenty', '🧾', 'Zdjęcia dokumentów', 'Zdjęcia › Kolekcje › Narzędzia › Dokumenty i Paragony (Utilities › Documents, Receipts).', 'Potrzebne zachowaj w Plikach jako PDF z dobrą nazwą (zakładka „Pliki” obok). Starych paragonów i zdjęć dokumentów nie trzymaj w galerii.'],
+  ['usuniete', '🗑️', 'Ostatnio usunięte', 'Zdjęcia › Kolekcje › Narzędzia › Ostatnio usunięte (Utilities › Recently Deleted). Otwiera się Face ID.', 'Opróżnij dopiero po sprawdzeniu kopii. Dopiero wtedy telefon naprawdę odzyskuje miejsce.']
+];
+/* przegląd uprawnień raz na kwartał: [klucz, ikona, nazwa, gdzie kliknąć, co zwykle zostawić i wyłączyć] */
+export const PH_PERMS = [
+  ['lokalizacja', '📍', 'Lokalizacja', 'Ustawienia › Prywatność i ochrona › Usługi lokalizacji (Privacy & Security › Location Services).', 'Mapy i nawigacja: „Podczas używania”. Pogoda: wystarczy bez „Dokładnej lokalizacji”. Sklepy, gry i aplikacje, które nie potrzebują miejsca: „Nigdy”.'],
+  ['zdjecia', '🖼️', 'Zdjęcia', 'Ustawienia › Prywatność i ochrona › Zdjęcia (Photos).', 'Komunikatory i aplikacje do zdjęć: „Ograniczony dostęp” do wybranych zdjęć wystarcza najczęściej. Pełny dostęp tylko tam, gdzie naprawdę potrzebny.'],
+  ['mikrofon', '🎙️', 'Mikrofon', 'Ustawienia › Prywatność i ochrona › Mikrofon (Microphone).', 'Zostaw komunikatorom i aplikacjom do nagrywania. Wyłącz grom i sklepom.'],
+  ['aparat', '📷', 'Aparat', 'Ustawienia › Prywatność i ochrona › Aparat (Camera).', 'Zostaw komunikatorom, bankowi (skan dokumentów) i aplikacjom do zdjęć. Reszcie wyłącz.'],
+  ['kontakty', '👥', 'Kontakty', 'Ustawienia › Prywatność i ochrona › Kontakty (Contacts).', 'Pełny dostęp tylko komunikatorom, którym ufasz. Reszcie wyłącz albo daj ograniczony dostęp.'],
+  ['sledzenie', '👁️', 'Śledzenie', 'Ustawienia › Prywatność i ochrona › Śledzenie (Tracking).', 'Zwykle wyłącz „Pozwalaj aplikacjom prosić o śledzenie”: aplikacje dostaną odpowiedź „Nie śledź”.'],
+  ['raport', '📊', 'Raport prywatności', 'Ustawienia › Prywatność i ochrona › Raport prywatności aplikacji (App Privacy Report).', 'Zobacz, które aplikacje często sięgają po lokalizację, aparat czy mikrofon, i popraw ich uprawnienia.'],
+  ['nieuzywane', '📦', 'Nieużywane aplikacje', 'Ustawienia › Ogólne › Pamięć iPhone\'a (General › iPhone Storage): przy każdej aplikacji jest data ostatniego użycia.', 'Usuń to, czego nie używasz od pół roku. „Odinstaluj aplikację” (Offload App) zostawia jej dane, gdyby była jeszcze potrzebna.'],
+  ['subskrypcje', '💳', 'Subskrypcje', 'Ustawienia › Twoje imię › Subskrypcje (Subscriptions).', 'Anuluj to, z czego nie korzystasz. Sprawdź też okresy próbne, które zaraz zamienią się w płatne.']
+];
+/* przepis na Skrót w iPhonie: zmiana nazw plików według wzoru RRRR-MM-DD_typ_opis */
+export const SHORTCUT_STEPS = [
+  'Otwórz aplikację Skróty › ＋ › nazwij skrót „Nazwy plików”.',
+  'Stuknij ⓘ (szczegóły) › włącz „Pokaż w arkuszu udostępniania” (Show in Share Sheet), typ: Pliki.',
+  'Dodaj akcję „Powtórz z każdym” (Repeat with Each) dla „Danych wejściowych skrótu”.',
+  'W środku: „Pobierz szczegóły plików” (Get Details of Files) › „Data utworzenia” (Creation Date).',
+  '„Formatuj datę” (Format Date) › Własny format: yyyy-MM-dd.',
+  '„Wybierz z menu” albo „Zapytaj o dane wejściowe” (Ask for Input): typ, np. faktura, paragon, umowa.',
+  '„Zapytaj o dane wejściowe”: krótki opis, np. ikea.',
+  '„Tekst”: Sformatowana data_Typ_Opis (bez rozszerzenia).',
+  '„Zmień nazwę pliku” (Rename File) na ten tekst. Skrót zmienia nazwę samego pliku, więc jeśli chcesz zostawić oryginał, najpierw go skopiuj.',
+  'Użycie: w Plikach zaznacz pliki › Udostępnij › „Nazwy plików”.'
+];
