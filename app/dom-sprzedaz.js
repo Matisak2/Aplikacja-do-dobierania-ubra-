@@ -6,7 +6,7 @@
      priceHistory [{d, price}], shots {przod: true, ...}, fragile (bool),
      soldAt, soldPrice, packCost, otherCost (grosze), seller ('a'|'b'), taxKind ('private'|'resale'|'print'),
      famShare (procent dla rodziny, gdy właściciel to 'fam:<imię>'), settled (bool), settledAt, setId (id zestawu, w którym jest ta rzecz),
-     snoozeUntil (RRRR-MM-DD: „Przypomnij później”), source ('szafa'|'mail'|null), fromItem (id w items Szafy)
+     snoozeUntil (RRRR-MM-DD: „Przypomnij później”), source ('szafa'|'mail'|null), fromItem (id w items Szafy), giveAway (true: do oddania)
    dom_ideas/{id}: name, type ('usluga'|'produkt'|'plik'|'odsprzedaz'), price, cost, startCost, goal (grosze), hours (liczba),
      test {plan, success, until, result, resultAt}, note
    dom_settings/main: discDays (14), discPct (10), relistDays (30), startPct (110), minPct (80), famShare (50), myRate (grosze/h), eurRate (zł za 1 €) */
@@ -14,6 +14,8 @@ import {esc, live, one, on, add, patch, remove, toast, success, sheet, closeShee
   fmtD, today, addDays, daysBetween, safeUrl, plural, blob, uploadPhoto, pickFiles, decodeImg, toJpeg, use, matches, ask} from './wspolne.js';
 import {items, kindIcon, kindName, ownerName, itemSheet, addItemSheet, boxOf, CONDS} from './dom-pudla.js';
 import {PIT, DAC7, CARRIERS, CARRIER_LINKS, fitSize, pitFreeFrom, CHECKED} from './dom-zasady.js';
+import './dom-szafa.js';
+import * as znajdz from './dom-znajdz.js';
 
 export const STAGES = [['pomysl', '💡', 'Pomysł'], ['zdjecia', '📷', 'Do zdjęć'], ['gotowe', '✅', 'Gotowe'], ['wystawione', '🛍️', 'Wystawione'],
   ['wyslac', '📦', 'Do wysłania'], ['sprzedane', '💰', 'Sprzedane'], ['oddane', '🎁', 'Oddane'], ['wyrzucone', '🗑️', 'Wyrzucone']];
@@ -21,7 +23,7 @@ const MAIN = STAGES.slice(0, 6).map(s => s[0]);
 export const PORTALS = [['vinted', 'Vinted'], ['olx', 'OLX'], ['allegro', 'Allegro Lokalnie']];
 const portalName = p => (PORTALS.find(x => x[0] === p) || [, ''])[1];
 const TAXK = [['private', 'Prywatna rzecz'], ['resale', 'Kupione na odsprzedaż'], ['print', 'Wydruk 3D na sprzedaż']];
-const COLS = ['dom_sales', 'dom_items', 'dom_ideas', 'dom_settings'];
+const COLS = ['dom_sales', 'dom_items', 'dom_ideas', 'dom_settings', 'items', 'worn'];
 
 /* ---------- ustawienia sprzedaży ---------- */
 export const SDEF = {discDays: 14, discPct: 10, relistDays: 30, startPct: 110, minPct: 80, famShare: 50, myRate: null, eurRate: null};
@@ -204,10 +206,11 @@ function draw() {
   const vis = visible(), cnt = st => vis.filter(s => s.stage === st).length;
   const sold = sales().filter(s => s.stage === 'sprzedane' && (s.soldAt || '').startsWith(thisMonth()));
   const mProfit = sold.reduce((a, s) => a + (profit(s) || 0) - famPart(s, ownerOf(s)), 0);
-  const seg = `<div class="dom-seg" role="group" aria-label="Widok">${[['board', 'Tablica'], ['money', 'Pieniądze'], ['ideas', 'Opłaca się?']].map(([v, l]) => `<button type="button" data-sv="${v}" aria-pressed="${view === v}">${l}</button>`).join('')}</div>`;
+  const seg = `<div class="dom-seg" role="group" aria-label="Widok">${[['board', 'Tablica'], ['find', 'Znajdź'], ['money', 'Pieniądze'], ['ideas', 'Opłaca się?']].map(([v, l]) => `<button type="button" data-sv="${v}" aria-pressed="${view === v}">${l}</button>`).join('')}</div>`;
   const kpis = `<div class="dom-kpis"><div class="dom-kpi k-sk"><div class="l">Wystawione</div><div class="v">${cnt('wystawione')}</div></div><div class="dom-kpi k-am"><div class="l">Do wysłania</div><div class="v">${cnt('wyslac')}</div></div><div class="dom-kpi k-em"><div class="l">Zysk w ${MONTHS[new Date().getMonth()]}</div><div class="v" style="font-size:18px">${zl(mProfit, {short: true})}</div></div></div>`;
   if (view === 'money') { host.innerHTML = seg + money(); return; }
   if (view === 'ideas') { host.innerHTML = seg + ideas(); return; }
+  if (view === 'find') { host.innerHTML = seg + znajdz.view(); znajdz.after(host); return; }
   const list = vis.filter(s => s.stage === stage).sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
   const review = vis.filter(s => s.source === 'mail' && s.stage === 'pomysl').length;
   host.innerHTML = seg + kpis + `
@@ -220,7 +223,7 @@ function draw() {
 const MONTHS = ['styczniu', 'lutym', 'marcu', 'kwietniu', 'maju', 'czerwcu', 'lipcu', 'sierpniu', 'wrześniu', 'październiku', 'listopadzie', 'grudniu'];
 function row(s) {
   const a = advice(s), nx = nextStage(s.stage), its = itemsOf(s), b = its[0] ? boxOf(its[0]) : null;
-  const meta = [s.price ? zl(s.price, {short: true}) : '', s.portal ? portalName(s.portal) : '', s.likes ? `♥ ${s.likes}` : '', b ? `pudło ${b.no}` : '', its.length > 1 ? `zestaw ${its.length}` : '', s.stage === 'sprzedane' && profit(s) != null ? `zysk ${zl(profit(s))}` : ''].filter(Boolean).join(' · ');
+  const meta = [s.giveAway ? '🎁 do oddania' : '', s.price ? zl(s.price, {short: true}) : '', s.portal ? portalName(s.portal) : '', s.likes ? `♥ ${s.likes}` : '', b ? `pudło ${b.no}` : '', its.length > 1 ? `zestaw ${its.length}` : '', s.stage === 'sprzedane' && profit(s) != null ? `zysk ${zl(profit(s))}` : ''].filter(Boolean).join(' · ');
   const p = photoOf(s);
   return `<div class="dom-row"><button type="button" data-sale="${esc(s.id)}" style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;text-align:left"><div class="dom-ph">${p ? `<img src="${blob(p.thumbId || p.assetId)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : kindIcon(its[0]?.kind)}</div><span class="t"><b>${esc(titleOf(s))}</b><span class="dom-mini">${esc(meta || 'uzupełnij kartę')}</span>${a ? `<span class="dom-badge" style="margin-top:3px">${a.kind === 'disc' ? '🏷️ przeceń na ' + zl(a.price, {short: true}) : a.kind === 'relist' ? '🔁 wystaw od nowa' : 'na cenie minimalnej'}</span>` : ''}</span></button>${nx ? `<button type="button" class="dom-btn sm" data-next="${esc(s.id)}" aria-label="Przenieś do: ${esc(stageName(nx))}">${esc(stageName(nx))} ›</button>` : ''}</div>`;
 }
@@ -256,6 +259,7 @@ function money() {
 
 /* ---------- kliknięcia ---------- */
 export function click(e) {
+  if (view === 'find' && host?.contains(e.target) && znajdz.click(e)) return true;
   const t = e.target.closest('[data-sv],[data-st],[data-sale],[data-next],[data-sa],[data-copy],[data-settle],[data-idea],[data-ia]'); if (!t || !host?.contains(t)) return false;
   const d = t.dataset;
   if (d.sv) { view = d.sv; draw(); }
@@ -278,11 +282,11 @@ export async function moveTo(s, st) {
   if (st === 'wystawione') { if (!s.listedAt) ch.listedAt = today(); const w = checkListing(s); if (w.length && !(await ask('Wystawić mimo braków?', 'Brakuje: ' + w.join(', ') + '.', 'Wystaw', 'Uzupełnię'))) { saleSheet(s.id); return; } }
   if (st === 'sprzedane') { if (!s.soldAt) ch.soldAt = today(); if (s.soldPrice == null && s.price) ch.soldPrice = s.price; if (!s.seller && s.portal) ch.seller = settings().sellers[s.portal] || null; }
   const prev = s.stage;
-  try { await patch('dom_sales', s.id, ch); toast(`${titleOf(s)} → ${stageName(st)}`, {undo: () => patch('dom_sales', s.id, {stage: prev})}); if (st === 'sprzedane') { success('Sprzedane!'); afterSold(s); } }
+  try { await patch('dom_sales', s.id, ch); toast(`${titleOf(s)} → ${stageName(st)}`, {undo: () => patch('dom_sales', s.id, {stage: prev})}); if (st === 'sprzedane') { success('Sprzedane!'); afterSold(s); } else if (st === 'oddane') window.domAfterSold?.({...s, stage: st}); }
   catch { toast('Nie udało się zapisać.', {bad: true}); }
 }
 /* po sprzedaży: zestaw → wszystkie rzeczy sprzedane; ubranie z Szafy → pytanie o ukrycie (etap 4) */
-function afterSold(s) { for (const id of (s.itemIds || [])) { const x = sales().find(o => o.setId === s.id && (o.itemIds || []).includes(id)); if (x) patch('dom_sales', x.id, {stage: 'sprzedane', soldAt: today(), soldPrice: 0}).catch(() => {}); } window.domAfterSold?.(s); }
+function afterSold(s) { for (const id of (s.itemIds || [])) { const x = sales().find(o => o.setId === s.id && (o.itemIds || []).includes(id)); if (x) patch('dom_sales', x.id, {stage: 'sprzedane', soldAt: today(), soldPrice: 0}).catch(() => {}); } window.domAfterSold?.({...s, stage: 'sprzedane'}); }
 
 /* ---------- nowa rzecz do sprzedaży ---------- */
 function newSaleSheet() {
@@ -320,7 +324,7 @@ export function saleSheet(id, tries = 0) {
     <div class="dom-h2">Ogłoszenie</div>
     <div class="dom-fld"><span>Portal</span><div class="dom-seg" role="group">${PORTALS.map(([k, l]) => `<button type="button" data-portal="${k}" aria-pressed="${(s.portal || sg.portal) === k}">${l}</button>`).join('')}</div><span class="dom-mini">💡 ${esc(portalName(sg.portal))}: ${esc(sg.why)}</span></div>
     <div class="dom-fld"><span>Zdjęcia do zrobienia (${esc(kindName(it?.kind) || 'ogólnie')})</span><div class="dom-chips" style="flex-wrap:wrap">${shotList.map(([k, l]) => `<button type="button" class="dom-chip" data-shot="${k}" aria-pressed="${!!shots[k]}">${shots[k] ? '✓ ' : ''}${esc(l)}</button>`).join('')}</div></div>
-    ${its.length === 1 ? `<div class="dom-phs">${(it.photos || []).map((p, i) => `<button type="button" class="dom-phx" data-edph="${i}" aria-label="Popraw zdjęcie ${i + 1}" style="padding:0"><img src="${blob(p.thumbId || p.assetId)}" alt=""></button>`).join('')}<button type="button" class="dom-phadd" data-x="cam">📷<span>Aparat</span></button><button type="button" class="dom-phadd" data-x="gal">🖼️<span>Galeria</span></button></div><span class="dom-mini">Dotknij zdjęcia, żeby poprawić jasność, kontrast i kadr. Oryginał zostaje.</span>` : ''}
+    ${its.length === 1 ? `<div class="dom-phs">${(it.photos || []).map((p, i) => `<button type="button" class="dom-phx" data-edph="${i}" aria-label="Popraw zdjęcie ${i + 1}" style="padding:0"><img src="${blob(p.thumbId || p.assetId)}" alt=""></button>`).join('')}<button type="button" class="dom-phadd" data-x="cam">📷<span>Aparat</span></button><button type="button" class="dom-phadd" data-x="gal">🖼️<span>Galeria</span></button></div><span class="dom-mini">Dotknij zdjęcia, żeby poprawić jasność, kontrast i kadr. Oryginał zostaje.</span>${(it.photos || []).length ? `<div class="dom-r1"><span class="dom-mini" data-bgst>${it.bgQueue ? '⏳ Tło: czeka na nocne usuwanie.' : it.bgFail ? 'Tła nie udało się usunąć. Spróbuj zdjęcia na prostszym tle.' : ''}</span><button type="button" class="dom-btn sm" data-x="bg">✂️ Usuń tło</button></div>` : ''}` : ''}
     ${fld('Tytuł', inp('title', s.title, 'autocomplete="off" maxlength="100"'))}
     ${fld('Opis (krótko, uczciwie z wadami)', `<textarea data-f="desc" rows="5">${esc(s.desc || '')}</textarea>`)}
     ${fld('Słowa kluczowe', inp('keywords', s.keywords, 'autocomplete="off"'))}
@@ -333,6 +337,7 @@ export function saleSheet(id, tries = 0) {
     <div class="dom-card"><b>🔎 Sprawdź ceny podobnych ofert</b>
       <div class="dom-g2"><a class="dom-btn sm" data-link="vinted" target="_blank" rel="noopener" href="#">Szukaj na Vinted</a><a class="dom-btn sm" data-link="olx" target="_blank" rel="noopener" href="#">Szukaj na OLX</a></div>
       ${fld('Wpisz 3–5 cen, które widzisz (zł), oddzielone przecinkiem lub spacją', `<input data-f="comps" value="${esc((s.comps || []).map(c => inZl(c).replace(',00', '')).join('; '))}" inputmode="decimal" placeholder="np. 45; 50; 39,99; 60" autocomplete="off">`)}
+      <button type="button" class="dom-btn sm" data-x="aiprice" hidden>🔎 Poszukaj cen w sieci (AI)</button>
       <div data-prop class="dom-mini"></div></div>
     <div class="dom-g2">${fld('Wystawione', inp('listedAt', s.listedAt, 'type="date"'))}${fld('Odświeżone', inp('refreshedAt', s.refreshedAt, 'type="date"'))}</div>
     <div class="dom-r1"><span>Polubienia ♥</span><div style="display:flex;gap:6px;align-items:center"><button type="button" class="dom-btn sm" data-like="-1" aria-label="Mniej polubień">−</button><b data-likes style="min-width:28px;text-align:center">${s.likes || 0}</b><button type="button" class="dom-btn sm" data-like="1" aria-label="Więcej polubień">＋</button></div></div>
@@ -340,7 +345,9 @@ export function saleSheet(id, tries = 0) {
     ${(s.priceHistory || []).length ? `<span class="dom-mini">Historia cen: ${s.priceHistory.map(h => `${fmtD(h.d)} ${zl(h.price, {short: true})}`).join(' → ')} → teraz ${zl(s.price, {short: true})}</span>` : ''}
 
     <div class="dom-h2">Kupujący</div>
-    <div class="dom-card">${fld('Propozycja kupującego (zł), jeśli negocjuje', inp('offer', '', 'inputmode="decimal" placeholder="np. 35"'))}<div data-replies></div></div>
+    <div class="dom-card">${fld('Propozycja kupującego (zł), jeśli negocjuje', inp('offer', '', 'inputmode="decimal" placeholder="np. 35"'))}<div data-replies></div>
+      <div data-aibox hidden style="display:flex;flex-direction:column;gap:8px">${fld('Wiadomość od kupującego (wklej)', '<textarea data-f="buyer" rows="2" placeholder="np. Czy jest jeszcze dostępne? Zejdzie Pan do 30?"></textarea>')}<button type="button" class="dom-btn sm" data-x="aireply">✨ Napisz odpowiedź (AI)</button>
+      <div data-aiout hidden class="dom-fld"><span>Odpowiedź (popraw przed wysłaniem)</span><textarea rows="3"></textarea><button type="button" class="dom-btn sm" data-x="aicopy">Kopiuj</button></div></div></div>
     <div data-ship>${shipAdvice(s)}</div>
 
     <div class="dom-h2">Sprzedaż i zysk</div>
@@ -375,7 +382,7 @@ export function saleSheet(id, tries = 0) {
   live2();
   el.addEventListener('input', e => { if (e.target.matches('[data-f]')) live2(); });
   el.addEventListener('change', e => { if (e.target.matches('[data-f=stage]')) live2(); });
-  use('sample').then(sm => { if (sm && window.domAI?.describe) el.querySelector('[data-x=ai]').hidden = false; });
+  import('./dom-ai.js').then(async A => { if (!(await A.ai()) || !el.isConnected) return; el.querySelector('[data-x=ai]').hidden = false; el.querySelector('[data-aibox]').hidden = false; if ((await A.limits()).webSearch) el.querySelector('[data-x=aiprice]').hidden = false; }).catch(() => {});
   el.addEventListener('click', async e => {
     const t = e.target.closest('[data-x],[data-portal],[data-shot],[data-like],[data-rep],[data-edph],[data-fr]'); if (!t) return;
     const d = t.dataset;
@@ -389,7 +396,11 @@ export function saleSheet(id, tries = 0) {
     if (x === 'item') { closeSheet(); itemSheet(it); }
     else if (x === 'cam' || x === 'gal') { await addPhotosTo(it, x === 'cam'); closeSheet(); saleSheet(id); }
     else if (x === 'tpl') { const tp = templateListing(its); if (!v('title')) f$(el, 'title').value = tp.title; f$(el, 'desc').value = tp.desc; if (!v('keywords')) f$(el, 'keywords').value = tp.keywords; live2(); toast('Wstawiłem szablon. Popraw go, jeśli trzeba.'); }
-    else if (x === 'ai') window.domAI?.describe?.(s, el, live2);
+    else if (x === 'ai') window.domAI?.describe?.({...s, portal}, el, live2, its);
+    else if (x === 'aiprice') window.domAI?.prices?.(v('title') || titleOf(s), el, pick => { if (!pick.length) return; f$(el, 'comps').value = pick.map(c => inZl(c).replace(',00', '')).join('; '); live2(); toast('Wpisałem ceny. Sprawdź propozycję poniżej.'); });
+    else if (x === 'aireply') window.domAI?.reply?.(cur(), v('title') || titleOf(s), el);
+    else if (x === 'aicopy') copy(el.querySelector('[data-aiout] textarea').value);
+    else if (x === 'bg') bgSheet(it);
     else if (x === 'useprop') { const p = proposePrice(comps(), st); if (p) { f$(el, 'price').value = inZl(p.start); f$(el, 'minPrice').value = inZl(p.min); live2(); } }
     else if (x === 'disc') { f$(el, 'price').value = inZl(Number(d.p)); await save(true); }
     else if (x === 'relist') { f$(el, 'refreshedAt').value = today(); await save(true); }
@@ -413,6 +424,32 @@ export function saleSheet(id, tries = 0) {
     } catch { toast('Nie udało się zapisać.', {bad: true}); }
   }
 }
+/* usuwanie tła: zdjęcie trafia do nocnej kolejki (scripts/tlo.py); oryginał zostaje w origId; kolory i wady się nie zmieniają */
+const BGS = [['white', 'Białe'], ['grey', 'Jasnoszare'], ['orig', 'Oryginalne']];
+function bgSheet(it) {
+  const ps = it.photos || []; let idx = 0, bg = it.bgColor || 'white';
+  const el = sheet({title: '✂️ Usuń tło', body: `<p class="dom-mini" style="margin:0">Tło usuwa się w nocy, automatycznie. Oryginał zostaje i zawsze możesz do niego wrócić. Kolor rzeczy i wady zostają takie, jak na zdjęciu.</p>
+    <div class="dom-fld"><span>Które zdjęcie</span><div class="dom-phs">${ps.map((p, i) => `<button type="button" class="dom-phx" data-i="${i}" aria-pressed="${i === 0}" style="padding:0;outline-offset:2px"><img src="${blob(p.thumbId || p.assetId)}" alt="Zdjęcie ${i + 1}"></button>`).join('')}</div></div>
+    <div class="dom-fld"><span>Tło</span><div class="dom-seg" role="group">${BGS.map(([k, l]) => `<button type="button" data-bg="${k}" aria-pressed="${k === bg}">${l}</button>`).join('')}</div><span class="dom-mini" data-bgn></span></div>`,
+    foot: `<button type="button" class="dom-btn" data-close>Anuluj</button><button type="button" class="dom-btn pri" data-ok>Zapisz</button>`});
+  const note = () => { const p = ps[idx]; el.querySelector('[data-bgn]').textContent = bg === 'orig' ? (p?.origId ? 'Przywrócę oryginalne zdjęcie.' : 'To zdjęcie jest oryginałem.') : 'Białe tło lubi OLX i Allegro, jasnoszare dobrze wygląda na Vinted.'; };
+  note();
+  el.addEventListener('click', async e => {
+    const i = e.target.closest('[data-i]'), b = e.target.closest('[data-bg]');
+    if (i) { idx = Number(i.dataset.i); el.querySelectorAll('[data-i]').forEach(x => x.setAttribute('aria-pressed', x === i)); note(); return; }
+    if (b) { bg = b.dataset.bg; el.querySelectorAll('[data-bg]').forEach(x => x.setAttribute('aria-pressed', x === b)); note(); return; }
+    if (!e.target.closest('[data-ok]')) return;
+    try {
+      if (bg === 'orig') {
+        const p = ps[idx];
+        if (p?.origId) { const np = [...ps]; np[idx] = {assetId: p.origId, thumbId: p.origThumb || p.origId, sha: p.origSha || null}; await patch('dom_items', it.id, {photos: np, bgQueue: false}); toast('Przywrócone oryginalne zdjęcie.'); }
+        else if (it.bgQueue) { await patch('dom_items', it.id, {bgQueue: false}); toast('Usunięte z kolejki.'); }
+      } else { await patch('dom_items', it.id, {bgQueue: true, bgIdx: idx, bgColor: bg, bgFail: false}); toast('W kolejce: tło usunie się w nocy.'); }
+      closeSheet(); const sl = saleOfItem(it.id); if (sl) saleSheet(sl.id);
+    } catch { toast('Nie udało się zapisać.', {bad: true}); }
+  });
+}
+
 async function addPhotosTo(it, camera) {
   const files = await pickFiles({camera, multiple: !camera}); if (!files.length || !it) return;
   const list = [...(it.photos || [])];
@@ -532,7 +569,7 @@ export function ideaSheet(i) {
   const cur = () => ({name: v('name'), type: v('type'), price: m('price'), cost: m('cost'), startCost: m('startCost'), goal: m('goal'), hours: v('hours') === '' ? null : Number(v('hours').replace(',', '.'))});
   const calc = () => { const c = ideaCalc(cur(), sset().myRate); el.querySelector('[data-calc]').innerHTML = `<div class="dom-r1"><span>Zysk na sztuce</span><b>${zl(c.unit)}</b></div><div class="dom-r1"><span>Stawka za godzinę</span><b>${c.perHour != null ? zl(c.perHour) : '–'}</b></div><div class="dom-r1"><span>Sprzedaży do celu</span><b>${c.toGoal ?? '–'}</b></div><div class="dom-r1"><span>Start zwraca się po</span><b>${c.payback === 0 ? 'bez wydatków na start' : c.payback != null ? c.payback + ' ' + plural(c.payback, 'sztuce', 'sztukach', 'sztukach') : '–'}</b></div>${c.vsRate != null ? `<span class="dom-mini">${c.vsRate >= 0 ? 'Więcej' : 'Mniej'} niż Twoja stawka o ${zl(Math.abs(c.vsRate))}/h.</span>` : ''}`; };
   calc(); el.addEventListener('input', calc);
-  use('sample').then(sm => { if (sm && window.domAI?.weak) el.querySelector('[data-weak]').hidden = false; });
+  import('./dom-ai.js').then(async A => { if (await A.ai() && el.isConnected) el.querySelector('[data-weak]').hidden = false; }).catch(() => {});
   el.addEventListener('click', async e => {
     if (e.target.closest('[data-weak]')) return window.domAI?.weak?.(cur(), el);
     if (e.target.closest('[data-del]')) { closeSheet(); remove('dom_ideas', i.id, 'Usunięto pomysł'); return; }

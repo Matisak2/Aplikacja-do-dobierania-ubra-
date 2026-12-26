@@ -10,9 +10,13 @@ Polecenia:
                                        OUT_DIR/<id>_m.webp (miniatura 360 px) i OUT_DIR/wyniki.json
   writes PLAN UPLOADS WYNIKI OUT    -> zapisuje do OUT listę zapisów dla ArtifactData (action "batch")
 
-PLAN = {"items": [{"id", "version", "assetId", "thumbId", "origId"}]} (ubrania z bgQueue == true),
-UPLOADS = {"<nazwa pliku .webp>": "<url /_blob/... albo id zasobu>"}.
-Źródłem jest origId (pełne zdjęcie), a gdy go nie ma, assetId.
+PLAN = {"items": [{"id", "version", "assetId", "thumbId", "origId"}],          (ubrania z Szafy z bgQueue == true)
+        "dom_items": [{"id", "version", "bgIdx", "bgColor", "photos"}]}         (rzeczy do sprzedaży z bgQueue == true; opcjonalne)
+UPLOADS = {"<nazwa pliku .webp albo .jpg>": "<url /_blob/... albo id zasobu>"}.
+Szafa: źródłem jest origId (pełne zdjęcie), a gdy go nie ma, assetId; wynik .webp z przezroczystym tłem.
+Sprzedaż (dom_items): źródłem jest photos[bgIdx].origId albo assetId; plik wejściowy nazywa się <źródło>__white
+albo <źródło>__grey (kolor tła) i wynik to .jpg na tym tle, bo portale nie przyjmują przezroczystości.
+Oryginał zostaje (origId); zmienia się tylko jedno zdjęcie w photos.
 """
 import glob
 import json
@@ -26,6 +30,7 @@ MODEL_PATH = os.path.expanduser("~/.cache/szafa/isnet-general-use.onnx")
 SIZE = 1024
 MAX_SIDE = 1280
 THUMB = 360
+BG = {"white": (255, 255, 255), "grey": (238, 240, 243)}
 
 
 def get_session():
@@ -71,6 +76,17 @@ def process(sess, path, out_dir, name):
     rgba = img.copy()
     rgba.putalpha(Image.fromarray((m * 255).astype(np.uint8)))
     rgba = rgba.crop(box)
+    color = BG.get(name.rsplit("__", 1)[1]) if "__" in name else None
+    if color:  # rzecz do sprzedaży: pełne tło w wybranym kolorze, JPG
+        flat = Image.new("RGB", rgba.size, color)
+        flat.paste(rgba, mask=rgba.split()[3])
+        main = flat.copy()
+        main.thumbnail((1600, 1600), Image.LANCZOS)
+        main.save(os.path.join(out_dir, name + ".jpg"), "JPEG", quality=90)
+        th = flat.copy()
+        th.thumbnail((THUMB, THUMB), Image.LANCZOS)
+        th.save(os.path.join(out_dir, name + "_m.jpg"), "JPEG", quality=80)
+        return {"ok": True, "cover": round(cover, 3)}
     main = rgba.copy()
     main.thumbnail((MAX_SIDE, MAX_SIDE), Image.LANCZOS)
     main.save(os.path.join(out_dir, name + ".webp"), "WEBP", quality=86, method=5)
@@ -131,9 +147,40 @@ def cmd_writes(plan_path, uploads_path, results_path, out_path):
         if it.get("version") is not None:
             w["if_version"] = int(it["version"])
         writes.append(w)
+    for it in plan.get("dom_items", []):
+        photos = list(it.get("photos") or [])
+        idx = int(it.get("bgIdx") or 0)
+        bg = it.get("bgColor") if it.get("bgColor") in BG else "white"
+        if not (0 <= idx < len(photos)):
+            writes.append(_w("dom_items", it, {"bgQueue": False, "bgFail": True}))
+            continue
+        p = photos[idx]
+        src = p.get("origId") or p.get("assetId")
+        name = f"{src}__{bg}"
+        r = res.get(name)
+        if not src or r is None:
+            skipped.append(it["id"])
+            continue
+        if not r.get("ok"):
+            writes.append(_w("dom_items", it, {"bgQueue": False, "bgFail": True}))
+            continue
+        main, th = ups.get(name + ".jpg"), ups.get(name + "_m.jpg")
+        if not main or not th:
+            skipped.append(it["id"])
+            continue
+        photos[idx] = {"assetId": main, "thumbId": th, "origId": src, "origThumb": p.get("origThumb") or p.get("thumbId"),
+                       "origSha": p.get("origSha") or p.get("sha"), "bg": bg}
+        writes.append(_w("dom_items", it, {"photos": photos, "bgQueue": False, "bgFail": False, "bgDone": True}))
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(writes, fh, ensure_ascii=False, indent=1)
     print(json.dumps({"writes": len(writes), "skipped": skipped}))
+
+
+def _w(collection, it, data):
+    w = {"op": "update", "collection": collection, "doc_id": it["id"], "data": data}
+    if it.get("version") is not None:
+        w["if_version"] = int(it["version"])
+    return w
 
 
 if __name__ == "__main__":

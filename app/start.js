@@ -25,6 +25,8 @@ async function enter(r) {
   }
 }
 document.addEventListener('dom:room', e => enter(e.detail));
+/* „🏷️ Sprzedaj” w karcie ubrania w Szafie: kod mostu wczytuje się dopiero po stuknięciu */
+window.domSellFromSzafa = id => import('./dom-szafa.js').then(m => m.sellFromSzafa(id)).catch(() => toast('Nie udało się otworzyć Sprzedaży.', {bad: true}));
 /* link do pudła, gdy Dom jest już otwarty (np. #dom → #pudlo-3) */
 addEventListener('hashchange', () => { if (/^#pudlo-\d+$/.test(location.hash) && body.dataset.room === 'dom') enter('dom'); });
 

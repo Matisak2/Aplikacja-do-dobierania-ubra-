@@ -422,7 +422,7 @@ const person = pid => ({...PDEF, ...DEFAULT_PEOPLE[pid], ...(S.people[pid] || {}
 const pname = pid => person(pid).name || DEFAULT_PEOPLE[pid]?.name || 'Ja';
 const styleFor = date => S.dayStyle[date] || [S.worn, S.plan].map(m => m[single() + '_' + date]?.style).find(Boolean) || S.style;
 const single = () => S.pid === 'razem' ? 'a' : S.pid;
-const mineOf = pid => S.items.filter(i => i.owner === pid || i.owner === 'ab');
+const mineOf = pid => S.items.filter(i => (i.owner === pid || i.owner === 'ab') && !i.soldHidden); /* soldHidden: sprzedane i ukryte (pokój Dom) */
 const WASH_DEF = it => {
   const t = ((it.type || '') + ' ' + (it.name || '')).toLowerCase();
   if (/koszulk|t-?shirt|\btop\b|podkoszul|legginsy|rajstop/.test(t)) return 1;
@@ -432,7 +432,7 @@ const WASH_DEF = it => {
 const washEvery = it => it.washEvery ?? WASH_DEF(it);
 const wearsSince = it => wearDates(it.id).filter(d => d > (it.washedAt || '')).length;
 const washDue = it => { const e = washEvery(it); if (!e) return false; const n = wearsSince(it); return n >= e && (it.washSnooze == null || n >= it.washSnooze + Math.max(1, Math.ceil(e / 2))); };
-const avail = (it, D) => !it.needsReview && !it.stored && !(it.laundryUntil && it.laundryUntil >= D);
+const avail = (it, D) => !it.needsReview && !it.stored && !it.forSale && !(it.laundryUntil && it.laundryUntil >= D); /* forSale: wystawione w pokoju Dom */
 
 function rebuildWorn() {
   const m = new Map();
@@ -1034,6 +1034,7 @@ function itemBadges(it) {
   if (it.needsReview) b.push('<span class="badge red">do uzupełnienia</span>');
   if (it.laundryUntil && it.laundryUntil >= today()) b.push(`<span class="badge">w praniu do ${shortDate(it.laundryUntil).split(' ')[1]}</span>`);
   if (it.stored) b.push('<span class="badge">schowane</span>');
+  if (it.forSale) b.push('<span class="badge">🏷️ na sprzedaż</span>');
   if (it.owner === 'ab') b.push('<span class="badge">wspólne</span>');
   if (washDue(it) && avail(it, today())) b.push('<span class="badge red">pora wyprać</span>');
   return b.join(' ');
@@ -1285,6 +1286,8 @@ Odpowiedz wyłącznie JSON:
 const labelLine = L => [L?.brand, L?.size && 'rozm. ' + L.size, L?.materials].filter(Boolean).join(' · ');
 const searchQuery = d => [d.label?.brand, d.label?.model || d.name, d.label?.code].filter(Boolean).join(' ');
 
+/* odczyt metki jest potrzebny też w pokoju Dom (Sprzedaj z Szafy) */
+window.domReadLabel = (...a) => attachLabel(...a);
 async function attachLabel(id, file, onMsg) {
   const it = S.byId.get(id);
   if (!it || !S.assets || !S.db) throw new Error('unavailable');
@@ -1424,7 +1427,7 @@ function openEdit(id) {
         <div class="acts"><a class="btn sm" id="eSearch" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(searchQuery(d))}">Szukaj w Google</a><a class="btn sm" id="eShop" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q=${encodeURIComponent(searchQuery(d))}">Szukaj w sklepach</a></div>
       </div>
       <div class="f"><label for="eOwner">Czyje</label><select id="eOwner"><option value="a" ${d.owner === 'a' ? 'selected' : ''}>${esc(pname('a'))}</option><option value="b" ${d.owner === 'b' ? 'selected' : ''}>${esc(pname('b'))}</option><option value="ab" ${d.owner === 'ab' ? 'selected' : ''}>Wspólne (obojga)</option></select></div>
-      <div class="acts"><button type="button" class="btn pri" id="eSave" ${ro ? 'disabled' : ''}>Zapisz</button><button type="button" class="btn" id="eCancel">Anuluj</button>${ro ? '' : `<button type="button" class="btn" id="eDel" style="margin-left:auto;color:var(--tag)">${d.confirmDel ? 'Na pewno usunąć?' : 'Usuń'}</button>`}</div>
+      <div class="acts"><button type="button" class="btn pri" id="eSave" ${ro ? 'disabled' : ''}>Zapisz</button><button type="button" class="btn" id="eCancel">Anuluj</button>${!ro && window.domSellFromSzafa ? `<button type="button" class="btn" id="eSell">${d.forSale ? '🏷️ W sprzedaży ›' : '🏷️ Sprzedaj'}</button>` : ''}${ro ? '' : `<button type="button" class="btn" id="eDel" style="margin-left:auto;color:var(--tag)">${d.confirmDel ? 'Na pewno usunąć?' : 'Usuń'}</button>`}</div>
       <div class="status" id="eStatus"></div>
       ${d.askClose ? `<div class="unsaved">Masz niezapisane zmiany. <button type="button" class="btn pri" id="eSave2">Zapisz</button><button type="button" class="btn" id="eDiscard">Odrzuć</button></div>` : ''}`, {keepScroll: true, onClick, onInput, onChange});
     if (d.askClose) { const u = $('#sheet .unsaved'); u?.scrollIntoView({block:'nearest'}); }
@@ -1451,6 +1454,7 @@ function openEdit(id) {
     if (b.id === 'eCancel') return tryClose();
     if (b.id === 'eDiscard') return closeSheet();
     if (b.id === 'eSave' || b.id === 'eSave2') return save();
+    if (b.id === 'eSell') { closeSheet(); return window.domSellFromSzafa?.(id); }
     if (b.dataset.color) { grab(); const c = b.dataset.color; d.colors = d.colors.includes(c) ? d.colors.filter(x => x !== c) : [...d.colors, c].slice(-3); draw(); }
     else if (b.dataset.st) { grab(); const s = b.dataset.st; d.styles = d.styles.includes(s) ? d.styles.filter(x => x !== s) : [...d.styles, s]; draw(); }
     else if (b.dataset.k) { grab(); d[b.dataset.k] = Number(b.dataset.v); draw(); }

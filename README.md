@@ -44,24 +44,27 @@ AI korzysta z planu Claude osoby, która używa aplikacji. Nie jest potrzebny os
 
 Artefakt claude.ai z kilku plików (możliwości: baza `db`, zdjęcia `assets`, AI `sample`, `user`, zapisywanie plików `downloads`). Pliki z `app/` publikowane są pod tymi samymi nazwami.
 
-- `app/index.html`: strona. Zawiera całą Szafę (kod bez zmian, poza przyciskiem „Start”), ekran startowy i mały skrypt przełączający pokoje.
+- `app/index.html`: strona. Zawiera całą Szafę (kod bez zmian, poza przyciskami „Start” i „🏷️ Sprzedaj”, znaczkiem „na sprzedaż” i pominięciem w propozycjach ubrań wystawionych na sprzedaż lub ukrytych po sprzedaży), ekran startowy i mały skrypt przełączający pokoje.
 - `app/nowe.css`: wygląd ekranu startowego, „Domu” i „Planów” (styl Budżetu M&W, klasy `dom-*` i `pl-*`).
 - `app/start.js`: kafelki, powitanie, wczytywanie pokoi dopiero po wejściu.
 - `app/wspolne.js`: wspólne narzędzia: baza (jedna subskrypcja na kolekcję, zapisy pojedynczych pól, usuwanie z „Cofnij”), kwoty, daty, okienka, kotki, ustawienia, kopia danych.
 - `app/dom.js`, `app/plany.js`: pokoje „Dom” i „Plany” (na początku każdego krótki opis danych).
 - `app/dom-pudla.js`: zakładka 📦 Pudła (pudła, rzeczy, tryb pakowania, etykiety PDF z kodem QR).
 - `app/dom-sprzedaz.js`: zakładka 🏷️ Sprzedaż (tablica, karta ogłoszenia, ceny i obniżki, odpowiedzi dla kupujących, wysyłka, zysk, rodzina, licznik podatkowy, zestawy, sesja i poprawa zdjęć, „Czy to się opłaca?”).
+- `app/dom-szafa.js`: most Szafa ↔ Sprzedaż: „🏷️ Sprzedaj” i „🎁 Oddaj” z karty ubrania, pytanie o ukrycie po sprzedaży, przywracanie.
+- `app/dom-znajdz.js`: Sprzedaż › Znajdź: dawno nienoszone, „Przejrzyj szafę”, obchód mieszkania, lista rzeczy, o których się zapomina, kreator „sprzedać, oddać czy wyrzucić”, wycena półki.
+- `app/dom-ai.js`: funkcje AI (wbudowane `sample`, tylko po stuknięciu): opis ogłoszenia ze zdjęcia, ceny z sieci ze źródłami, odpowiedź do kupującego, wycena półki, słabe punkty pomysłu. Wynik zawsze najpierw do poprawienia; bez AI przyciski znikają, a wszystko da się wpisać ręcznie.
 - `app/dom-zasady.js`: jedyne miejsce z przepisami i liczbami z zewnątrz (zasada 6 miesięcy dla PIT, progi DAC7, gabaryty InPost i ORLEN Paczka), każde ze źródłem i datą sprawdzenia.
 - `app/qr.js`: generator kodów QR (biblioteka qrcode-generator 1.4.4, Kazuhiko Arase, licencja MIT), wczytywany dopiero przy etykietach.
 - `app/cats.js`: rysunki Bailey i Ivo, skopiowane bez zmian z repozytorium Budżetu M&W.
-- `scripts/tlo.py`: usuwa tło ze zdjęć ubrań (onnxruntime, numpy, pillow). Używa go nocne zadanie: pobiera zdjęcia z `bgQueue: true`, wycina tło, wgrywa wyniki i podmienia `assetId` i `thumbId`.
+- `scripts/tlo.py`: usuwa tło ze zdjęć (onnxruntime, numpy, pillow). Używa go nocne zadanie: pobiera zdjęcia z `bgQueue: true`, wycina tło, wgrywa wyniki i podmienia `assetId` i `thumbId`. Ubrania z Szafy dostają przezroczyste tło (`.webp`), rzeczy do sprzedaży (`dom_items`) białe albo jasnoszare tło (`.jpg`), bo portale nie przyjmują przezroczystości. Oryginał zawsze zostaje (`origId`).
 - `scripts/pogoda.py`: pobiera prognozę i tworzy dokument `weather/szczecin`. Zaplanowane zadanie w Claude Code uruchamia go codziennie o 4:47 (czasu polskiego) i zapisuje wynik do bazy aplikacji. Gdy prognozy brakuje, pogodę można wpisać ręcznie i widzą ją obie osoby.
 
 ## Dane w bazie
 
 | Kolekcja | Zawartość |
 |---|---|
-| `items` | ubrania: `owner` (`a`/`b`), `name`, `slot` (top, mid, bottom, dress, outer, shoes, acc), `colors`, `warmth`, `formality`, `styles`, `rain`, `assetId`, `thumbId` (miniatura), `origId` (zdjęcie przed przycięciem), `tagAssetId` i `label` (metka), `needsReview`, `laundryUntil`, `stored`, `price`, `washEvery`, `washedAt`, `bgQueue` / `bgDone` / `bgFail` (usuwanie tła); `owner: "ab"` = wspólne |
+| `items` | ubrania: `owner` (`a`/`b`), `name`, `slot` (top, mid, bottom, dress, outer, shoes, acc), `colors`, `warmth`, `formality`, `styles`, `rain`, `assetId`, `thumbId` (miniatura), `origId` (zdjęcie przed przycięciem), `tagAssetId` i `label` (metka), `needsReview`, `laundryUntil`, `stored`, `price`, `washEvery`, `washedAt`, `bgQueue` / `bgDone` / `bgFail` (usuwanie tła); `owner: "ab"` = wspólne. Dopisywane przez pokój Dom (opcjonalne): `forSale` (w Sprzedaży: znaczek, brak w propozycjach), `saleId`, `soldHidden` (sprzedane lub oddane i ukryte; nic nie jest usuwane) |
 | `people` | ankieta osób `a` i `b` |
 | `weather/szczecin` | prognoza na 7 dni, z godzinami opadów (`rainWindows`) |
 | `manual` | pogoda wpisana ręcznie: `{data}` → `t`, `rain` |
@@ -86,10 +89,10 @@ Zasady wspólne dla wszystkich nowych kolekcji:
 
 | Kolekcja | Zawartość | Etap |
 |---|---|---|
-| `dom_settings` | dokument `main`: `kotki` (`lots`/`few`/`off`), `sellers` (`{vinted, olx, allegro}` → `a`/`b`: kto ma konto sprzedawcy, domyślnie Vinted = Wercia, OLX i Allegro = Mati), `labelQr` (kod QR na etykietach, domyślnie tak), `family` (imiona rodziny), opcjonalnie `appUrl` (adres w kodach QR); sprzedaż: `discDays` (14), `discPct` (10), `relistDays` (30), `startPct` (110), `minPct` (80), `famShare` (50), `myRate` (grosze/h), `eurRate` (zł za 1 €, wpisywany ręcznie). Kolejne ustawienia (obniżki, druk 3D, stawka za godzinę) dochodzą w następnych etapach. | 1–3 |
-| `dom_items` | rzeczy: `name`, `photos` [`{assetId, thumbId, sha}`], `kind` (ubranie, buty, ksiazka, gra, zabawka, elektronika, kable, sport, dom, dekoracja, narzedzia, kot, kosmetyki, wydruk, inne), `brand`, `size`, `dims` `{l, w, h}` w cm, `weightG` w gramach, `condition` (nowy, jaknowy, dobry, slady, naprawa, czesci), `flaws`, `owner`, `boxId`, `boughtAt`, `buyPrice` (grosze), `note` | 2 |
+| `dom_settings` | dokument `main`: `kotki` (`lots`/`few`/`off`), `sellers` (`{vinted, olx, allegro}` → `a`/`b`: kto ma konto sprzedawcy, domyślnie Vinted = Wercia, OLX i Allegro = Mati), `labelQr` (kod QR na etykietach, domyślnie tak), `walk` (obchód mieszkania: pokój → numer następnego pytania), `found` (lista „o tym łatwo zapomnieć”: klucz → `none`/`sale`), `reviewed` (przegląd szafy: id ubrania → data), `family` (imiona rodziny), opcjonalnie `appUrl` (adres w kodach QR); sprzedaż: `discDays` (14), `discPct` (10), `relistDays` (30), `startPct` (110), `minPct` (80), `famShare` (50), `myRate` (grosze/h), `eurRate` (zł za 1 €, wpisywany ręcznie). Kolejne ustawienia (obniżki, druk 3D, stawka za godzinę) dochodzą w następnych etapach. | 1–4 |
+| `dom_items` | rzeczy: `name`, `photos` [`{assetId, thumbId, sha}`], `kind` (ubranie, buty, ksiazka, gra, zabawka, elektronika, kable, sport, dom, dekoracja, narzedzia, kot, kosmetyki, wydruk, inne), `brand`, `size`, `dims` `{l, w, h}` w cm, `weightG` w gramach, `condition` (nowy, jaknowy, dobry, slady, naprawa, czesci), `flaws`, `owner`, `boxId`, `boughtAt`, `buyPrice` (grosze), `note`; z Szafy także `fromItem` (id w `items`), `model`, `materials`, `colors`, `pattern`; usuwanie tła: `bgQueue`, `bgIdx` (które zdjęcie), `bgColor` (white/grey), `bgDone`, `bgFail`, a w zdjęciu po zmianie `origId`, `origThumb`, `origSha`, `bg` | 2, 4 |
 | `dom_boxes` | pudła: `no` (numer, unikalny), `name`, `place`, `photo` `{assetId, thumbId, sha}`, `note`. Kod QR na etykiecie prowadzi do `…#pudlo-<no>` | 2 |
-| `dom_sales` | ogłoszenia i sprzedaż: `itemIds` (rzeczy z `dom_items`; więcej niż jedna = zestaw), `title`, `desc`, `keywords`, `stage` (pomysl, zdjecia, gotowe, wystawione, wyslac, sprzedane, oddane, wyrzucone), `portal` (vinted, olx, allegro), `url`, `price`, `minPrice`, `comps` (ceny podobnych ofert), `likes`, `listedAt`, `refreshedAt`, `priceChangedAt`, `priceHistory` [`{d, price}`], `shots`, `fragile`, `soldAt`, `soldPrice`, `packCost`, `otherCost`, `seller` (a/b), `taxKind` (private, resale, print), `famShare` (% zysku dla rodziny), `settled`, `settledAt`, `setId`, `snoozeUntil`, `source` (szafa, mail), `fromItem` | 3 |
+| `dom_sales` | ogłoszenia i sprzedaż: `itemIds` (rzeczy z `dom_items`; więcej niż jedna = zestaw), `title`, `desc`, `keywords`, `stage` (pomysl, zdjecia, gotowe, wystawione, wyslac, sprzedane, oddane, wyrzucone), `portal` (vinted, olx, allegro), `url`, `price`, `minPrice`, `comps` (ceny podobnych ofert), `likes`, `listedAt`, `refreshedAt`, `priceChangedAt`, `priceHistory` [`{d, price}`], `shots`, `fragile`, `soldAt`, `soldPrice`, `packCost`, `otherCost`, `seller` (a/b), `taxKind` (private, resale, print), `famShare` (% zysku dla rodziny), `settled`, `settledAt`, `setId`, `snoozeUntil`, `source` (szafa, mail), `fromItem`, `giveAway` (do oddania) | 3, 4 |
 | `dom_ideas` | „Czy to się opłaca?”: `name`, `type` (usluga, produkt, plik, odsprzedaz), `price`, `cost`, `startCost`, `goal`, `hours`, `test` `{plan, success, until, result, resultAt}` | 3 |
 | `dom_stock` | zapasy, w tym karma Bailey i Ivo | 5 |
 | `dom_docs` | terminy dokumentów (bez numerów i skanów) | 5 |
@@ -116,4 +119,5 @@ Dokładne pola każdej kolekcji opisuję w tej tabeli i na początku `dom.js` / 
 - Obniżka: po 14 dniach bez zmian −10%, zaokrąglone w dół do złotych, nigdy poniżej ceny minimalnej. Rzeczy bez polubień po 30 dniach: „wystaw od nowa”.
 - PIT: rzecz wolna od podatku od pierwszego dnia 7. miesiąca po miesiącu zakupu (zakup 10.01.2026 → 1.08.2026).
 - Licznik DAC7: osobno dla każdej osoby, portalu i roku; liczy tylko rzeczy prywatne, odsprzedaż i wydruki pokazuje osobno. To informacja, nie porada podatkowa.
-- Aplikacja nie loguje się na Vinted ani OLX: przyciski tylko otwierają ich wyszukiwarkę, ceny wpisujesz sam.
+- Aplikacja nie loguje się na Vinted ani OLX: przyciski tylko otwierają ich wyszukiwarkę, ceny wpisujesz sam. Jeśli AI ma wyszukiwanie w sieci, „🔎 Poszukaj cen w sieci” pokazuje znalezione oferty z linkami; wpisują się tylko te, które zostawisz zaznaczone.
+- AI dostaje tylko opis rzeczy i zdjęcia, bez imion i adresów. Nie zgaduje marki, składu ani rozmiaru: to, co widzi na zdjęciu, pokazuje jako podpowiedź do sprawdzenia.

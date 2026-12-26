@@ -6,6 +6,7 @@
    - dom_settings/main   kotki ('lots'|'few'|'off'), sellers {vinted,olx,allegro: 'a'|'b'}   (kolejne ustawienia w następnych etapach)
    - dom_items, dom_boxes rzeczy i pudła: opis pól na początku dom-pudla.js
    - dom_sales, dom_ideas sprzedaż i „Czy to się opłaca?”: opis pól na początku dom-sprzedaz.js; zasady i progi w dom-zasady.js
+   - items (Szafa)        tylko nowe, opcjonalne pola forSale, saleId, soldHidden: opis w dom-szafa.js; Znajdź (walk, found, reviewed): dom-znajdz.js
    - dom_stock            zapasy i karma (5)         - dom_docs       terminy dokumentów, bez numerów i skanów (5)
    - dom_coupons          kody, cashback, wyprzedaże (5)   - dom_repairs  drobne naprawy (5)   - dom_cards  poradnik: Siri, Skróty, opiekun kotów (5)
    - dom_prints           wydruki 3D (6)             - dom_filaments  szpule (6)   - dom_models  moje modele 3D (6)

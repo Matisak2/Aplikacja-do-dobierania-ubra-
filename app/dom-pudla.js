@@ -3,7 +3,8 @@
    dom_boxes/{id}:  no (numer, liczba), name, place, photo {assetId, thumbId, sha}, note
    dom_items/{id}:  name, photos [{assetId, thumbId, sha}], kind (KINDS), brand, size, dims {l, w, h} w cm, weightG (gramy),
                     condition (CONDS), flaws, owner ('a'|'b'|'ab'|'fam:<imię>'), boxId (id pudła albo null),
-                    boughtAt (RRRR-MM-DD), buyPrice (grosze), note; z Szafy także fromItem (id w items, etap 4)
+                    boughtAt (RRRR-MM-DD), buyPrice (grosze), note; z Szafy także fromItem (id w items), model, materials, colors, pattern;
+                    usuwanie tła (etap 4): bgQueue, bgIdx, bgColor ('white'|'grey'), bgDone, bgFail; zdjęcie po zmianie ma origId, origThumb, origSha, bg
    + wspólne pola: createdAt, updatedAt, by, deleted, deletedAt. */
 import {esc, live, one, on, add, patch, remove, toast, success, sheet, closeSheet, empty, me, pname, settings, zl, parseZl, fmtD, today,
   uploadPhoto, pickFiles, blob, matches, loadScript, use, plural} from './wspolne.js';
