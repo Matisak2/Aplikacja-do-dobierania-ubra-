@@ -120,6 +120,7 @@ const areaIcon = a => (AREAS.find(x => x[0] === a) || AREAS[0])[1];
 let host = null, offs = [], view = 'zapasy';
 export function render(el) { host = el; for (const f of offs) f(); offs = COLS.map(c => on(c, draw)); offs.push(on('dom_stock', s => { if (s.loaded) seedFood(); })); draw(); }
 export function leave() { for (const f of offs) f(); offs = []; host = null; }
+export function showView(v) { view = v; draw(); }
 export function fab() { if (view === 'zapasy') return stockSheet(); if (view === 'terminy') return addTermSheet(); if (view === 'naprawy') return repairSheet(); return poradnik.fab(); }
 export function click(e) {
   const t = e.target.closest('[data-zv],[data-food],[data-stock],[data-sq],[data-doc],[data-cp],[data-rep],[data-za]'); if (!t || !host?.contains(t)) return poradnik.click(e, host);

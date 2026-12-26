@@ -1288,6 +1288,8 @@ const searchQuery = d => [d.label?.brand, d.label?.model || d.name, d.label?.cod
 
 /* odczyt metki jest potrzebny też w pokoju Dom (Sprzedaj z Szafy) */
 window.domReadLabel = (...a) => attachLabel(...a);
+/* „🧳 Pakowanie” z karty wyjazdu w Planach: otwiera istniejące pakowanie Szafy (tryb Wyjazd), opcjonalnie z liczbą dni */
+window.domOpenPacking = cfg => { if (cfg?.days > 0) { S.trip.days = Math.min(21, Math.round(cfg.days)); LS.set('trip', S.trip); } S.mode = 'trip'; setView('dzis'); };
 async function attachLabel(id, file, onMsg) {
   const it = S.byId.get(id);
   if (!it || !S.assets || !S.db) throw new Error('unavailable');

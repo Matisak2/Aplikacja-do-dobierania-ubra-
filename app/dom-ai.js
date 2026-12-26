@@ -126,6 +126,48 @@ JSON: {"files": [{"i": 0, "type": "faktura", "desc": "ikea"}], "unsure": [0]}`;
 }
 export const aiWhy = why;
 
+/* ---------- Plany: ceny transportu z sieci (podpowiedź ze źródłami i datą; wpisuje tylko zaznaczone) ---------- */
+const num = v => { const n = Number(String(v ?? '').replace(',', '.').replace(/[^\d.]/g, '')); return Number.isFinite(n) && n > 0 ? n : null; };
+export async function travel(q, btn, onPick) {
+  const lim = await limits(); if (!lim.webSearch) { toast('Wyszukiwanie w sieci nie działa w tym widoku. Wpisz ceny ręcznie.'); return; }
+  const done = busy(btn, 'Szukam cen…');
+  const prompt = `Sprawdź w sieci koszty podróży w Polsce/Europie z „${str(q.from, 80)}” do „${str(q.to, 80)}”${q.date ? ` w okolicy ${q.date}` : ''}, dla ${q.persons || 2} osób, w jedną stronę.
+Szukaj: ceny biletów kolejowych (np. PKP Intercity, koleje zagraniczne) i lotniczych (z bagażem rejestrowanym osobno), opłat za autostrady i winiety po drodze, średniej ceny paliwa (benzyna 95) w Polsce, odległości i czasu jazdy autem.
+Podawaj TYLKO liczby, które widzisz w źródłach. Czego nie znalazłeś, daj null. Ceny w złotych (przelicz z euro i napisz to w note).
+JSON: {"car": {"km": null, "hours": null, "tolls": null, "fuelPrice": null}, "train": {"ticket": null, "hours": null, "transfers": null}, "plane": {"ticket": null, "baggage": null, "hours": null, "transfers": null}, "sources": [{"title": "…", "url": "https://…"}], "note": "krótko: skąd liczby, czy to ceny za osobę"}`;
+  try {
+    const r = await call('json', prompt, {webSearch: true, modelTier: 'default'}); done();
+    const F = [['car', 'km', 'Auto: odległość (km)'], ['car', 'hours', 'Auto: czas jazdy (h)'], ['car', 'tolls', 'Auto: autostrady i winiety (zł)'], ['car', 'fuelPrice', 'Paliwo (zł za litr)'],
+      ['train', 'ticket', 'Pociąg: bilet za osobę (zł)'], ['train', 'hours', 'Pociąg: czas (h)'], ['train', 'transfers', 'Pociąg: przesiadki'],
+      ['plane', 'ticket', 'Samolot: bilet za osobę (zł)'], ['plane', 'baggage', 'Samolot: bagaż (zł)'], ['plane', 'hours', 'Samolot: czas lotu (h)'], ['plane', 'transfers', 'Samolot: przesiadki']];
+    const vals = F.map(([m, k, l]) => ({m, k, l, v: k === 'transfers' ? (r?.[m]?.[k] != null && Number.isFinite(Number(r[m][k])) ? Math.max(0, Math.round(Number(r[m][k]))) : null) : num(r?.[m]?.[k])})).filter(x => x.v != null);
+    const src = (r?.sources || []).map(x => ({title: str(x.title, 80), url: safeUrl(x.url)})).filter(x => x.url).slice(0, 6);
+    const ov = over('🔎 Ceny z sieci', `<p class="dom-mini" style="margin:0">To podpowiedź z wyszukiwania (${esc(new Date().toLocaleDateString('pl-PL'))}). Sprawdź w źródłach i zostaw zaznaczone tylko pewne liczby.</p>
+      ${vals.length ? vals.map((x, i) => `<label class="dom-row"><input type="checkbox" data-o="${i}" ${src.length ? 'checked' : ''} style="width:22px;height:22px"><span class="t"><b>${esc(x.l)}: ${esc(String(x.v).replace('.', ','))}</b></span></label>`).join('') : '<p class="dom-mini">Nic pewnego nie znalazłem. Wpisz ceny ręcznie.</p>'}
+      ${src.length ? `<p class="dom-mini">Źródła: ${src.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title || x.url)}</a>`).join(', ')}</p>` : '<p class="dom-mini">⚠️ Brak źródeł: nie zaznaczyłem niczego.</p>'}
+      ${r?.note ? `<p class="dom-mini">${esc(str(r.note, 300))}</p>` : ''}`,
+      `<button type="button" class="dom-btn" data-no>Anuluj</button>${vals.length ? '<button type="button" class="dom-btn pri" data-ok>Wpisz zaznaczone</button>' : ''}`);
+    ov.addEventListener('click', e => { if (!e.target.closest('[data-ok]')) return; const pick = [...ov.querySelectorAll('[data-o]:checked')].map(c => vals[Number(c.dataset.o)]); ov.remove(); onPick?.(pick, src); });
+  } catch (e) { done(); toast(why(e), {bad: true}); }
+}
+
+/* ---------- Plany: pomysły na menu (bez imion gości: tylko liczba osób, okazja, diety i alergie) ---------- */
+export async function menu(q, btn, onPick) {
+  const done = busy(btn, 'AI myśli…');
+  const prompt = `Zaproponuj menu i napoje na polską imprezę: ${str(q.kind, 40)}, ${q.count} osób${q.diets ? `, diety: ${str(q.diets, 200)}` : ''}${q.allergies ? `, alergie: ${str(q.allergies, 200)}` : ''}${q.note ? `. Uwagi: ${str(q.note, 200)}` : ''}.
+Proste rzeczy do kupienia lub zrobienia w domu. Ilość podaj NA OSOBĘ (np. 150 g, 2 szt., 0,5 l). Zaznacz, co pasuje do diet i bez alergenów. Bez alkoholu, jeśli nie ma go w uwagach.
+JSON: {"items": [{"name": "…", "kind": "jedzenie"|"napoje", "perPerson": 0.15, "unit": "kg"|"szt."|"l"|"opak.", "note": "np. wege, bez orzechów"}], "unsure": ["…"]}`;
+  try {
+    const r = await call('json', prompt, {modelTier: 'default'}); done();
+    const items = (r?.items || []).map(x => ({name: str(x.name, 60), kind: x.kind === 'napoje' ? 'napoje' : 'jedzenie', perPerson: num(x.perPerson), unit: ['kg', 'szt.', 'l', 'opak.', 'g'].includes(x.unit) ? x.unit : 'szt.', note: str(x.note, 60)})).filter(x => x.name).slice(0, 20);
+    const ov = over('✨ Pomysły na menu', `<p class="dom-mini" style="margin:0">Zaznacz, co dodać. Ilości na osobę poprawisz w karcie.</p>
+      ${items.map((x, i) => `<label class="dom-row"><input type="checkbox" data-o="${i}" checked style="width:22px;height:22px"><span class="t"><b>${esc(x.name)}</b><span class="dom-mini">${esc([x.kind, x.perPerson ? String(x.perPerson).replace('.', ',') + ' ' + x.unit + ' na osobę' : '', x.note].filter(Boolean).join(' · '))}</span></span></label>`).join('') || '<p class="dom-mini">Brak propozycji.</p>'}
+      ${(r?.unsure || []).map(x => `<p class="dom-mini">Niepewne: ${esc(str(x, 120))}</p>`).join('')}`,
+      `<button type="button" class="dom-btn" data-no>Anuluj</button>${items.length ? '<button type="button" class="dom-btn pri" data-ok>Dodaj zaznaczone</button>' : ''}`);
+    ov.addEventListener('click', e => { if (!e.target.closest('[data-ok]')) return; const pick = [...ov.querySelectorAll('[data-o]:checked')].map(c => items[Number(c.dataset.o)]); ov.remove(); onPick?.(pick); });
+  } catch (e) { done(); toast(why(e), {bad: true}); }
+}
+
 /* okienko nad bieżącym okienkiem (nie zamyka karty pod spodem) */
 function over(title, body, foot) {
   const ov = document.createElement('div'); ov.className = 'dom-ov dom-root'; ov.style.zIndex = 70;
@@ -142,4 +184,4 @@ function review(title, fields, notes, onOk) {
     '<button type="button" class="dom-btn" data-no>Odrzuć</button><button type="button" class="dom-btn pri" data-yes>Wstaw do karty</button>');
   ov.addEventListener('click', e => { if (!e.target.closest('[data-yes]')) return; const vals = Object.fromEntries([...ov.querySelectorAll('[data-r]')].map(f => [f.dataset.r, f.value.trim()])); ov.remove(); onOk(vals); });
 }
-window.domAI = {describe, prices, reply, shelf, weak, repair, fileNames, limits};
+window.domAI = {describe, prices, reply, shelf, weak, repair, fileNames, travel, menu, limits};

@@ -147,8 +147,9 @@ async function savePng(canvas, filename) {
 }
 
 /* ---------- instrukcja dla opiekuna ---------- */
-function sitterSheet() {
-  const s = sitter();
+/* pre {from, to}: daty z karty wyjazdu w Planach (zapisują się dopiero po „Zapisz”) */
+export function sitterSheet(pre) {
+  const s = {...sitter(), ...(pre?.from ? {from: pre.from, to: pre.to || pre.from} : {})};
   const el = sheet({title: '🐾 Opiekun kotów', body: `
     <div class="dom-g2">${fld('Od', inp('from', s.from, 'type="date"'))}${fld('Do', inp('to', s.to, 'type="date"'))}</div>
     <div class="dom-card info"><span class="dom-mini">Porcje i pory biorę z karty karmy (Zapasy). Tu wpisz resztę. Telefony i kody zostają w bazie; do opiekuna trafiają tylko w udostępnionym obrazie albo tekście.</span></div>
