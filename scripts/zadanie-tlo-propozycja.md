@@ -1,6 +1,6 @@
 # Propozycja nowej treści nocnego zadania „Szafa: usuwanie tła ze zdjęć”
 
-Stan: **propozycja, nie zapisana w zadaniu**. Zadanie jest wyłączone od 16 grudnia. Zmiany względem obecnej treści:
+Stan: **zapisane w zadaniu 26 grudnia 2026** (za zgodą Matiego). Zadanie nadal jest wyłączone (od 16 grudnia) i włącza je tylko Mati. Zmiany względem obecnej treści:
 krok 1b (rzeczy do sprzedaży z `dom_items`), krok 3 (plan z dwiema listami), krok 4 (nazwa pliku z kolorem tła) i krok 6 (także pliki `.jpg`).
 
 ---
