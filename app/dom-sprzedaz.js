@@ -8,7 +8,7 @@
      famShare (procent dla rodziny, gdy właściciel to 'fam:<imię>'), settled (bool), settledAt, setId (id zestawu, w którym jest ta rzecz),
      snoozeUntil (RRRR-MM-DD: „Przypomnij później”), source ('szafa'|'mail'|null), fromItem (id w items Szafy), giveAway (true: do oddania)
    dom_ideas/{id}: name, type ('usluga'|'produkt'|'plik'|'odsprzedaz'), price, cost, startCost, goal (grosze), hours (liczba),
-     test {plan, success, until, result, resultAt}, note
+     test {plan, success, until, result, resultAt, inquiries (liczba zapytań)}, note, fromPrint (dom_prints: test popytu wydruku)
    dom_settings/main: discDays (14), discPct (10), relistDays (30), startPct (110), minPct (80), famShare (50), myRate (grosze/h), eurRate (zł za 1 €) */
 import {esc, live, one, on, add, patch, remove, toast, success, sheet, closeSheet, empty, me, pname, settings, setSetting, zl, parseZl, grosze,
   fmtD, today, addDays, daysBetween, safeUrl, plural, blob, uploadPhoto, pickFiles, decodeImg, toJpeg, use, matches, ask} from './wspolne.js';
@@ -547,9 +547,9 @@ function ideas() {
     ${l.length ? l.map(card).join('') : `<div class="dom-card">${empty('Brak pomysłów', 'Dodaj pierwszy przyciskiem ＋: cena, koszt, czas pracy.', 'calc')}</div>`}
     ${l.length >= 2 ? `<div class="dom-h2">Porównanie</div><div class="dom-card" style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th style="text-align:left">Pomysł</th><th>Zysk</th><th>zł/h</th><th>Do celu</th><th>Zwrot startu</th></tr></thead><tbody>${l.map(i => { const c = ideaCalc(i, rate); return `<tr style="border-top:1px solid var(--ln)"><td style="padding:6px 4px">${esc(i.name)}</td><td style="text-align:center">${zl(c.unit, {short: true})}</td><td style="text-align:center">${c.perHour != null ? zl(c.perHour, {short: true}) : '–'}</td><td style="text-align:center">${c.toGoal ?? '–'}</td><td style="text-align:center">${c.payback ? c.payback + ' szt.' : '–'}</td></tr>`; }).join('')}</tbody></table></div>` : ''}`;
 }
-export function ideaSheet(i) {
+export function ideaSheet(i, onSaved) {
   const t = i?.test || {};
-  const el = sheet({title: i ? i.name || 'Pomysł' : 'Nowy pomysł', body: `
+  const el = sheet({title: i?.id ? i.name || 'Pomysł' : i?.name ? 'Test popytu: ' + i.name : 'Nowy pomysł', body: `
     ${fld('Pomysł', inp('name', i?.name, 'placeholder="np. kocie miski z drukarki" autocomplete="off"'))}
     ${fld('Rodzaj', `<select data-f="type">${TYPES.map(([k, l]) => `<option value="${k}"${(i?.type || 'produkt') === k ? ' selected' : ''}>${l}</option>`).join('')}</select>`)}
     <div class="dom-g2">${fld('Cena sprzedaży (zł)', inp('price', inZl(i?.price), 'inputmode="decimal"'))}${fld('Koszt na sztukę (zł)', inp('cost', inZl(i?.cost), 'inputmode="decimal"'))}</div>
@@ -559,11 +559,12 @@ export function ideaSheet(i) {
     <div class="dom-h2">Tani test (2 tygodnie)</div>
     ${fld('Co sprawdzę', `<textarea data-f="plan" rows="2" placeholder="np. 3 ogłoszenia na OLX, zdjęcia z prototypu">${esc(t.plan || '')}</textarea>`)}
     ${fld('Sukces to', inp('success', t.success, 'placeholder="np. 5 zapytań albo 2 sprzedaże"'))}
+    ${fld('Zapytań w teście', inp('inquiries', t.inquiries ?? '', 'inputmode="numeric" placeholder="ile osób zapytało"'))}
     ${fld('Odpuszczam, jeśli do', inp('until', t.until || addDays(today(), 14), 'type="date"'))}
     ${fld('Wynik testu', `<textarea data-f="result" rows="2">${esc(t.result || '')}</textarea>`)}
     ${t.plan && t.until && t.until <= today() ? `<div class="dom-card warn"><b>Przypomnienie założeń</b><span class="dom-mini">Plan: ${esc(t.plan)}. Sukces: ${esc(t.success || '—')}.</span></div>` : ''}
     <button type="button" class="dom-btn" data-weak hidden>✨ Słabe punkty pomysłu</button>
-    ${i ? '<button type="button" class="dom-btn bad sm" data-del style="align-self:center">Usuń pomysł</button>' : ''}`,
+    ${i?.id ? '<button type="button" class="dom-btn bad sm" data-del style="align-self:center">Usuń pomysł</button>' : ''}`,
     foot: `<button type="button" class="dom-btn" data-close>Anuluj</button><button type="button" class="dom-btn pri" data-save>Zapisz</button>`});
   const v = f => f$(el, f).value.trim(), m = f => v(f) === '' ? null : parseZl(v(f));
   const cur = () => ({name: v('name'), type: v('type'), price: m('price'), cost: m('cost'), startCost: m('startCost'), goal: m('goal'), hours: v('hours') === '' ? null : Number(v('hours').replace(',', '.'))});
@@ -576,7 +577,8 @@ export function ideaSheet(i) {
     if (!e.target.closest('[data-save]')) return;
     const c = cur(); if (!c.name) { toast('Wpisz nazwę pomysłu.', {bad: true}); return; }
     if (v('hours') && !(c.hours >= 0)) { toast('Czas: wpisz liczbę godzin, np. 1,5.', {bad: true}); return; }
-    const test = {plan: v('plan'), success: v('success'), until: v('until') || null, result: v('result'), resultAt: v('result') && v('result') !== (t.result || '') ? today() : (t.resultAt || null)};
-    try { if (i) await patch('dom_ideas', i.id, {...c, test}); else await add('dom_ideas', {...c, test}); closeSheet(); toast('Zapisano.'); view = 'ideas'; draw(); } catch { toast('Nie udało się zapisać.', {bad: true}); }
+    const inq = v('inquiries') === '' ? null : Number(v('inquiries')); if (inq != null && !(Number.isInteger(inq) && inq >= 0)) { toast('Zapytania: wpisz liczbę, np. 5.', {bad: true}); return; }
+    const test = {plan: v('plan'), success: v('success'), until: v('until') || null, result: v('result'), resultAt: v('result') && v('result') !== (t.result || '') ? today() : (t.resultAt || null), inquiries: inq};
+    try { let id = i?.id; if (id) await patch('dom_ideas', id, {...c, test}); else id = await add('dom_ideas', {...c, test, ...(i?.fromPrint ? {fromPrint: i.fromPrint} : {})}); closeSheet(); toast('Zapisano.'); if (onSaved) onSaved(id); else { view = 'ideas'; draw(); } } catch { toast('Nie udało się zapisać.', {bad: true}); }
   });
 }

@@ -239,6 +239,11 @@ export async function openSettings(onChange) {
         <label class="dom-fld"><span>Moja stawka (zł/h)</span><input data-num="myRate" inputmode="decimal" value="${s.myRate ? String(s.myRate / 100).replace('.', ',') : ''}" placeholder="np. 40"></label>
         <label class="dom-fld"><span>Kurs euro (zł za 1 €)</span><input data-num="eurRate" inputmode="decimal" value="${s.eurRate ? String(s.eurRate).replace('.', ',') : ''}" placeholder="np. 4,25"></label></div>
         <span class="dom-mini">Kurs euro wpisujesz sam (np. z NBP), służy tylko do licznika progu 2000 €.</span></div>
+      <div class="dom-fld"><span>Druk 3D: koszt wydruku</span><div class="dom-g2">
+        <label class="dom-fld"><span>Prąd (zł za 1 kWh)</span><input data-num="kwhPrice" inputmode="decimal" value="${s.kwhPrice ? String(s.kwhPrice / 100).replace('.', ',') : ''}" placeholder="z rachunku"></label>
+        <label class="dom-fld"><span>Średnia moc drukarki (W)</span><input data-num="printerW" inputmode="numeric" value="${esc(s.printerW ?? '')}" placeholder="zmierz w gniazdku"></label>
+        <label class="dom-fld"><span>Zapas na nieudane (%)</span><input data-num="failPct" inputmode="numeric" value="${esc(s.failPct ?? 10)}"></label></div>
+        <span class="dom-mini">Creality K1 Max ma moc znamionową 1000 W, ale średnio pobiera mniej. Najdokładniej zmierzysz miernikiem w gniazdku.</span></div>
       <div class="dom-card info"><b>Kopia danych</b><span class="dom-mini">Wszystko z Szafy, Domu i Planów w jednym pliku JSON. Zdjęcia zostają w aplikacji (w pliku są ich numery).</span>
         ${dl ? '<button type="button" class="dom-btn pri" data-backup>💾 Zapisz kopię do pliku</button>' : '<span class="dom-mini">Zapisywanie plików nie działa w tym widoku.</span>'}</div>`;
   };
@@ -264,6 +269,8 @@ export async function openSettings(onChange) {
     let val;
     if (k === 'family') val = raw.split(',').map(x => x.trim()).filter(Boolean).slice(0, 12);
     else if (k === 'myRate') { val = raw === '' ? null : parseZl(raw); if (raw && val == null) { toast('Stawka: wpisz liczbę, np. 40.', {bad: true}); return; } }
+    else if (k === 'kwhPrice') { const n = Number(raw.replace(',', '.')); val = raw === '' ? null : Math.round(n * 10000) / 100; if (raw && !(n > 0 && n < 20)) { toast('Prąd: wpisz kwotę za 1 kWh, np. 1,10 albo 1,2345.', {bad: true}); return; } }
+    else if (k === 'printerW') { val = raw === '' ? null : Number(raw); if (raw && !(Number.isInteger(val) && val > 0 && val <= 3000)) { toast('Moc: wpisz liczbę watów, np. 350.', {bad: true}); return; } }
     else if (k === 'eurRate') { val = raw === '' ? null : Number(raw.replace(',', '.')); if (raw && !(val > 0)) { toast('Kurs: wpisz liczbę, np. 4,25.', {bad: true}); return; } }
     else { val = Number(raw); if (!Number.isInteger(val) || val < 0 || val > 365) { toast('Wpisz liczbę całkowitą.', {bad: true}); return; } }
     try { await setSetting({[k]: val}); toast('Zapisano.'); onChange?.(); } catch { toast('Nie udało się zapisać ustawienia.', {bad: true}); }
@@ -306,9 +313,10 @@ export function toJpeg(src, max, q) {
   return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('jpeg')), 'image/jpeg', q));
 }
 /* wszystkie znane zdjęcia z bazy (pole sha) – żeby nie wgrywać ponownie tego samego pliku */
-export const PHOTO_COLS = ['dom_items', 'dom_boxes'];
+export const PHOTO_COLS = ['dom_items', 'dom_boxes', 'dom_repairs', 'dom_prints', 'dom_models', 'pl_routes', 'pl_trips', 'pl_parties', 'dom_phone'];
+/* to samo zdjęcie (ten sam skrót sha) nie trafia do assets drugi raz */
 export function knownPhoto(sha) {
-  for (const c of PHOTO_COLS) for (const d of watch(c).docs) for (const p of (d.photos || (d.photo ? [d.photo] : []))) if (p?.sha === sha && p.assetId) return {assetId: p.assetId, thumbId: p.thumbId || p.assetId, sha};
+  for (const c of PHOTO_COLS) for (const d of watch(c).docs) for (const p of [...(d.photos || []), d.photo, d.broken, ...(d.before || []), ...(d.after || []), ...(d.walks || []).map(w => w.photo)]) if (p?.sha === sha && p.assetId) return {assetId: p.assetId, thumbId: p.thumbId || p.assetId, sha};
   return null;
 }
 export async function uploadPhoto(file) {
